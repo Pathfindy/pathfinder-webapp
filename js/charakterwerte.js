@@ -32,6 +32,8 @@
       id: typeof angriff.id === "string" && angriff.id
         ? angriff.id
         : `angriff-${Date.now()}-${index}-${Math.random().toString(36).slice(2)}`,
+      nameManuell: !!angriff.nameManuell,
+      kritAusgeschaltet: !!angriff.kritAusgeschaltet,
       name: typeof angriff.name === "string" && angriff.name.trim()
         ? angriff.name.trim()
         : `Angriff ${index + 1}`,
@@ -479,6 +481,19 @@
     return werte.map(vorzeichen).join(" / ");
   }
 
+  function ausruestungsWaffeFuerAngriff(charakter,index){
+    const ziel=`A${index+1}`;
+    return (charakter?.ausruestung||[]).find(e=>Array.isArray(e.angriffe)&&e.angriffe.includes(ziel)&&
+      (/Waffe/i.test(e.gegenstand?.kategorie||'')||e.gegenstand?.ausruestungsplatz==='Waffenhand'))?.gegenstand||null;
+  }
+  function kritWerteDerWaffe(waffe){
+    const roh=String(waffe?.waffenwerte?.Kritisch||'').replace(/\s/g,'');
+    if(!roh)return null;
+    const mult=roh.match(/[x×](2|3|4)/i);
+    if(!mult)return null;
+    const start=roh.match(/(1[5-9]|20)[-–]20/);
+    return {mult:Number(mult[1]),bereich:start?start[1]+'–20':'20'};
+  }
   function aktualisiereAngriffeAnsicht() {
     if (!angriffeListe || !btnAngriffHinzufuegen) return;
 
@@ -500,6 +515,9 @@
     const globaleBoni = aktuelleBonuswerte();
 
     angriffe.forEach((angriff, index) => {
+      const zugewieseneWaffe=ausruestungsWaffeFuerAngriff(charakter,index);
+      const waffenKrit=kritWerteDerWaffe(zugewieseneWaffe);
+      const kritOverride=waffenKrit&&!angriff.kritAusgeschaltet?waffenKrit.mult:waffenKrit?1:Number(angriff.kritMultiplikator);
       const boni = typeof berechneBonusErgebnisFuerAngriff === "function"
         ? berechneBonusErgebnisFuerAngriff(
             typeof effekte !== "undefined" ? effekte : [],
@@ -527,11 +545,13 @@
       const name = document.createElement("input");
       name.type = "text";
       name.className = "angriff-name";
-      name.value = angriff.name;
+      name.value = zugewieseneWaffe && !angriff.nameManuell && /^Angriff\s*\d+$/i.test(angriff.name)
+        ? zugewieseneWaffe.name : angriff.name;
       name.maxLength = 60;
       name.setAttribute("aria-label", `Name von Angriff ${index + 1}`);
       name.addEventListener("change", () => {
         angriff.name = name.value.trim() || `Angriff ${index + 1}`;
+        angriff.nameManuell = !!name.value.trim();
         name.value = angriff.name;
         speichereCharaktere();
       });
@@ -543,7 +563,10 @@
       umschalten.setAttribute("aria-label", `${angriff.name} Details anzeigen`);
       umschalten.setAttribute("aria-expanded", "false");
 
-      kopf.append(name, umschalten);
+      const nummer=document.createElement('span');
+      nummer.className='angriff-nummer-634';nummer.textContent=`A${index+1}`;
+      nummer.setAttribute('aria-label',`Angriff ${index+1}`);
+      kopf.append(nummer,name,umschalten);
 
       const ergebnis = document.createElement("div");
       ergebnis.className = "angriff-ergebnis";
@@ -551,8 +574,8 @@
       const folge=angriffsfolge(angriff,charakter,gesamtAngriff);
       const angriffsText=formatiereAngriffsfolge(folge);
       const normalSchadenText=formatiereSchaden(angriff, boni);
-      const kritAktiv=[2,3,4].includes(Number(angriff.kritMultiplikator));
-      const schadenText=kritischerSchadenText51(angriff, normalSchadenText);
+      const kritAktiv=[2,3,4].includes(kritOverride);
+      const schadenText=kritischerSchadenText51({...angriff,kritMultiplikator:kritOverride}, normalSchadenText);
       ergebnis.innerHTML = `
         <div class="angriff-ergebnis-haupt-48"><span>Angriff</span><strong>${angriffsText}</strong></div>
         <div class="${kritAktiv ? "angriff-schaden-krit-51" : ""}">
@@ -651,7 +674,9 @@
         const button=document.createElement("button");
         button.type="button";
         button.className="angriff-krit-button-51";
-        button.classList.toggle("aktiv",Number(angriff.kritMultiplikator)===mult);
+        button.classList.toggle("aktiv",kritOverride===mult);
+        button.disabled=!!waffenKrit && waffenKrit.mult!==mult;
+        if(button.disabled)button.title=`${zugewieseneWaffe.name}: Kritisch ×${waffenKrit.mult}`;
         button.textContent=`x${mult}`;
         button.setAttribute(
           "aria-label",
@@ -660,13 +685,21 @@
             :`Kritischen Schaden x${mult} anzeigen`
         );
         button.addEventListener("click",()=>{
-          angriff.kritMultiplikator=
-            Number(angriff.kritMultiplikator)===mult ? 1 : mult;
+          if(waffenKrit){
+            if(mult!==waffenKrit.mult)return;
+            angriff.kritAusgeschaltet=!angriff.kritAusgeschaltet;
+          }else{
+            angriff.kritMultiplikator=Number(angriff.kritMultiplikator)===mult?1:mult;
+          }
           speichereCharaktere();
           aktualisiereAngriffeAnsicht();
         });
         kritGruppe.appendChild(button);
       });
+      if(waffenKrit){
+        const bereich=document.createElement('span');bereich.className='angriff-krit-bereich-634';
+        bereich.textContent=waffenKrit.bereich;bereich.title='Kritischer Bedrohungsbereich';kritGruppe.append(bereich);
+      }
       kampfSchnell51.appendChild(kritGruppe);
 
       const notiz = document.createElement("textarea");

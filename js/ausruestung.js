@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  // Ausrüstungskompendium, Version 0.61.29 – eigenständig, ohne Eingriff in Charakterdaten.
+  // Ausrüstungskompendium 0.61.34 – Konfigurator und Angriffsverknüpfungen.
   const btn = document.getElementById('btnAusruestung');
   const root = document.getElementById('ausruestungInhalt');
   if (!btn || !root) return;
@@ -8,8 +8,6 @@
   let gegenstaende = [];
   let ladeversuch = null;
   let suchtext = '';
-  let kategorie = '';
-  let platz = '';
   const norm = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('de');
   const format = value => (value === null || value === undefined || value === '') ? '–' :
     typeof value === 'number' ? new Intl.NumberFormat('de-DE').format(value) : String(value);
@@ -58,6 +56,7 @@
     c.ausruestung = fn(Array.isArray(alt) ? alt : []);
     if (!speichereCharaktere()) { c.ausruestung = alt; alert('Änderung konnte nicht sicher gespeichert werden.'); return false; }
     inventarRendern();
+    if (typeof window.aktualisiereAngriffeAnsicht === 'function') window.aktualisiereAngriffeAnsicht();
     return true;
   }
   function aktion(label, fn) {
@@ -214,46 +213,136 @@
     if(holz&&zahl(x.gewicht)!==null)m.push('Schwarzholz');
     return m;
   }
-  function modifizieren(x,q,n,m) {
+  // Teilmenge nach ARK S. 114–123 (Rüstungen/Schilde), S. 134–147 (Waffen); Kernregeln zur Befestigung ergänzend.
+  // Bonusäquivalente erhöhen den PREIS, nicht den tatsächlichen Verbesserungsbonus.
+  const eigenschaftKatalog = [
+    {id:'aufflammen', name:'Aufflammen', art:'waffe', bonus:1, gruppe:'waffenfeuer', hinweis:'+1W6 Feuerschaden (bei Aktivierung).'},
+    {id:'frost', name:'Eis', art:'waffe', bonus:1, hinweis:'+1W6 Kälteschaden.'},
+    {id:'schock', name:'Blitz', art:'waffe', bonus:1, hinweis:'+1W6 Elektrizitätsschaden.'},
+    {id:'scharf', name:'Schärfe', art:'waffe', bonus:1, nah:true, schneidend:true, hinweis:'Verdoppelt den kritischen Bedrohungsbereich; nicht kumulativ mit Verbesserter Kritischer Treffer.'},
+    {id:'geisterberuehrung', name:'Geisterhafte Berührung', art:'waffe', bonus:1, nah:true, hinweis:'Trifft körperlose Gegner regelgemäß.'},
+    {id:'verteidigung', name:'Schutz', art:'waffe', bonus:1, nah:true, hinweis:'Verbesserungsbonus kann situativ auf die RK übertragen werden (manuelle Entscheidung).'},
+    {id:'heilig', name:'Heilig', art:'waffe', bonus:2, hinweis:'+2W6 Schaden gegen böse Kreaturen.'},
+    {id:'unheilig', name:'Unheilig', art:'waffe', bonus:2, hinweis:'+2W6 Schaden gegen gute Kreaturen.'},
+    {id:'flammeninferno', name:'Flammeninferno', art:'waffe', bonus:2, gruppe:'waffenfeuer', hinweis:'Aufflammen und zusätzlicher Feuerschaden bei kritischen Treffern.'},
+    {id:'schnelligkeit', name:'Schnelligkeit', art:'waffe', bonus:3, hinweis:'Zusätzlicher Angriff bei vollem Angriff (nicht mit Hast kumulativ).'},
+    {id:'ausgewogen', name:'Ausgewogen', art:'ruestung', bonus:1, nichtSchwer:true, hinweis:'Sonderregel laut Ausrüstungskompendium.'},
+    {id:'befestigung-leicht', name:'Befestigung (leicht)', art:'beide', bonus:1, gruppe:'befestigung', hinweis:'25 % Chance, kritische Treffer und Hinterhältige Angriffe zu vereiteln.'},
+    {id:'befestigung-mittel', name:'Befestigung (mittel)', art:'beide', bonus:3, gruppe:'befestigung', hinweis:'50 % Chance, kritische Treffer und Hinterhältige Angriffe zu vereiteln.'},
+    {id:'befestigung-schwer', name:'Befestigung (schwer)', art:'beide', bonus:5, gruppe:'befestigung', hinweis:'75 % Chance, kritische Treffer und Hinterhältige Angriffe zu vereiteln.'},
+    {id:'schattenwandeln', name:'Schattenwandeln', art:'ruestung', festpreis:3750, gruppe:'schatten', hinweis:'Kompetenzbonus +5 auf Heimlichkeit.'},
+    {id:'schattenwandeln-maechtig', name:'Schattenwandeln (mächtig)', art:'ruestung', festpreis:33750, gruppe:'schatten', hinweis:'Kompetenzbonus +15 auf Heimlichkeit.'},
+    {id:'schmettern', name:'Schmettern', art:'schild', bonus:1, hinweis:'Verbesserter Schaden beim Schildstoß.'},
+    {id:'geschosse-anziehend', name:'Geschosse anziehend', art:'schild', bonus:1, hinweis:'Magische Geschosse können auf den Schild gelenkt werden.'},
+    {id:'energieresistenz-feuer', name:'Energieresistenz (Feuer)', art:'beide', festpreis:18000, hinweis:'Resistenz 10 gegen Feuer.'},
+    {id:'energieresistenz-kaelte', name:'Energieresistenz (Kälte)', art:'beide', festpreis:18000, hinweis:'Resistenz 10 gegen Kälte.'},
+    {id:'energieresistenz-blitz', name:'Energieresistenz (Elektrizität)', art:'beide', festpreis:18000, hinweis:'Resistenz 10 gegen Elektrizität.'},
+  ];
+  function istFernkampfwaffe(x) { return /Fernkampfwaffen/i.test(x.waffenwerte?.Art||'') || /armbrust|bogen|schleuder|blasrohr/i.test(x.name||''); }
+  function eigenschaftenFuer(x) {
+    const w=istWaffe(x), schild=/schild/i.test(x.kategorie||''), art=w?'waffe':schild?'schild':'ruestung';
+    return eigenschaftKatalog.filter(e => (e.art===art || (e.art==='beide' && art!=='waffe')) &&
+      (!e.nah || !istFernkampfwaffe(x)) &&
+      (!e.nichtSchwer || !/^Schwere/i.test(String(x.ruestungswerte?.Art||''))) &&
+      (!e.schneidend || /H|S/.test(String(x.waffenwerte?.Schadensart||''))));
+  }
+  function ausgewaehlteEigenschaften(x, ids) {
+    const erlaubt=eigenschaftenFuer(x);
+    const vorhandene=new Set(Array.isArray(ids)?ids:[]);
+    const verwendet=new Set();
+    return erlaubt.filter(e=>{
+      if(!vorhandene.has(e.id))return false;
+      if(e.gruppe && verwendet.has(e.gruppe))return false;
+      if(e.gruppe)verwendet.add(e.gruppe);
+      return true;
+    });
+  }
+  function kritBereichScharf(waffenwerte) {
+    if(!waffenwerte?.Kritisch) return;
+    const alt=String(waffenwerte.Kritisch);
+    const treffer=alt.match(/(?:^|\s)(1[5-9]|20)\s*[-–]\s*20/i);
+    const start=treffer?Number(treffer[1]):20;
+    const neu=Math.max(1,21-2*(21-start));
+    waffenwerte.Kritisch=(neu===20?'20':neu+'-20')+'/'+(alt.match(/[x×]\s*[234]/i)?.[0]||'x2').replace('×','x');
+  }
+  function modifizieren(x,q,n,m,eigenschaften=[]) {
     const w=istWaffe(x), schild=/schild/i.test(x.kategorie), r={...x.ruestungswerte}, art=r.Art||'', gewicht=zahl(x.gewicht), mw=q!=='Normal'||['Adamant','Mithral','Schwarzholz'].includes(m);
-    let kosten=x.preis_gm+(mw?(w?300:150):0)+(w?2000:1000)*n*n, malus=mw?1:0, hinweise=[];
+    const eigenschaftenAuswahl=q==='Magisch'?ausgewaehlteEigenschaften(x,eigenschaften):[];
+    const eigBonus=eigenschaftenAuswahl.reduce((sum,e)=>sum+(e.bonus||0),0);
+    const gesamtbonus=n+eigBonus;
+    if(gesamtbonus>10) throw new RangeError('Verbesserungsbonus und Eigenschaften dürfen zusammen höchstens +10 ergeben.');
+    let kosten=x.preis_gm+(mw?(w?300:150):0)+(w?2000:1000)*gesamtbonus*gesamtbonus+eigenschaftenAuswahl.reduce((sum,e)=>sum+(e.festpreis||0),0), malus=mw?1:0, hinweise=[];
     if(m==='Adamant'){kosten+=(w?3000:/^Leichte/.test(art)?5000:/^Mittelschwere/.test(art)?10000:15000)-(w?300:150);hinweise.push(w?'Ignoriert Härte unter 20 beim Angriff auf Gegenstände.':'SR '+(/^Leichte/.test(art)?1:/^Mittelschwere/.test(art)?2:3)+'/–');}
     if(m==='Kaltes Eisen'){kosten+=x.preis_gm+(n?2000:0);hinweise.push('Kaltes Eisen zur Überwindung von SR.');}
     if(m==='Alchemistensilber'){kosten+=/leicht/i.test(x.waffenwerte?.Art)?20:/zweihand/i.test(x.waffenwerte?.Art)?180:90;hinweise.push('Bei Hieb- oder Stichschaden −1 Schaden (mindestens 1).');}
     if(m==='Mithral'){kosten+=(w?500*gewicht:schild?1000:/^Leichte/.test(art)?1000:/^Mittelschwere/.test(art)?4000:9000)-(w?300:150);malus=3;hinweise.push(w?'Gilt als Silber zur Überwindung von SR.':'Rüstung gilt für Bewegung als eine Kategorie leichter; Umgang unverändert.');if(!w){if(zahl(r['Max. GE-Bonus'])!==null)r['Max. GE-Bonus']=plus(zahl(r['Max. GE-Bonus'])+2);if(zahl(r.Zauberpatzerchance)!==null)r.Zauberpatzerchance=Math.max(0,zahl(r.Zauberpatzerchance)-10)+' %';}}
     if(m==='Schwarzholz'){kosten+=10*gewicht;if(schild)malus=2;}
-    const g={...x,name:(m==='Standardmaterial'?'':m+' – ')+x.name+(n?' +'+n:mw?' (Meisterarbeit)':''),preis_gm:kosten,preis_original:format(kosten)+' GM',kategorie:n?(w?'Magische Waffe':schild?'Magischer Schild':'Magische Rüstung'):x.kategorie};
+    const eigText=eigenschaftenAuswahl.map(e=>e.name).join(', ');
+    const g={...x,name:(m==='Standardmaterial'?'':m+' – ')+x.name+(n?' +'+n:mw?' (Meisterarbeit)':'')+(eigText?', '+eigText:''),preis_gm:kosten,preis_original:format(kosten)+' GM',kategorie:n?(w?'Magische Waffe':schild?'Magischer Schild':'Magische Rüstung'):x.kategorie,magischeEigenschaften:eigenschaftenAuswahl.map(e=>({id:e.id,name:e.name,bonus:e.bonus||0,festpreis:e.festpreis||0,hinweis:e.hinweis})),effektiverBonus:gesamtbonus};
     if(['Mithral','Schwarzholz'].includes(m)&&gewicht!==null)g.gewicht=format(gewicht/2)+' Pfd.';
-    if(w){g.waffenwerte={...x.waffenwerte};if(mw)g.waffenwerte.Angriffsbonus=plus(n||1);if(n)g.waffenwerte.Schadensbonus=plus(n);}
+    if(w){g.waffenwerte={...x.waffenwerte};if(mw)g.waffenwerte.Angriffsbonus=plus(n||1);if(n)g.waffenwerte.Schadensbonus=plus(n);if(eigenschaftenAuswahl.some(e=>e.id==='scharf'))kritBereichScharf(g.waffenwerte);}
     else {g.ausruestungsplatz=schild?'Schild':'Rüstung';const key=schild?'Schildbonus':'Rüstungsbonus';const base=zahl(r[key]??r['Rüstungs-/Schildbonus']);delete r['Rüstungs-/Schildbonus'];if(base!==null)r[key]=plus(base+n);if(zahl(r.Rüstungsmalus)!==null)r.Rüstungsmalus=String(Math.min(0,zahl(r.Rüstungsmalus)+malus));for(const key of Object.keys(r))if(key.startsWith('Bewegung')&&(schild||/^Leichte/.test(art)||(m==='Mithral'&&/^Mittelschwere/.test(art))))delete r[key];g.ruestungswerte=r;}
     if(n){g.zs=3*n;g.aura=(n<=1?'Schwache':n<=3?'Durchschnittliche':'Starke')+' Bannmagie';if(w)g.aura=(n<=1?'Schwache':n<=3?'Durchschnittliche':'Starke')+' Hervorrufungsmagie';}
+    hinweise.push(...eigenschaftenAuswahl.map(e=>e.name+': '+e.hinweis));
     if(hinweise.length)g.beschreibung=(x.beschreibung||'')+' '+hinweise.join(' ');return g;
   }
-  function inventarDetails(e){const x=gegenstaende.find(v=>v.id===e.grundId);if(x&&e.qualitaet&&typeof x.preis_gm==='number')return modifizieren(x,e.qualitaet,Number(e.verbesserungsbonus)||0,e.material||'Standardmaterial');return e.gegenstand;}
+  function inventarDetails(e){const x=gegenstaende.find(v=>v.id===e.grundId);if(x&&e.qualitaet&&typeof x.preis_gm==='number')return modifizieren(x,e.qualitaet,Number(e.verbesserungsbonus)||0,e.material||'Standardmaterial',e.eigenschaften||[]);return e.gegenstand;}
   function konfigurieren(x,c) {
     const d=dialog(), el=d.querySelector('#ausruestungPergamentText625');el.replaceChildren(text('h2',x.name));
     const q=document.createElement('select'), bonus=document.createElement('select'), mat=document.createElement('select');
-    for(const v of ['Normal','Meisterarbeit','Magisch'])q.append(new Option(v,v));for(let i=1;i<=5;i++)bonus.append(new Option('+'+i,String(i)));for(const v of materialien(x))mat.append(new Option(v,v));
-    for(const [t,i] of [['Material: ',mat],['Qualität: ',q]]){const l=text('label',t);l.append(i);el.append(l);}
-    const bl=text('label','Verbesserungsbonus: ');bl.append(bonus);el.append(bl);const preis=text('p','');el.append(preis);
-    const berechnen=()=>{const zwang=['Adamant','Mithral','Schwarzholz'].includes(mat.value);if(zwang&&q.value==='Normal')q.value='Meisterarbeit';q.options[0].disabled=zwang;bl.hidden=q.value!=='Magisch';const n=q.value==='Magisch'?Number(bonus.value):0;const g=modifizieren(x,q.value,n,mat.value);preis.textContent='Preis: '+g.preis_original;return {n,g};};
-    q.onchange=bonus.onchange=mat.onchange=berechnen;berechnen();el.append(aktion('Zur Ausrüstung hinzufügen',()=>{if(!c)return;const {n,g}=berechnen();if(inventarAendern(c.id,l=>[...l,{id:globalThis.crypto?.randomUUID?.()||neueCharakterId(),grundId:x.id,gegenstand:g,anzahl:1,angelegt:false,belegtePlaetze:[],angriffe:[],material:mat.value,qualitaet:q.value,verbesserungsbonus:n,eigenschaften:[],boni:[]}]))d.close();}));
-  }
-  function filterOptionen(select, werte, titel, aktuell) {
-    select.replaceChildren();
-    const alle = document.createElement('option');
-    alle.value = '';
-    alle.textContent = titel;
-    select.append(alle);
-    for (const wert of [...new Set(werte.filter(Boolean))].sort((a,b) => a.localeCompare(b,'de'))) {
-      const o = document.createElement('option');
-      o.value = wert;
-      o.textContent = wert;
-      select.append(o);
+    for(const v of ['Normal','Meisterarbeit','Magisch'])q.append(new Option(v,v));
+    for(let i=1;i<=5;i++)bonus.append(new Option('+'+i,String(i)));
+    for(const v of materialien(x))mat.append(new Option(v,v));
+    // Qualität zuerst, dann Material. Magische Auswahl ist bei Normal/Meisterarbeit vollständig verborgen.
+    for(const [t,i] of [['Qualität: ',q],['Material: ',mat]]){
+      const l=text('label',t,'ausr-konfig-feld');l.append(i);el.append(l);
     }
-    select.value = aktuell;
+    const bl=text('label','Verbesserungsbonus: ','ausr-konfig-feld');bl.append(bonus);el.append(bl);
+    const eigBox=document.createElement('fieldset');eigBox.className='ausr-eigenschaften';
+    eigBox.append(text('legend','Besondere Eigenschaften (Mehrfachauswahl)'));
+    const eigChecks=[];
+    for(const e of eigenschaftenFuer(x)) {
+      const row=document.createElement('label');row.className='ausr-eigenschaft';
+      const cb=document.createElement('input');cb.type='checkbox';cb.value=e.id;
+      row.append(cb,text('span',e.name+' ('+(e.bonus?'+'+e.bonus+' Bonus':'+'+format(e.festpreis)+' GM')+')'));
+      row.title=e.hinweis; eigBox.append(row);eigChecks.push([e,cb]);
+    }
+    if(!eigChecks.length)eigBox.append(text('p','Keine kompatiblen Eigenschaften in dieser Ausbaustufe.'));
+    el.append(eigBox);
+    const preis=text('p','', 'ausr-konfig-preis');const meldung=text('p','', 'ausr-konfig-meldung');
+    meldung.setAttribute('role','status');el.append(preis,meldung);
+    const auswahl=()=>eigChecks.filter(([,cb])=>cb.checked).map(([e])=>e.id);
+    const berechnen=()=>{
+      const zwang=['Adamant','Mithral','Schwarzholz'].includes(mat.value);
+      if(zwang&&q.value==='Normal')q.value='Meisterarbeit';q.options[0].disabled=zwang;
+      const magisch=q.value==='Magisch';bl.hidden=!magisch;eigBox.hidden=!magisch;
+      const n=magisch?Number(bonus.value):0;
+      const ids=magisch?auswahl():[];
+      const eigBonus=ausgewaehlteEigenschaften(x,ids).reduce((s,e)=>s+(e.bonus||0),0);
+      const gruppen= new Set();let duplikat=false;
+      for(const [e,cb] of eigChecks)if(cb.checked&&e.gruppe){if(gruppen.has(e.gruppe))duplikat=true;gruppen.add(e.gruppe);}
+      if(duplikat){meldung.textContent='Pro Eigenschaftsgruppe darf nur eine Variante gewählt werden.';preis.textContent='';return null;}
+      if(n+eigBonus>10){meldung.textContent='Effektiver Gesamtbonus darf +10 nicht überschreiten ('+(n+eigBonus)+').';preis.textContent='';return null;}
+      meldung.textContent='';
+      const g=modifizieren(x,q.value,n,mat.value,ids);
+      preis.textContent='Preis: '+g.preis_original+(magisch?' · effektiv +'+g.effektiverBonus:'');
+      return {n,g,ids};
+    };
+    q.onchange=bonus.onchange=mat.onchange=berechnen;
+    eigChecks.forEach(([,cb])=>cb.addEventListener('change',berechnen));
+    berechnen();
+    const hinzufuegen=aktion('Zur Ausrüstung hinzufügen',()=>{
+      if(!c)return;const ergebnis=berechnen();if(!ergebnis)return;
+      const {n,g,ids}=ergebnis;
+      if(inventarAendern(c.id,l=>[...l,{id:globalThis.crypto?.randomUUID?.()||neueCharakterId(),grundId:x.id,gegenstand:g,anzahl:1,angelegt:false,belegtePlaetze:[],angriffe:[],material:mat.value,qualitaet:q.value,verbesserungsbonus:n,eigenschaften:ids,boni:[]}]))d.close();
+    });
+    el.append(hinzufuegen);
+    const origBerechnen=berechnen;
+    const refresh=()=>{hinzufuegen.disabled=!origBerechnen()||!c||!charakterSpeicherBereit;};
+    q.onchange=bonus.onchange=mat.onchange=refresh;
+    eigChecks.forEach(([,cb])=>cb.addEventListener('change',refresh));
+    refresh();
   }
-
   function trefferAktualisieren() {
     const treffer = root.querySelector('#ausrTreffer625');
     const anzahl = root.querySelector('#ausrAnzahl625');
@@ -262,16 +351,15 @@
     const suche = norm(suchtext.trim());
     // Genau wie beim Zauberlexikon: keine Gegenstandsliste, bevor gesucht wird.
     if (!suche) {
-      anzahl.textContent = `${gegenstaende.length} Gegenstände verfügbar`;
-      treffer.append(text('p', 'Zum Nachschlagen einen deutschen oder englischen Gegenstandsnamen eingeben.', 'ausr-hinweis'));
+      anzahl.textContent = '';
+      anzahl.hidden = true;
       return;
     }
     const gefunden = gegenstaende.filter(x =>
-      (!kategorie || x.kategorie === kategorie) &&
-      (!platz || x.ausruestungsplatz === platz) &&
       norm(`${x.name || ''} ${x.name_en || ''}`).includes(suche)
     ).sort((a,b) => String(a.name || '').localeCompare(String(b.name || ''), 'de'));
     anzahl.textContent = `${gefunden.length} Treffer`;
+    anzahl.hidden = false;
     if (!gefunden.length) {
       treffer.append(text('p', 'Keine passenden Gegenstände gefunden.', 'ausr-hinweis'));
       return;
@@ -294,32 +382,22 @@
       <details class="zauber-lexikon-600 ausr-lexikon" id="ausrLexikon625">
         <summary><img src="assets/runes/Ausruestungskompendium.png" alt="" aria-hidden="true" class="zauber-lexikon-rune-612 ausr-titelrune"><span>Ausrüstungskompendium</span></summary>
         <div class="zauber-lexikon-inhalt-602 ausr-inhalt">
-          <p class="ausr-hinweis">Alle Gegenstände nach deutschem oder englischem Namen durchsuchen.</p>
           <div class="zauber-lexikon-suche-600 ausr-suche">
-            <input type="search" id="ausrSuche625" autocomplete="off" placeholder="Deutscher oder englischer Gegenstandsname …" aria-label="Ausrüstungskompendium durchsuchen">
-            <span id="ausrAnzahl625" aria-live="polite"></span>
+            <input type="search" id="ausrSuche625" autocomplete="off" placeholder="Gegenstandsname …" aria-label="Ausrüstungskompendium durchsuchen">
+            <button type="button" class="ausr-suche-leeren rune-action-icon" id="ausrSucheLeeren634" aria-label="Suche löschen" title="Suche löschen"><img src="assets/runes/delete.png?v=06127" alt=""></button>
           </div>
-          <details class="ausr-filterklappe" id="ausrFilter625">
-            <summary>Filter: Kategorie und Platz</summary>
-            <div class="ausr-filterfelder">
-              <label>Kategorie<select id="ausrKategorie625" aria-label="Gegenstandskategorie"></select></label>
-              <label>Platz<select id="ausrPlatz625" aria-label="Ausrüstungsplatz"></select></label>
-            </div>
-          </details>
+          <span id="ausrAnzahl625" class="ausr-trefferzahl" aria-live="polite" hidden></span>
           <div class="zauber-lexikon-treffer-600 ausr-trefferliste" id="ausrTreffer625"></div>
-          <p class="ausr-datenhinweis">Datenaufbau läuft: Viele englische Namen, Preise und Beschreibungen sind noch nicht überprüft.</p>
         </div>
       </details>
       <details class="ausr-lexikon" open><summary>Meine Ausrüstung</summary><div class="ausr-inhalt" id="ausrInventar630"></div></details>`;
     inventarRendern();
-    const k = root.querySelector('#ausrKategorie625');
-    const a = root.querySelector('#ausrPlatz625');
-    filterOptionen(k, gegenstaende.map(x=>x.kategorie), 'Alle Kategorien', kategorie);
-    filterOptionen(a, gegenstaende.map(x=>x.ausruestungsplatz), 'Alle Plätze', platz);
-    root.querySelector('#ausrSuche625').value = suchtext;
-    root.querySelector('#ausrSuche625').addEventListener('input', e => { suchtext = e.target.value; trefferAktualisieren(); });
-    k.addEventListener('change', e => { kategorie = e.target.value; trefferAktualisieren(); });
-    a.addEventListener('change', e => { platz = e.target.value; trefferAktualisieren(); });
+    const suchfeld=root.querySelector('#ausrSuche625');
+    suchfeld.value=suchtext;
+    suchfeld.addEventListener('input',e=>{suchtext=e.target.value;trefferAktualisieren();});
+    root.querySelector('#ausrSucheLeeren634').addEventListener('click',()=>{
+      suchtext='';suchfeld.value='';trefferAktualisieren();suchfeld.focus();
+    });
     trefferAktualisieren();
   }
 
