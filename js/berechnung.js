@@ -162,12 +162,22 @@ function effektiverAngriffsModusBerechnung(effekt){
 function sammleAktiveBoni(effektListe = []) {
     if (!Array.isArray(effektListe)) return [];
 
-    return effektListe
+    // v0.61.37: Nur bei der tatsächlichen globalen Effektliste ergänzen.
+    // Teilmengen (z.B. arkaner Vorrat) und Testlisten bleiben unangetastet.
+    const istGlobaleListe = typeof effekte !== 'undefined' && effektListe === effekte;
+    const ausruestungsEffekte = istGlobaleListe && typeof window !== 'undefined' &&
+      typeof window.PF_AUSR?.effekteFuerCharakter === 'function' &&
+      typeof aktiverCharakter === 'function' &&
+      (typeof charakterSpeicherBereit === 'undefined' || charakterSpeicherBereit)
+        ? window.PF_AUSR.effekteFuerCharakter(aktiverCharakter()) : [];
+    const alleEffekte = effektListe.concat(ausruestungsEffekte);
+
+    return alleEffekte
         .filter(effekt => effekt && effekt.aktiv)
         .flatMap(effekt => {
             if (!Array.isArray(effekt.boni)) return [];
 
-            const angriffZiele = typeof angriffszieleFuerEffekt === "function"
+            const angriffZiele = effekt.pfAusrustung ? effekt.angriffZiele : typeof angriffszieleFuerEffekt === "function"
                 ? angriffszieleFuerEffekt(effekt)
                 : (typeof angriffszielFuerEffekt === "function"
                     ? [angriffszielFuerEffekt(effekt)].filter(ziel => ziel && ziel !== "-")

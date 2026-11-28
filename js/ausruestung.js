@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  // Ausrüstungskompendium 0.61.35 – Konfigurator und Angriffsverknüpfungen.
+  // Ausrüstungskompendium 0.61.37 – konfigurierte magische Gegenstände und Boni.
   const btn = document.getElementById('btnAusruestung');
   const root = document.getElementById('ausruestungInhalt');
   if (!btn || !root) return;
@@ -55,8 +55,10 @@
     const alt = c.ausruestung;
     c.ausruestung = fn(Array.isArray(alt) ? alt : []);
     if (!speichereCharaktere()) { c.ausruestung = alt; alert('Änderung konnte nicht sicher gespeichert werden.'); return false; }
-    inventarRendern();
-    if (typeof window.aktualisiereAngriffeAnsicht === 'function') window.aktualisiereAngriffeAnsicht();
+    // Werte und Angriffe sofort aktualisieren; gespeicherte Basiswerte bleiben unverändert.
+    // Der globale Ansichts-Wrapper aktualisiert auch das Inventar (nur einmal rendern).
+    if (typeof window.aktualisiereAlleAnsichten === 'function') window.aktualisiereAlleAnsichten();
+    else inventarRendern();
     return true;
   }
   function aktion(label, fn) {
@@ -108,15 +110,15 @@
     return istWaffe(e.gegenstand) ? !!(e.angriffe||[]).length : platzOptionen(e.gegenstand).some(p=>p.length===(e.belegtePlaetze||[]).length && p.every(v=>(e.belegtePlaetze||[]).includes(v)));
   }
   function gegenstandsBoni(x) {
-    const b=[];
+    const b=window.PF_AUSR ? window.PF_AUSR.boniFuerGegenstand(x) : [];
     const add=(ziel,bonusart,wert,extra={})=>{if(Number.isFinite(wert)&&wert!==0)b.push({ziel,bonusart,wert,wertQuelle:'fest',...extra});};
     const k=inventarKategorie(x), w=x.waffenwerte||{}, r=x.ruestungswerte||{};
-    if(istWaffe(x)) {
+    if(!window.PF_AUSR && istWaffe(x)) {
       const fern=istFernkampfwaffe(x), scope={angriffZuweisbar:true};
       add('Angriff '+(fern?'Fern':'Nah'),'Verbesserung',zahl(w.Angriffsbonus),scope);
       add('Schaden '+(fern?'Fern':'Nah'),'Verbesserung',zahl(w.Schadensbonus),scope);
     }
-    if(k===inventarKategorien[1]||k===inventarKategorien[2]) {
+    if(!window.PF_AUSR && (k===inventarKategorien[1]||k===inventarKategorien[2])) {
       const schild=k===inventarKategorien[2];
       add('Rüstungsklasse',schild?'Schild':'Rüstung',zahl(r[schild?'Schildbonus':'Rüstungsbonus']??r['Rüstungs-/Schildbonus']));
     }
@@ -166,7 +168,7 @@
       gruppe.append(text('summary', `${k} (${eintraege.length})`));
       for (const e of eintraege.sort((a,b)=>String(a.gegenstand.name).localeCompare(String(b.gegenstand.name),'de'))) {
         const zeile = document.createElement('div'); zeile.className = 'ausr-inv-zeile'+(e.angelegt?' ausr-belegt':'');
-        zeile.append(aktion(e.gegenstand.name, ()=>zeigeGegenstand(inventarDetails(e), false)));
+        zeile.append(aktion(e.gegenstand.name, ()=>zeigeGegenstand(inventarDetails(e), false, e)));
         const controls = document.createElement('div'); controls.className = 'ausr-inv-controls';
         const menge = document.createElement('input'); menge.type='number'; menge.min='1'; menge.max='999999'; menge.step='1'; menge.value=e.anzahl; menge.setAttribute('aria-label',`Anzahl ${e.gegenstand.name}`);
         menge.addEventListener('change',()=>{ const n=Number(menge.value); if(!Number.isInteger(n)||n<1||n>999999){menge.value=e.anzahl;return;} if(!inventarAendern(c.id,l=>l.map(v=>v.id===e.id?{...v,anzahl:n}:v))) menge.value=e.anzahl; });
@@ -183,7 +185,7 @@
       box.append(gruppe);
     }
   }
-  function zeigeGegenstand(x, hinzufuegen = true) {
+  function zeigeGegenstand(x, hinzufuegen = true, inventarEintrag = null) {
     const d = dialog();
     const el = d.querySelector('#ausruestungPergamentText625');
     el.replaceChildren();
@@ -212,8 +214,21 @@
       dl.append(text('dt', 'Erschaf. Voraus.'), text('dd', x.erschaffungsvoraussetzungen || 'Noch nicht erfasst.'));
     }
     el.append(dl);
+    if (inventarEintrag && window.PF_AUSR?.profilFuer(x)) {
+      const c=aktiverCharakter();
+      const b=aktion('Bonusstufe / Attribute ändern',()=>magischenGegenstandKonfigurieren(x,c,inventarEintrag));
+      b.disabled=!c||!charakterSpeicherBereit;
+      el.append(b);
+    }
     if (hinzufuegen) {
       const c = aktiverCharakter();
+      const istDynamisch = !!window.PF_AUSR?.profilFuer(x);
+      if (istDynamisch) {
+        const b=aktion('Bonusstufe konfigurieren',()=>magischenGegenstandKonfigurieren(x,c));
+        b.disabled=!c||!charakterSpeicherBereit;
+        el.append(b);
+      }
+      if (!istDynamisch) {
       const b = aktion('Zur Ausrüstung hinzufügen', () => {
         if (!c) return;
         const ok = inventarAendern(c.id, liste => [...liste, {
@@ -229,13 +244,15 @@
       if (/^Gewöhnlich/.test(x.kategorie||'') && /Waffe|Rüstung|Schild/.test(x.kategorie||'') && !/pfeil|bolzen|munition|doppel|shuriken/i.test(x.name) && !/doppel/i.test(JSON.stringify(x.waffenwerte||{})) && typeof x.preis_gm==='number' && Number.isFinite(x.preis_gm)) {
         el.append(aktion('Konfigurieren',()=>konfigurieren(x,c)));
       }
+      } // Basis-Gegenstände mit auswählbaren Bonusstufen nicht unkonfiguriert hinzufügen.
     }
     el.append(text('h3', 'Beschreibung'));
     el.append(text('p', x.beschreibung || 'Noch nicht erfasst.', 'zauber-pergament-beschreibung-600'));
     if (x.pruefstatus) el.append(text('p', x.pruefstatus, 'ausr-pruefung'));
     el.append(text('h3','Boni und Modifikatoren'));
     const boni=gegenstandsBoni(x);
-    if(!boni.length) el.append(text('p','Keine strukturierten Boni erfasst.'));
+    if(!boni.length) el.append(text('p',window.PF_AUSR?.profilFuer(x)
+      ? 'Bonusstufe noch nicht konfiguriert.' : 'Keine strukturierten Boni erfasst.'));
     for(const b of boni) el.append(text('p',b.bedingt?b.bonusart+': '+b.hinweis:b.ziel+' · '+b.bonusart+' · '+plus(b.wert)));
     if (!d.open) d.showModal();
   }
@@ -356,6 +373,69 @@
     if(hinweise.length)g.beschreibung=(x.beschreibung||'')+' '+hinweise.join(' ');return g;
   }
   function inventarDetails(e){const x=gegenstaende.find(v=>v.id===e.grundId);if(x&&e.qualitaet&&typeof x.preis_gm==='number')return modifizieren(x,e.qualitaet,Number(e.verbesserungsbonus)||0,e.material||'Standardmaterial',e.eigenschaften||[]);return e.gegenstand;}
+  // Dynamisch skalierende magische Gegenstände, unabhängig von Waffen/Rüstungsqualität.
+  function magischenGegenstandKonfigurieren(x,c,bestehend=null) {
+    if(!c || !window.PF_AUSR) return;
+    const api=window.PF_AUSR, profil=api.profilFuer(x);
+    if(!profil) return;
+    const basis=gegenstaende.find(v=>v.id===profil.id)||x;
+    const alt=bestehend?.gegenstand?.pfKonfiguration;
+    const d=dialog(), el=d.querySelector('#ausruestungPergamentText625');
+    el.replaceChildren(text('h2',profil.name));
+    const stufe=document.createElement('select');
+    for(const n of profil.stufen)stufe.append(new Option('+'+n,String(n)));
+    stufe.value=String(profil.stufen.includes(Number(alt?.stufe))?alt.stufe:profil.stufen[0]);
+    const stufeLabel=text('label','Bonusstufe: ','ausr-konfig-feld');
+    stufeLabel.append(stufe);el.append(stufeLabel);
+    const attributFelder=[];
+    if(profil.waehle){
+      for(let i=0;i<profil.waehle;i++){
+        const label=text('label','Attribut '+(i+1)+': ','ausr-konfig-feld');
+        const select=document.createElement('select');
+        for(const a of profil.gruppe) select.append(new Option(a,a));
+        const altAttribut=alt?.attribute?.[i];
+        select.value=profil.gruppe.includes(altAttribut)?altAttribut:profil.gruppe[i];
+        label.append(select);el.append(label);attributFelder.push(select);
+      }
+    }else if(profil.attribute){
+      el.append(text('p','Attribute: '+profil.attribute.join(', ')));
+    }
+    const meldung=text('p','','ausr-konfig-meldung');meldung.setAttribute('role','status');
+    const preis=text('p','','ausr-konfig-preis');
+    const vorschau=document.createElement('div');vorschau.className='ausr-konfig-boni';
+    el.append(preis,vorschau,meldung);
+    const speichern=aktion(bestehend?'Änderung übernehmen':'Zur Ausrüstung hinzufügen',()=>{
+      const g=berechnen();if(!g || !aktiverCharakter() || aktiverCharakter().id!==c.id) return;
+      const konfiguration=g.pfKonfiguration;
+      const erfolgreich=inventarAendern(c.id,l=>bestehend
+        ? l.map(e=>e.id===bestehend.id?{...e,grundId:profil.id,gegenstand:g,
+            konfiguration,boni:gegenstandsBoni(g)}:e)
+        : [...l,{id:globalThis.crypto?.randomUUID?.()||neueCharakterId(),grundId:profil.id,
+            gegenstand:g,anzahl:1,angelegt:false,belegtePlaetze:[],angriffe:[],
+            konfiguration,boni:gegenstandsBoni(g)}]);
+      if(erfolgreich)d.close();
+    });
+    el.append(speichern);
+    const berechnen=()=>{
+      const attribute=attributFelder.map(s=>s.value);
+      try{
+        const g=api.konfiguriere(basis,Number(stufe.value),attribute);
+        preis.textContent='Preis: '+format(g.preis_gm)+' GM · Erschaf. Kosten: '+format(g.erschaffungskosten_gm)+' GM';
+        vorschau.replaceChildren(text('h3','Boni und Modifikatoren'));
+        for(const b of api.boniFuerGegenstand(g))
+          vorschau.append(text('p',b.ziel+' · '+b.bonusart+' · '+plus(b.wert)));
+        meldung.textContent='';speichern.disabled=false;return g;
+      }catch(fehler){
+        preis.textContent='';vorschau.replaceChildren();meldung.textContent=fehler.message;
+        speichern.disabled=true;return null;
+      }
+    };
+    stufe.addEventListener('change',berechnen);
+    attributFelder.forEach(s=>s.addEventListener('change',berechnen));
+    berechnen();
+    if(!d.open)d.showModal();
+  }
+
   function konfigurieren(x,c) {
     const d=dialog(), el=d.querySelector('#ausruestungPergamentText625');el.replaceChildren(text('h2',x.name));
     const q=document.createElement('select'), bonus=document.createElement('select'), mat=document.createElement('select');
@@ -475,7 +555,7 @@
     root.innerHTML = '<p class="ausr-hinweis">Ausrüstungsdaten werden geladen …</p>';
     ladeversuch = (async () => {
       try {
-        const antwort = await fetch('data/ausruestung.json?v=61.33');
+        const antwort = await fetch('data/ausruestung.json?v=61.37');
         if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
         const daten = await antwort.json();
         if (!Array.isArray(daten.gegenstaende)) throw new Error('Ungültiges Datenformat');

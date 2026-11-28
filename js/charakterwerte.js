@@ -531,10 +531,24 @@
       if(arkan?.aktiv&&Number(arkan.angriff)===index&&magusStufe>0){
         const arkanBonus=Math.max(0,Math.min(5,1+Math.floor((magusStufe-1)/4))-(arkan.waffeneigenschaft&&magusStufe>=5?1:0));
         const vorhandeneMagie=(typeof effekte!=="undefined"?effekte:[]).filter(e=>e.aktiv&&new RegExp(`^Waffe\\s*${index+1}\\s*\\(Magisch\\)$`,"i").test(e.name||""));
-        const alt=Math.max(0,...(typeof sammleAktiveBoni==="function"?sammleAktiveBoni(vorhandeneMagie).map(b=>Number(b.wert)||0):vorhandeneMagie.flatMap(e=>(e.boni||[]).map(b=>Number(b.wert)||0))));
-        const extra=Math.max(0,Math.min(arkanBonus,5-alt));
-        if(extra){boni[angriff.art==="Fern"?"Angriff Fern":"Angriff Nah"]=(Number(boni[angriff.art==="Fern"?"Angriff Fern":"Angriff Nah"])||0)+extra;
-          boni[angriff.art==="Fern"?"Schaden Fern":"Schaden Nah"]=(Number(boni[angriff.art==="Fern"?"Schaden Fern":"Schaden Nah"])||0)+extra;}
+        // v0.61.37: Bereits angelegte magische Waffen und Effekte der Bonusart
+        // "Verbesserung" zählen zur selben Obergrenze; nicht zweimal addieren.
+        const manuelleMagie=typeof sammleAktiveBoni==="function"
+          ?sammleAktiveBoni(vorhandeneMagie):[];
+        const alleAktivenBoni=typeof sammleAktiveBoni==="function" && typeof effekte!=="undefined"
+          ?sammleAktiveBoni(effekte):[];
+        const attackZiel=angriff.art==="Fern"?"Angriff Fern":"Angriff Nah";
+        const schadenZiel=angriff.art==="Fern"?"Schaden Fern":"Schaden Nah";
+        const gehoertZuAngriff=b=>!b.angriffZuweisbar || b.angriffsModus==="alle" ||
+          (Array.isArray(b.angriffZiele)&&b.angriffZiele.includes(`A${index+1}`));
+        const altManuell=Math.max(0,...manuelleMagie.map(b=>Number(b.wert)||0));
+        const bestehend=ziel=>Math.max(altManuell,0,...alleAktivenBoni.filter(b=>
+          b.ziel===ziel && b.bonusart==="Verbesserung" && gehoertZuAngriff(b)
+        ).map(b=>Number(b.wert)||0));
+        const extraAngriff=Math.max(0,Math.min(arkanBonus,5-bestehend(attackZiel)));
+        const extraSchaden=Math.max(0,Math.min(arkanBonus,5-bestehend(schadenZiel)));
+        if(extraAngriff)boni[attackZiel]=(Number(boni[attackZiel])||0)+extraAngriff;
+        if(extraSchaden)boni[schadenZiel]=(Number(boni[schadenZiel])||0)+extraSchaden;
       }
       const karte = document.createElement("article");
       karte.className = "angriff-karte";
