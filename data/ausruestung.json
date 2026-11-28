@@ -24390,23 +24390,6 @@
       "pruefstatus": "Indexeintrag – Details noch nicht geprüft"
     },
     {
-      "id": "ak-standard-1220",
-      "name": "Schutzring +1",
-      "name_en": "Ring of Protection +1",
-      "quelle_de": "Grundregelwerk / Ausrüstungskompendium",
-      "quelle_en": "Core Rulebook / Ultimate Equipment",
-      "seite": null,
-      "kategorie": "Ring",
-      "ausruestungsplatz": "Ring",
-      "preis_gm": 2000,
-      "zs": null,
-      "aura": "",
-      "beschreibung": "Gewährt einen Ablenkungsbonus von +1 auf die Rüstungsklasse.",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Standardgegenstand – Angaben teilweise geprüft"
-    },
-    {
       "id": "ak-0810",
       "name": "Schutzskarabäus",
       "name_en": "",
@@ -34538,6 +34521,25 @@
       "erschaffungskosten_gm": null,
       "pruefstatus": "Automatisch aus dem deutschen Ausrüstungskompendium erfasst – Einzelprüfung offen",
       "gewicht": "½ Pfd."
+    },
+    {
+      "id": "ak-1221-stirnreif-charisma",
+      "name": "Stirnreif des Verführerischen Charismas",
+      "name_en": "Headband of Alluring Charisma",
+      "quelle_de": "Ausrüstungskompendium (2. Auflage)",
+      "quelle_en": "Ultimate Equipment",
+      "seite": 275,
+      "seite_en": 248,
+      "kategorie": "Wundersamer Gegenstand",
+      "ausruestungsplatz": "Stirn",
+      "preis_gm": null,
+      "zs": 8,
+      "aura": "Durchschnittliche Verwandlung",
+      "gewicht": "1 Pfd.",
+      "beschreibung": "Verleiht einen Verbesserungsbonus von +2, +4 oder +6 auf Charisma; während der ersten 24 Stunden des Tragens als temporärer Attributsbonus behandeln.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Pracht des Adlers",
+      "erschaffungskosten_gm": null,
+      "pruefstatus": "ARK S. 275: Bonusstufen, Preis und Erschaffungsvoraussetzungen geprüft."
     }
   ]
 }
