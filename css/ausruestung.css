@@ -96,3 +96,19 @@ nav #btnCharaktere{order:1}nav #btnCharakterwerte{order:2}nav #btnLeben{order:3}
 /* Native Suchfeld-Löschtaste ausblenden: nur die bestehende Rune anzeigen. */
 #ausruestung #ausrSuche625::-webkit-search-cancel-button,
 #ausruestung #ausrSuche625::-webkit-search-decoration {display:none;-webkit-appearance:none;}
+
+/* v0.61.37 – Dynamische Bonusstufen auf dem Smartphone: Pergamentoptik,
+   15 % helle Feldfläche, gut bedienbare Attributwahl. */
+#ausruestungPergament625 .ausr-konfig-feld select {
+  width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box;
+  padding: .5rem .65rem; border: 1px solid rgba(76,43,27,.45);
+  border-radius: 7px; background: rgba(255,255,255,.15); color: #39271c;
+  font: inherit; font-size: 16px;
+}
+#ausruestungPergament625 .ausr-konfig-boni {
+  margin: .55rem 0 .75rem; padding: .4rem .65rem;
+  border-left: 2px solid rgba(152,125,80,.65);
+  background: rgba(255,255,255,.12);
+}
+#ausruestungPergament625 .ausr-konfig-boni h3 { margin: .25rem 0 .4rem; }
+#ausruestungPergament625 .ausr-konfig-boni p { margin: .25rem 0; overflow-wrap: anywhere; }
