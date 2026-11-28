@@ -112,3 +112,7 @@ nav #btnCharaktere{order:1}nav #btnCharakterwerte{order:2}nav #btnLeben{order:3}
 }
 #ausruestungPergament625 .ausr-konfig-boni h3 { margin: .25rem 0 .4rem; }
 #ausruestungPergament625 .ausr-konfig-boni p { margin: .25rem 0; overflow-wrap: anywhere; }
+
+/* v0.61.38: Kompakte Bestandswerte oberhalb der Kategorien. */
+#ausrInventar630 .ausr-inv-summen-638{display:flex;gap:.35rem 1rem;flex-wrap:wrap;justify-content:space-between;margin:.35rem 0;padding:.6rem;border:1px solid rgba(119,88,45,.5);border-radius:7px;background:rgba(255,215,119,.14);font-weight:bold;color:#372618}
+#ausrInventar630 .ausr-summen-hinweis-638{display:block;color:#554331;font-size:.81rem;margin-bottom:.3rem}

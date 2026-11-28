@@ -636,3 +636,13 @@ nav {
 #charakterwerte .angriff-krit-gruppe-51 .angriff-krit-button-51:disabled{opacity:.30!important;cursor:not-allowed!important;filter:grayscale(1)!important;box-shadow:none!important;}
 #charakterwerte .angriff-krit-bereich-634 {font-size:.77rem;font-weight:bold;color:#39271c;margin-left:4px;}
 @media (max-width:380px){#charakterwerte .angriff-krit-gruppe-51{font-size:.72rem!important;gap:2px!important}#charakterwerte .angriff-krit-gruppe-51 .angriff-krit-button-51{min-width:31px!important;font-size:.7rem!important}}
+
+/* v0.61.38 – Schussauswahl und Runenverbrauch im Angriffsfenster. */
+.angriff-munition-gruppe-638{display:grid;gap:5px;margin:6px 0;padding:7px;border:1px solid rgba(115,82,42,.35);border-radius:8px;background:rgba(255,255,255,.10);min-width:0}
+.angriff-munition-zeile-638{display:flex;align-items:center;gap:5px;min-width:0}
+.angriff-munition-wahl-638{flex:1 1 0;min-width:0;min-height:44px;text-align:left;overflow-wrap:anywhere;border:1px solid #987d50;border-radius:7px;background:rgba(255,255,255,.15);color:#322116;font:inherit;padding:5px 8px}
+.angriff-munition-wahl-638.aktiv{font-weight:bold;background:rgba(255,213,94,.20);box-shadow:inset 0 0 9px rgba(255,192,50,.6),0 0 7px rgba(246,192,45,.28);border-color:#b4892b}
+.angriff-munition-wahl-638:disabled{opacity:.5}
+.angriff-munition-verbrauch-638{flex:0 0 46px;min-height:46px;min-width:46px;display:grid;place-items:center;background:rgba(255,255,255,.15);border:1px solid #987d50;border-radius:7px;padding:4px;cursor:pointer}
+.angriff-munition-verbrauch-638 img{display:block;width:34px;height:34px;object-fit:contain}
+.angriff-reichweite-feld-511 input[readonly]{box-shadow:inset 0 0 7px rgba(255,192,50,.25);font-weight:bold}
