@@ -64,6 +64,7 @@
         Math.min(20, ganzeZahl(angriff.kompositStaerkeauslegung, 0, 20))
       ),
       grundreichweite: Math.max(0, Number(angriff.grundreichweite)||0),
+      munitionId: typeof angriff.munitionId==='string' ? angriff.munitionId : null,
       reichweitenEinheit: ["m","ft","feld"].includes(angriff.reichweitenEinheit) ? angriff.reichweitenEinheit : "m",
       zielentfernung: Math.max(0, Number(angriff.zielentfernung)||0),
       reichweitenMultiplikator: Math.max(
@@ -250,11 +251,11 @@
     return Number.isInteger(n)?String(n):String(n).replace(".",",");
   }
   function reichweitenFaktorFuerZiel511(angriff){
-    const grund=Number(angriff?.grundreichweite)||0, ziel=Number(angriff?.zielentfernung)||0;
+    const grund=Number(grundreichweiteFuerAngriff638(angriff))||0, ziel=Number(angriff?.zielentfernung)||0;
     return grund>0 && ziel>0 ? Math.ceil(ziel/grund) : 1;
   }
   function reichweitenAmplitude511(angriff){
-    const grund=Number(angriff?.grundreichweite)||0;
+    const grund=Number(grundreichweiteFuerAngriff638(angriff))||0;
     if(grund<=0) return "–";
     const faktor=Math.max(1,Math.min(10,Number(angriff?.reichweitenMultiplikator)||1));
     const suffix=REICHWEITEN_EINHEITEN_511[angriff?.reichweitenEinheit||"m"]?.kurz||"";
@@ -481,6 +482,43 @@
     return werte.map(vorzeichen).join(" / ");
   }
 
+  function grundreichweiteFuerAngriff638(angriff){
+    const charakter=aktiverCharakter();
+    const index=charakter?.kampfwerte?.angriffe?.indexOf(angriff)??-1;
+    const w=index>=0?ausruestungsWaffeFuerAngriff(charakter,index):null;
+    const meter=window.PF_MUNITION?.reichweiteMeter(w);
+    return meter!==null && meter!==undefined
+      ? Math.round(reichweiteAusMeter511(meter,angriff.reichweitenEinheit||'m')*100)/100
+      : Number(angriff?.grundreichweite)||0;
+  }
+  function munitionFuerAngriff638(charakter,angriff,waffe){
+    if(!window.PF_MUNITION || !angriff?.munitionId || !waffe)return null;
+    const e=(charakter?.ausruestung||[]).find(e=>e.id===angriff.munitionId && Number(e.anzahl)>0);
+    return e && window.PF_MUNITION.kompatibel(waffe,e.gegenstand)?e:null;
+  }
+  function munitionVerbrauchen638(charakter,angriff,eintrag){
+    if(!charakter || !charakterSpeicherBereit || !eintrag || !window.PF_MUNITION)return;
+    const aktuell=aktiverCharakter();
+    if(aktuell!==charakter)return;
+    const bisher=charakter.ausruestung;
+    const quelle=bisher.find(e=>e.id===eintrag.id && Number(e.anzahl)>0);
+    if(!quelle || !munitionFuerAngriff638(charakter,angriff,ausruestungsWaffeFuerAngriff(charakter,charakter.kampfwerte.angriffe.indexOf(angriff))))return;
+    const alteAuswahlen=[];
+    const neueAnzahl=Number(quelle.anzahl)-1;
+    charakter.ausruestung=bisher.map(e=>e.id===quelle.id?{...e,anzahl:neueAnzahl}:e);
+    if(neueAnzahl===0){
+      // Wird ein gemeinsamer Vorrat aufgebraucht, gilt das für A1, A2 usw.
+      for(const a of charakter.kampfwerte.angriffe){
+        if(a.munitionId===quelle.id){alteAuswahlen.push(a);a.munitionId=null;}
+      }
+    }
+    if(!speichereCharaktere()){
+      charakter.ausruestung=bisher;alteAuswahlen.forEach(a=>a.munitionId=quelle.id);
+      alert('Munitionsverbrauch konnte nicht sicher gespeichert werden.');return;
+    }
+    if(typeof window.aktualisiereAlleAnsichten==='function')window.aktualisiereAlleAnsichten();
+    else aktualisiereAngriffeAnsicht();
+  }
   function ausruestungsWaffeFuerAngriff(charakter,index){
     const ziel=`A${index+1}`;
     return (charakter?.ausruestung||[]).find(e=>Array.isArray(e.angriffe)&&e.angriffe.includes(ziel)&&
@@ -517,6 +555,8 @@
     angriffe.forEach((angriff, index) => {
       const zugewieseneWaffe=ausruestungsWaffeFuerAngriff(charakter,index);
       const waffenKrit=kritWerteDerWaffe(zugewieseneWaffe);
+      const munitionsEintrag=munitionFuerAngriff638(charakter,angriff,zugewieseneWaffe);
+      const aktiveMunition=munitionsEintrag?.gegenstand||null;
       const kritOverride=waffenKrit&&!angriff.kritAusgeschaltet?waffenKrit.mult:waffenKrit?1:Number(angriff.kritMultiplikator);
       const boni = typeof berechneBonusErgebnisFuerAngriff === "function"
         ? berechneBonusErgebnisFuerAngriff(
@@ -549,6 +589,12 @@
         const extraSchaden=Math.max(0,Math.min(arkanBonus,5-bestehend(schadenZiel)));
         if(extraAngriff)boni[attackZiel]=(Number(boni[attackZiel])||0)+extraAngriff;
         if(extraSchaden)boni[schadenZiel]=(Number(boni[schadenZiel])||0)+extraSchaden;
+      }
+      // Alchemistisches Silber senkt den Schaden um 1 (Mindestschaden 1
+      // wird beim tatsächlichen Trefferwurf regelkonform vom Spieler geprüft).
+      if(aktiveMunition){
+        const minus=window.PF_MUNITION.schadenModifikator(aktiveMunition);
+        if(minus)boni['Schaden Fern']=(Number(boni['Schaden Fern'])||0)+minus;
       }
       const karte = document.createElement("article");
       karte.className = "angriff-karte";
@@ -589,7 +635,14 @@
       const angriffsText=formatiereAngriffsfolge(folge);
       const normalSchadenText=formatiereSchaden(angriff, boni);
       const kritAktiv=[2,3,4].includes(kritOverride);
-      const schadenText=kritischerSchadenText51({...angriff,kritMultiplikator:kritOverride}, normalSchadenText);
+      const grundSchaden=kritischerSchadenText51({...angriff,kritMultiplikator:kritOverride}, normalSchadenText);
+      // Elementare Zusatzwürfel werden NICHT multipliziert.
+      // Explosions-Eigenschaften erhalten bei einem Krit. eigene W10.
+      const extras=window.PF_MUNITION?.schadenHinweise(zugewieseneWaffe,aktiveMunition)||[];
+      const kritExtras=kritAktiv && window.PF_MUNITION?.kritZusatz
+        ? window.PF_MUNITION.kritZusatz(zugewieseneWaffe,aktiveMunition,kritOverride):[];
+      const schadenText=grundSchaden + (extras.length?' '+extras.join(' '):'')+
+        (kritExtras.length?' '+kritExtras.join(' '):'');
       ergebnis.innerHTML = `
         <div class="angriff-ergebnis-haupt-48"><span>Angriff</span><strong>${angriffsText}</strong></div>
         <div class="${kritAktiv ? "angriff-schaden-krit-51" : ""}">
@@ -612,7 +665,11 @@
         grundZeile.className="angriff-reichweite-inputeinheit-511";
         const grundInput=document.createElement("input");
         grundInput.type="number"; grundInput.min="0"; grundInput.step="0.1"; grundInput.inputMode="decimal";
-        grundInput.value=angriff.grundreichweite||""; grundInput.placeholder="z.B. 10";
+        grundInput.value=grundreichweiteFuerAngriff638(angriff)||""; grundInput.placeholder="z.B. 10";
+        if(window.PF_MUNITION?.reichweiteMeter(zugewieseneWaffe)!=null){
+          grundInput.readOnly=true;
+          grundInput.title='Aus der zugeordneten Waffe übernommen (inkl. Distanz).';
+        }
         const einheitSelect=document.createElement("select");
         Object.entries(REICHWEITEN_EINHEITEN_511).forEach(([wert,daten])=>{
           const option=document.createElement("option"); option.value=wert; option.textContent=daten.label; einheitSelect.appendChild(option);
@@ -677,6 +734,48 @@
         setzeAmplitude();
         reichGrid.append(grundWrap,zielWrap,reichLabel,amplitude);
         kampfSchnell51.appendChild(reichGrid);
+      }
+
+      if(angriff.art==='Fern' && window.PF_MUNITION?.typWaffe(zugewieseneWaffe)){
+        const api=window.PF_MUNITION;
+        const gruppe=document.createElement('div');gruppe.className='angriff-munition-gruppe-638';
+        gruppe.append(Object.assign(document.createElement('strong'),{textContent:'Munition'}));
+        const passend=(charakter.ausruestung||[]).filter(e=>e?.gegenstand &&
+          api.kompatibel(zugewieseneWaffe,e.gegenstand));
+        if(!passend.length)gruppe.append(Object.assign(document.createElement('small'),
+          {textContent:'Keine passende Munition im Inventar.'}));
+        for(const m of passend){
+          const zeile=document.createElement('div');zeile.className='angriff-munition-zeile-638';
+          const auswahl=document.createElement('button');auswahl.type='button';
+          auswahl.className='angriff-munition-wahl-638';
+          const bestand=Math.max(0,Number(m.anzahl)||0);
+          const aktiv=!!munitionsEintrag&&munitionsEintrag.id===m.id;
+          auswahl.textContent=m.gegenstand.name+' · '+bestand+' St.';
+          auswahl.disabled=!bestand;
+          auswahl.classList.toggle('aktiv',aktiv);
+          auswahl.setAttribute('aria-pressed',String(aktiv));
+          auswahl.addEventListener('click',()=>{
+            const old=angriff.munitionId;
+            angriff.munitionId=aktiv?null:m.id;
+            if(!speichereCharaktere()){
+              angriff.munitionId=old;alert('Munitionsauswahl konnte nicht gespeichert werden.');return;
+            }
+            aktualisiereAngriffeAnsicht();
+          });
+          zeile.append(auswahl);
+          if(aktiv){
+            const verbrauch=document.createElement('button');verbrauch.type='button';
+            verbrauch.className='angriff-munition-verbrauch-638';
+            verbrauch.title='Ein Geschoss verbrauchen';
+            verbrauch.setAttribute('aria-label','Ein '+m.gegenstand.name+' verbrauchen');
+            const rune=document.createElement('img');rune.src='assets/runes/Bogen.png?v=06127';
+            rune.alt='';rune.setAttribute('aria-hidden','true');verbrauch.append(rune);
+            verbrauch.addEventListener('click',()=>munitionVerbrauchen638(charakter,angriff,m));
+            zeile.append(verbrauch);
+          }
+          gruppe.append(zeile);
+        }
+        kampfSchnell51.append(gruppe);
       }
 
       const kritGruppe=document.createElement("div");

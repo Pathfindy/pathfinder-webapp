@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  // Ausrüstungskompendium 0.61.37 – konfigurierte magische Gegenstände und Boni.
+  // Ausrüstungskompendium 0.61.38 – Munition, Reichweiten, Ausrüstungswert und Gewicht.
   const btn = document.getElementById('btnAusruestung');
   const root = document.getElementById('ausruestungInhalt');
   if (!btn || !root) return;
@@ -65,7 +65,8 @@
     const b = text('button', label, 'ausr-inv-aktion'); b.type = 'button'; b.addEventListener('click', fn); return b;
   }
   const koerperplaetze = ['Kopf','Stirn','Augen','Hals','Schultern','Brust','Körper','Rüstung','Handgelenke','Hände','Gürtel','Füße','Ring links','Ring rechts','Schild'];
-  const istWaffe = x => /^(Gewöhnliche|Magische) Waffe$/.test(x.kategorie || '');
+  const istMunition = x => !!window.PF_MUNITION?.typMunition(x);
+  const istWaffe = x => !istMunition(x) && /^(Gewöhnliche|Magische) Waffe$/.test(x.kategorie || '');
   function rune(b, datei) {
     b.classList.add('rune-action-icon','ausr-rune');
     const img = document.createElement('img'); img.src='assets/runes/'+datei+'.png?v=06127'; img.alt=''; b.replaceChildren(img); return b;
@@ -82,13 +83,26 @@
       const aktuell=aktiverCharakter(); if(!aktuell||aktuell.id!==c.id)return;
       const konflikte=(aktuell.ausruestung||[]).filter(v=>v.id!==e.id&&istWaffe(v.gegenstand)&&(v.angriffe||[]).some(z=>ziele.includes(z)));
       if(konflikte.length&&!confirm('Angriffszuordnung bei '+konflikte.map(v=>v.gegenstand.name).join(', ')+' ersetzen?'))return;
-      if(inventarAendern(c.id,l=>l.map(v=>v.id===e.id?{...v,angriffe:ziele,angelegt:!!ziele.length,belegtePlaetze:[]}:konflikte.some(k=>k.id===v.id)?{...v,angriffe:v.angriffe.filter(z=>!ziele.includes(z)),angelegt:v.angriffe.some(z=>!ziele.includes(z)),belegtePlaetze:[]}:v)))d.close();
+      // Geschosswaffen verwenden die Fernkampfrechnung. Alle Veränderungen
+      // werden zusammen mit dem Inventar in EINEM sicheren Schreibvorgang gespeichert.
+      const alteArten=[];
+      const erfolgreich=inventarAendern(c.id,l=>{
+        if(window.PF_MUNITION?.istGeschosswaffe(e.gegenstand)) {
+          for(const ziel of ziele){const idx=Number(ziel.slice(1))-1;
+            const a=aktuell.kampfwerte?.angriffe?.[idx];
+            if(a && a.art!=='Fern'){alteArten.push([a,a.art]);a.art='Fern';}
+          }
+        }
+        return l.map(v=>v.id===e.id?{...v,angriffe:ziele,angelegt:!!ziele.length,belegtePlaetze:[]}:konflikte.some(k=>k.id===v.id)?{...v,angriffe:v.angriffe.filter(z=>!ziele.includes(z)),angelegt:v.angriffe.some(z=>!ziele.includes(z)),belegtePlaetze:[]}:v);
+      });
+      if(!erfolgreich)alteArten.forEach(([a,art])=>a.art=art);
+      if(erfolgreich)d.close();
     }); b.title='Bestätigen'; b.setAttribute('aria-label','Bestätigen'); el.append(rune(b,'Bestaetigung')); if(!d.open)d.showModal();
   }
   const inventarKategorien = ['Waffen','Rüstungen','Schilde','Ringe','Tränke','Schriftrollen','Zauberstäbe/-stecken/-ruten','Wundersame Gegenstände','Abenteurer-Ausrüstung'];
   function inventarKategorie(x) {
     const k=x.kategorie||'';
-    if (istWaffe(x)||k==='Alchemistische Waffe') return inventarKategorien[0];
+    if (istWaffe(x)||istMunition(x)||k==='Alchemistische Waffe') return inventarKategorien[0];
     if (/^(Gewöhnliche|Magische) Rüstung$/.test(k)) return inventarKategorien[1];
     if (/^(Gewöhnlicher|Magischer) Schild$/.test(k)) return inventarKategorien[2];
     if (k==='Ring') return inventarKategorien[3];
@@ -113,6 +127,12 @@
     const b=window.PF_AUSR ? window.PF_AUSR.boniFuerGegenstand(x) : [];
     const add=(ziel,bonusart,wert,extra={})=>{if(Number.isFinite(wert)&&wert!==0)b.push({ziel,bonusart,wert,wertQuelle:'fest',...extra});};
     const k=inventarKategorie(x), w=x.waffenwerte||{}, r=x.ruestungswerte||{};
+    if(istMunition(x) && window.PF_MUNITION){
+      const verbesserung=window.PF_MUNITION.verbesserung(x);
+      add('Angriff Fern','Verbesserung',window.PF_MUNITION.angriffsbonus(x),{angriffZuweisbar:true});
+      add('Schaden Fern','Verbesserung',verbesserung,{angriffZuweisbar:true});
+      add('Schaden Fern','Material',window.PF_MUNITION.schadenModifikator(x),{angriffZuweisbar:true});
+    }
     if(!window.PF_AUSR && istWaffe(x)) {
       const fern=istFernkampfwaffe(x), scope={angriffZuweisbar:true};
       add('Angriff '+(fern?'Fern':'Nah'),'Verbesserung',zahl(w.Angriffsbonus),scope);
@@ -138,6 +158,21 @@
     }));
     if (!d.open) d.showModal();
   }
+  const formatGm638=n=>Number(n).toLocaleString('de-DE',{minimumFractionDigits:0,maximumFractionDigits:3});
+  function gewichtAlsPfund(x){
+    const direkt=x?.einzelgewicht_pfd;
+    if(typeof direkt==='number' && Number.isFinite(direkt))return direkt;
+    let s=String(x?.gewicht??'').trim();
+    // Tausenderpunkte (z.B. 1.500 Pfd.) sind keine Dezimalpunkte.
+    if(/^\d{1,3}(?:\.\d{3})+\s*Pfd/i.test(s))s=s.replace(/\./g,'');
+    s=s.replace(/½/g,'1/2').replace(/¼/g,'1/4').replace(/¾/g,'3/4').replace(',','.');
+    if(!s || /^(–|—|-)(?:\s*Pfd\.)?$/.test(s))return null;
+    if(/[–—-].*\d/.test(s) && !/^\d+\s*-/.test(s))return null;
+    const m=s.match(/^\s*(?:(\d+)\s+)?(\d+(?:\.\d+)?)(?:\/(\d+))?\s*(Pfd\.?|Gramm)(?:\s*\/\s*Stück)?\s*$/i);
+    if(!m)return null;
+    const wert=Number(m[1]||0)+(m[3]?Number(m[2])/Number(m[3]):Number(m[2]));
+    return /gramm/i.test(m[4])?wert/453.59237:wert;
+  }
   function inventarRendern() {
     const box = root.querySelector('#ausrInventar630'); if (!box) return;
     const offen = new Map([...box.querySelectorAll('.ausr-inv-gruppe')].map(g=>[g.dataset.kategorie,g.open]));
@@ -145,6 +180,28 @@
     const c = aktiverCharakter();
     if (!c || !charakterSpeicherBereit) { box.append(text('p','Kein sicher geladener Charakter.')); return; }
     box.append(text('p', c.name, 'ausr-inv-name'));
+    // Marktwert und Gewicht aus den tatsächlichen Stückzahlen; angelegt zählt
+    // nicht ein zweites Mal. Unbekannte Preise/Gewichte werden gekennzeichnet.
+    const inventarFuerSumme=Array.isArray(c.ausruestung)?c.ausruestung.filter(e=>e?.gegenstand):[];
+    let gesamtGm=0, gesamtPfd=0, unbekanntePreise=0, unbekannteGewichte=0;
+    for(const eintrag of inventarFuerSumme){
+      const anzahl=Math.max(0,Number(eintrag.anzahl)||0);
+      if(!anzahl) continue;
+      const preis=eintrag.gegenstand.preis_gm;
+      if(typeof preis==='number' && Number.isFinite(preis))gesamtGm+=preis*anzahl;
+      else unbekanntePreise++;
+      const gewicht=gewichtAlsPfund(eintrag.gegenstand);
+      if(gewicht===null)unbekannteGewichte++;
+      else gesamtPfd+=gewicht*anzahl;
+    }
+    const summen=document.createElement('div');summen.className='ausr-inv-summen-638';
+    summen.append(text('span','Gesamtwert: '+formatGm638(gesamtGm)+' GM'+(unbekanntePreise?' *':'')),
+      text('span','Gesamtgewicht: '+formatGm638(gesamtPfd)+' Pfd.'+(unbekannteGewichte?' *':'')));
+    box.append(summen);
+    if(unbekanntePreise||unbekannteGewichte)box.append(text('small','* '+(
+      unbekanntePreise?unbekanntePreise+' Position(en) ohne Preis. ':'')+
+      (unbekannteGewichte?unbekannteGewichte+' Position(en) mit unbekanntem Gewicht.':'')+
+      ' Die Summen enthalten nur bekannte Werte.','ausr-summen-hinweis-638'));
     const original = Array.isArray(c.ausruestung) ? c.ausruestung : [];
     const liste = original.map(e=>e?.gegenstand && e.angelegt && !belegungGueltig(e) ? {...e,angelegt:false,belegtePlaetze:[],angriffe:[]} : e).filter(e=>e?.gegenstand);
     if(original.some(e=>e?.gegenstand && e.angelegt && !belegungGueltig(e))) {
@@ -170,8 +227,21 @@
         const zeile = document.createElement('div'); zeile.className = 'ausr-inv-zeile'+(e.angelegt?' ausr-belegt':'');
         zeile.append(aktion(e.gegenstand.name, ()=>zeigeGegenstand(inventarDetails(e), false, e)));
         const controls = document.createElement('div'); controls.className = 'ausr-inv-controls';
-        const menge = document.createElement('input'); menge.type='number'; menge.min='1'; menge.max='999999'; menge.step='1'; menge.value=e.anzahl; menge.setAttribute('aria-label',`Anzahl ${e.gegenstand.name}`);
-        menge.addEventListener('change',()=>{ const n=Number(menge.value); if(!Number.isInteger(n)||n<1||n>999999){menge.value=e.anzahl;return;} if(!inventarAendern(c.id,l=>l.map(v=>v.id===e.id?{...v,anzahl:n}:v))) menge.value=e.anzahl; });
+        const menge = document.createElement('input'); menge.type='number'; menge.min=istMunition(e.gegenstand)?'0':'1'; menge.max='999999'; menge.step='1'; menge.value=e.anzahl; menge.setAttribute('aria-label',`Anzahl ${e.gegenstand.name}`);
+        menge.addEventListener('change',()=>{
+          const n=Number(menge.value);
+          if(!Number.isInteger(n)||n<(istMunition(e.gegenstand)?0:1)||n>999999){menge.value=e.anzahl;return;}
+          const geaendert=[];
+          const ok=inventarAendern(c.id,l=>{
+            if(n===0 && istMunition(e.gegenstand)){
+              for(const a of c.kampfwerte?.angriffe||[]){
+                if(a.munitionId===e.id){geaendert.push(a);a.munitionId=null;}
+              }
+            }
+            return l.map(v=>v.id===e.id?{...v,anzahl:n}:v);
+          });
+          if(!ok){geaendert.forEach(a=>a.munitionId=e.id);menge.value=e.anzahl;}
+        });
         controls.append(menge);
         if (istWaffe(e.gegenstand)) {
           const zu=aktion((e.angriffe||[]).join(',')||'A–',()=>waffeZuweisen(c,e)); zu.title='Angriffe zuordnen'; zu.setAttribute('aria-label','Angriffe zuordnen'); zu.classList.add('ausr-zuordnung'); controls.append(zu);
@@ -233,7 +303,7 @@
         if (!c) return;
         const ok = inventarAendern(c.id, liste => [...liste, {
           id: globalThis.crypto?.randomUUID?.() || neueCharakterId(),
-          grundId:x.id, gegenstand:JSON.parse(JSON.stringify(x)), anzahl:1,
+          grundId:x.id, gegenstand:JSON.parse(JSON.stringify(x)), anzahl:istMunition(x)?(Number(x.startmenge)||1):1,
           angelegt:false, belegtePlaetze:[], angriffe:[], material:null,
           qualitaet:null, verbesserungsbonus:0, eigenschaften:[], boni:gegenstandsBoni(x)
         }]);
@@ -241,8 +311,11 @@
       });
       b.disabled = !c || !charakterSpeicherBereit;
       el.append(b);
-      if (/^Gewöhnlich/.test(x.kategorie||'') && /Waffe|Rüstung|Schild/.test(x.kategorie||'') && !/pfeil|bolzen|munition|doppel|shuriken/i.test(x.name) && !/doppel/i.test(JSON.stringify(x.waffenwerte||{})) && typeof x.preis_gm==='number' && Number.isFinite(x.preis_gm)) {
+      if (!istMunition(x) && /^Gewöhnlich/.test(x.kategorie||'') && /Waffe|Rüstung|Schild/.test(x.kategorie||'') && !/pfeil|bolzen|munition|doppel|shuriken/i.test(x.name) && !/doppel/i.test(JSON.stringify(x.waffenwerte||{})) && typeof x.preis_gm==='number' && Number.isFinite(x.preis_gm)) {
         el.append(aktion('Konfigurieren',()=>konfigurieren(x,c)));
+      }
+      if(istMunition(x) && String(x.id||'').startsWith('ark38-')) {
+        el.append(aktion('Munition konfigurieren (Qualität / Magie)',()=>munitionKonfigurieren(x,c)));
       }
       } // Basis-Gegenstände mit auswählbaren Bonusstufen nicht unkonfiguriert hinzufügen.
     }
@@ -371,6 +444,50 @@
     if(n){g.zs=3*n;g.aura=(n<=1?'Schwache':n<=3?'Durchschnittliche':'Starke')+' Bannmagie';if(w)g.aura=(n<=1?'Schwache':n<=3?'Durchschnittliche':'Starke')+' Hervorrufungsmagie';}
     hinweise.push(...eigenschaftenAuswahl.map(e=>e.name+': '+e.hinweis+(e.seite?' (ARK S. '+e.seite+')':'')));
     if(hinweise.length)g.beschreibung=(x.beschreibung||'')+' '+hinweise.join(' ');return g;
+  }
+
+  // Munition wird pro STÜCK gespeichert. Die Ausgangsmenge stammt aus dem
+  // Handelsbündel (10 Bolzen / 20 Pfeile), magische Munition startet mit 1.
+  function munitionKonfigurieren(basis,c){
+    if(!c || !charakterSpeicherBereit || !window.PF_MUNITION)return;
+    const api=window.PF_MUNITION;
+    const d=dialog(), el=d.querySelector('#ausruestungPergamentText625');
+    el.replaceChildren(text('h2','Munition: '+basis.name));
+    const feld=(titel,optionen)=>{
+      const row=text('label',titel,'ausr-konfig-feld');
+      const select=document.createElement('select');
+      for(const [name,value] of optionen)select.add(new Option(name,value));
+      row.append(select);el.append(row);return [row,select];
+    };
+    const [,q]=feld('Qualität:',[['Normal','Normal'],['Meisterarbeit','Meisterarbeit'],['Magisch','Magisch']]);
+    const [,mat]=feld('Material:',[['Standardmaterial','Standardmaterial'],['Kaltes Eisen','Kaltes Eisen'],['Alchemistensilber','Alchemistensilber'],['Adamant','Adamant']]);
+    const [bonusRow,n]=feld('Verbesserungsbonus:',[1,2,3,4,5].map(v=>['+'+v,String(v)]));
+    const special=document.createElement('fieldset');special.className='ausr-eigenschaften';
+    special.append(text('legend','Besondere Eigenschaften'));
+    const checks=api.eigenschaften.map(e=>{
+      const lab=text('label','','ausr-eigenschaft'),cb=document.createElement('input');cb.type='checkbox';
+      lab.append(cb,text('span',e.name+' (+'+e.bonus+' Bonus)'));special.append(lab);return [e,cb];
+    });el.append(special);
+    const preis=text('p','','ausr-konfig-preis'),meldung=text('p','','ausr-konfig-meldung');el.append(preis,meldung);
+    const speichern=aktion('Zur Ausrüstung hinzufügen',()=>{
+      const g=berechnen();if(!g || !aktiverCharakter() || aktiverCharakter().id!==c.id)return;
+      const menge=g.munitionsKonfiguration.bonus?1:Number(basis.startmenge)||1;
+      if(inventarAendern(c.id,l=>[...l,{id:globalThis.crypto?.randomUUID?.()||neueCharakterId(),grundId:basis.id,
+        gegenstand:g,anzahl:menge,angelegt:false,belegtePlaetze:[],angriffe:[],boni:[]}]))d.close();
+    });el.append(speichern);
+    const berechnen=()=>{
+      const magisch=q.value==='Magisch',mw=q.value!=='Normal';
+      bonusRow.hidden=!magisch;special.hidden=!magisch;
+      try{
+        const ids=magisch?checks.filter(([,cb])=>cb.checked).map(([e])=>e.id):[];
+        const g=api.konfiguriereMunition(basis,q.value,magisch?Number(n.value):0,mat.value,ids);
+        preis.textContent='Einzelpreis: '+g.preis_original+' · Startmenge: '+(magisch?1:Number(basis.startmenge)||1);
+        meldung.textContent='';speichern.disabled=false;return g;
+      }catch(err){preis.textContent='';meldung.textContent=err.message;speichern.disabled=true;return null;}
+    };
+    q.onchange=mat.onchange=n.onchange=berechnen;
+    checks.forEach(([,cb])=>cb.addEventListener('change',berechnen));
+    berechnen();if(!d.open)d.showModal();
   }
   function inventarDetails(e){const x=gegenstaende.find(v=>v.id===e.grundId);if(x&&e.qualitaet&&typeof x.preis_gm==='number')return modifizieren(x,e.qualitaet,Number(e.verbesserungsbonus)||0,e.material||'Standardmaterial',e.eigenschaften||[]);return e.gegenstand;}
   // Dynamisch skalierende magische Gegenstände, unabhängig von Waffen/Rüstungsqualität.
@@ -555,7 +672,7 @@
     root.innerHTML = '<p class="ausr-hinweis">Ausrüstungsdaten werden geladen …</p>';
     ladeversuch = (async () => {
       try {
-        const antwort = await fetch('data/ausruestung.json?v=61.37');
+        const antwort = await fetch('data/ausruestung.json?v=61.38');
         if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
         const daten = await antwort.json();
         if (!Array.isArray(daten.gegenstaende)) throw new Error('Ungültiges Datenformat');

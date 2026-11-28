@@ -118,7 +118,7 @@
     const m=String(v??'').replace(',','.').match(/^\s*([+-]?\d+(?:\.\d+)?)/);
     return m ? Number(m[1]) : null;
   }
-  function istWaffe(x) { return /^(Gewöhnliche|Magische) Waffe$/.test(x?.kategorie||''); }
+  function istWaffe(x) { return !window.PF_MUNITION?.typMunition(x) && /^(Gewöhnliche|Magische) Waffe$/.test(x?.kategorie||''); }
   function istRuestung(x) { return /^(Gewöhnliche|Magische) Rüstung$/.test(x?.kategorie||''); }
   function istSchild(x) { return /^(Gewöhnlicher|Magischer) Schild$/.test(x?.kategorie||''); }
   function istFernkampf(x) { return /Fernkampfwaffen/i.test(x?.waffenwerte?.Art||'') || /armbrust|bogen|schleuder|blasrohr/i.test(x?.name||''); }
@@ -158,7 +158,7 @@
   }
   function effekteFuerCharakter(c) {
     if(!c || !Array.isArray(c.ausruestung)) return [];
-    return c.ausruestung.filter(gueltigAngelegt).flatMap(e=>{
+    const angelegteEffekte = c.ausruestung.filter(gueltigAngelegt).flatMap(e=>{
       const boni=boniFuerGegenstand(e.gegenstand);
       if(!boni.length) return [];
       const waffe=istWaffe(e.gegenstand);
@@ -166,6 +166,27 @@
       return [{id:'ausr:'+e.id, name:e.gegenstand.name, aktiv:true,
         pfAusrustung:true, angriffZuweisbar:waffe, angriffZiele, boni}];
     });
+    // Nur tatsächlich ausgewählte und noch vorhandene Munition liefert einen Bonus.
+    // Die vorhandene Effekt-Engine wählt den HÖCHSTEN Verbesserungsbonus
+    // von Waffe und Munition, sowohl auf Angriff als auch Schaden.
+    const munition=window.PF_MUNITION;
+    if(!munition || !Array.isArray(c.kampfwerte?.angriffe)) return angelegteEffekte;
+    const projekte=c.kampfwerte.angriffe.flatMap((angriff,index)=>{
+      if(!angriff?.munitionId) return [];
+      const waffeneintrag=c.ausruestung.find(e=>e.angelegt &&
+        (e.angriffe||[]).includes(`A${index+1}`) && istWaffe(e.gegenstand));
+      const m=c.ausruestung.find(e=>e.id===angriff.munitionId &&
+        munition.typMunition(e.gegenstand) && Number(e.anzahl)>0);
+      if(!waffeneintrag || !m || !munition.kompatibel(waffeneintrag.gegenstand,m.gegenstand))return [];
+      const n=munition.verbesserung(m.gegenstand);
+      const angriffBonus=munition.angriffsbonus(m.gegenstand);
+      if(!n && !angriffBonus)return [];
+      return [{id:'munition:'+m.id+':A'+(index+1),name:m.gegenstand.name,aktiv:true,
+        pfAusrustung:true,angriffZuweisbar:true,angriffZiele:[`A${index+1}`],
+        boni:[...(angriffBonus?[{ziel:'Angriff Fern',bonusart:'Verbesserung',wert:angriffBonus,wertQuelle:'fest'}]:[]),
+          ...(n?[{ziel:'Schaden Fern',bonusart:'Verbesserung',wert:n,wertQuelle:'fest'}]:[])]}];
+    });
+    return angelegteEffekte.concat(projekte);
   }
   window.PF_AUSR=Object.freeze({profilFuer,konfiguriere,boniFuerGegenstand,effekteFuerCharakter});
 })();

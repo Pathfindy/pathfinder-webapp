@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.61.37";
+const APP_VERSION="0.61.38";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
