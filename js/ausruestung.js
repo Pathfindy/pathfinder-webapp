@@ -63,7 +63,7 @@
     const b = text('button', label, 'ausr-inv-aktion'); b.type = 'button'; b.addEventListener('click', fn); return b;
   }
   const koerperplaetze = ['Kopf','Stirn','Augen','Hals','Schultern','Brust','Körper','Rüstung','Handgelenke','Hände','Gürtel','Füße','Ring links','Ring rechts','Schild'];
-  const istWaffe = x => /^(Gewöhnliche|Magische) Waffe$/.test(x.kategorie || '') || x.ausruestungsplatz === 'Waffenhand';
+  const istWaffe = x => /^(Gewöhnliche|Magische) Waffe$/.test(x.kategorie || '');
   function rune(b, datei) {
     b.classList.add('rune-action-icon','ausr-rune');
     const img = document.createElement('img'); img.src='assets/runes/'+datei+'.png?v=06127'; img.alt=''; b.replaceChildren(img); return b;
@@ -83,15 +83,45 @@
       if(inventarAendern(c.id,l=>l.map(v=>v.id===e.id?{...v,angriffe:ziele,angelegt:!!ziele.length,belegtePlaetze:[]}:konflikte.some(k=>k.id===v.id)?{...v,angriffe:v.angriffe.filter(z=>!ziele.includes(z)),angelegt:v.angriffe.some(z=>!ziele.includes(z)),belegtePlaetze:[]}:v)))d.close();
     }); b.title='Bestätigen'; b.setAttribute('aria-label','Bestätigen'); el.append(rune(b,'Bestaetigung')); if(!d.open)d.showModal();
   }
+  const inventarKategorien = ['Waffen','Rüstungen','Schilde','Ringe','Tränke','Schriftrollen','Zauberstäbe/-stecken/-ruten','Wundersame Gegenstände','Abenteurer-Ausrüstung'];
+  function inventarKategorie(x) {
+    const k=x.kategorie||'';
+    if (istWaffe(x)||k==='Alchemistische Waffe') return inventarKategorien[0];
+    if (/^(Gewöhnliche|Magische) Rüstung$/.test(k)) return inventarKategorien[1];
+    if (/^(Gewöhnlicher|Magischer) Schild$/.test(k)) return inventarKategorien[2];
+    if (k==='Ring') return inventarKategorien[3];
+    if (/^Trank|^Tränke/.test(k)) return inventarKategorien[4];
+    if (/^Schriftrolle/.test(k)) return inventarKategorien[5];
+    if (/^(Zauberstab|Zauberstäbe|Zauberstecken|Stecken|Zauberrute|Rute|Zepter)$/.test(k)) return inventarKategorien[6];
+    if (/^(Wundersamer Gegenstand|Artefakt|Verfluchter Gegenstand|Intelligenter Gegenstand)$/.test(k)) return inventarKategorien[7];
+    return inventarKategorien[8];
+  }
   function platzOptionen(x) {
-    const k = x.kategorie || '', p = x.ausruestungsplatz || '';
-    if (k === 'Ring' || p === 'Ring') return [['Ring links'],['Ring rechts']];
-    if (istWaffe(x)) return [];
-    if (/schild/i.test(k) || p === 'Nebenhand') return [['Schild']];
-    if (/rüstung/i.test(k) || p === 'Rüstung') return [['Rüstung']];
-    if (koerperplaetze.includes(p)) return [[p]];
-    if (p === 'Keiner' && k === 'Wundersamer Gegenstand') return [[]];
+    const k=x.kategorie||'', p=x.ausruestungsplatz||'';
+    if(k==='Ring') return [['Ring links'],['Ring rechts']];
+    if(inventarKategorie(x)===inventarKategorien[1]) return [['Rüstung']];
+    if(inventarKategorie(x)===inventarKategorien[2]) return [['Schild']];
+    if(inventarKategorie(x)===inventarKategorien[7] && koerperplaetze.includes(p) && !['Rüstung','Schild','Ring links','Ring rechts'].includes(p)) return [[p]];
     return [];
+  }
+  function belegungGueltig(e) {
+    return istWaffe(e.gegenstand) ? !!(e.angriffe||[]).length : platzOptionen(e.gegenstand).some(p=>p.length===(e.belegtePlaetze||[]).length && p.every(v=>(e.belegtePlaetze||[]).includes(v)));
+  }
+  function gegenstandsBoni(x) {
+    const b=[];
+    const add=(ziel,bonusart,wert,extra={})=>{if(Number.isFinite(wert)&&wert!==0)b.push({ziel,bonusart,wert,wertQuelle:'fest',...extra});};
+    const k=inventarKategorie(x), w=x.waffenwerte||{}, r=x.ruestungswerte||{};
+    if(istWaffe(x)) {
+      const fern=istFernkampfwaffe(x), scope={angriffZuweisbar:true};
+      add('Angriff '+(fern?'Fern':'Nah'),'Verbesserung',zahl(w.Angriffsbonus),scope);
+      add('Schaden '+(fern?'Fern':'Nah'),'Verbesserung',zahl(w.Schadensbonus),scope);
+    }
+    if(k===inventarKategorien[1]||k===inventarKategorien[2]) {
+      const schild=k===inventarKategorien[2];
+      add('Rüstungsklasse',schild?'Schild':'Rüstung',zahl(r[schild?'Schildbonus':'Rüstungsbonus']??r['Rüstungs-/Schildbonus']));
+    }
+    for(const e of x.magischeEigenschaften||[]) b.push({ziel:'Besondere Eigenschaft',bonusart:e.name,hinweis:e.hinweis,bedingt:true});
+    return b;
   }
   function anlegen(c,e) {
     const optionen = platzOptionen(e.gegenstand);
@@ -113,7 +143,12 @@
     const c = aktiverCharakter();
     if (!c || !charakterSpeicherBereit) { box.append(text('p','Kein sicher geladener Charakter.')); return; }
     box.append(text('p', c.name, 'ausr-inv-name'));
-    const liste = Array.isArray(c.ausruestung) ? c.ausruestung : [];
+    const original = Array.isArray(c.ausruestung) ? c.ausruestung : [];
+    const liste = original.map(e=>e?.gegenstand && e.angelegt && !belegungGueltig(e) ? {...e,angelegt:false,belegtePlaetze:[],angriffe:[]} : e).filter(e=>e?.gegenstand);
+    if(original.some(e=>e?.gegenstand && e.angelegt && !belegungGueltig(e))) {
+      c.ausruestung=original.map(e=>e?.gegenstand && e.angelegt && !belegungGueltig(e)?{...e,angelegt:false,belegtePlaetze:[],angriffe:[]}:e);
+      if(!speichereCharaktere()) {c.ausruestung=original;box.append(text('p','Ungültige Belegung konnte nicht gespeichert werden.'));}
+    }
     const belegt = document.createElement('details'); belegt.className='ausr-inv-gruppe'; belegt.dataset.kategorie='__belegt'; belegt.open=offen.get('__belegt') ?? false; belegt.append(text('summary','Angelegte Ausrüstung'));
     for (const p of koerperplaetze) { const e=liste.find(v=>v.angelegt && (v.belegtePlaetze||[]).includes(p)); belegt.append(text('div',p+': '+(e?.gegenstand?.name || '–'),'ausr-slot'+(e?' ausr-belegt':''))); }
     for (const e of liste.filter(v=>v.angelegt && !istWaffe(v.gegenstand) && !(v.belegtePlaetze||[]).length)) belegt.append(text('div','Platzlos: '+e.gegenstand.name,'ausr-slot'));
@@ -122,11 +157,11 @@
     const gruppen = new Map();
     for (const e of liste) {
       if (!e || !e.gegenstand) continue;
-      const k = e.gegenstand.kategorie || 'Sonstiges';
+      const k = inventarKategorie(e.gegenstand);
       if (!gruppen.has(k)) gruppen.set(k, []); gruppen.get(k).push(e);
     }
     if (!gruppen.size) box.append(text('p','Noch keine Ausrüstung. Gegenstand im Kompendium suchen und hinzufügen.'));
-    for (const [k, eintraege] of [...gruppen].sort((a,b)=>a[0].localeCompare(b[0],'de'))) {
+    for (const [k, eintraege] of [...gruppen].sort((a,b)=>inventarKategorien.indexOf(a[0])-inventarKategorien.indexOf(b[0]))) {
       const gruppe = document.createElement('details'); gruppe.open = offen.get(k) ?? true; gruppe.dataset.kategorie=k; gruppe.className = 'ausr-inv-gruppe';
       gruppe.append(text('summary', `${k} (${eintraege.length})`));
       for (const e of eintraege.sort((a,b)=>String(a.gegenstand.name).localeCompare(String(b.gegenstand.name),'de'))) {
@@ -185,7 +220,7 @@
           id: globalThis.crypto?.randomUUID?.() || neueCharakterId(),
           grundId:x.id, gegenstand:JSON.parse(JSON.stringify(x)), anzahl:1,
           angelegt:false, belegtePlaetze:[], angriffe:[], material:null,
-          qualitaet:null, verbesserungsbonus:0, eigenschaften:[], boni:[]
+          qualitaet:null, verbesserungsbonus:0, eigenschaften:[], boni:gegenstandsBoni(x)
         }]);
         if (ok) d.close();
       });
@@ -198,6 +233,10 @@
     el.append(text('h3', 'Beschreibung'));
     el.append(text('p', x.beschreibung || 'Noch nicht erfasst.', 'zauber-pergament-beschreibung-600'));
     if (x.pruefstatus) el.append(text('p', x.pruefstatus, 'ausr-pruefung'));
+    el.append(text('h3','Boni und Modifikatoren'));
+    const boni=gegenstandsBoni(x);
+    if(!boni.length) el.append(text('p','Keine strukturierten Boni erfasst.'));
+    for(const b of boni) el.append(text('p',b.bedingt?b.bonusart+': '+b.hinweis:b.ziel+' · '+b.bonusart+' · '+plus(b.wert)));
     if (!d.open) d.showModal();
   }
 
@@ -274,7 +313,7 @@
       (!e.nah || !istFernkampfwaffe(x)) &&
       (!e.fern || istFernkampfwaffe(x)) &&
       (!e.nichtSchwer || !/^Schwere/i.test(String(x.ruestungswerte?.Art||''))) &&
-      (!e.schneidend || /H|S/.test(String(x.waffenwerte?.Schadensart||''))));
+      (!e.schneidend || /H|S/.test(String(x.waffenwerte?.Schadensart||'')))).sort((a,b)=>a.name.localeCompare(b.name,'de'));
   }
   function ausgewaehlteEigenschaften(x, ids) {
     const erlaubt=eigenschaftenFuer(x);
@@ -364,7 +403,7 @@
     const hinzufuegen=aktion('Zur Ausrüstung hinzufügen',()=>{
       if(!c)return;const ergebnis=berechnen();if(!ergebnis)return;
       const {n,g,ids}=ergebnis;
-      if(inventarAendern(c.id,l=>[...l,{id:globalThis.crypto?.randomUUID?.()||neueCharakterId(),grundId:x.id,gegenstand:g,anzahl:1,angelegt:false,belegtePlaetze:[],angriffe:[],material:mat.value,qualitaet:q.value,verbesserungsbonus:n,eigenschaften:ids,boni:[]}]))d.close();
+      if(inventarAendern(c.id,l=>[...l,{id:globalThis.crypto?.randomUUID?.()||neueCharakterId(),grundId:x.id,gegenstand:g,anzahl:1,angelegt:false,belegtePlaetze:[],angriffe:[],material:mat.value,qualitaet:q.value,verbesserungsbonus:n,eigenschaften:ids,boni:gegenstandsBoni(g)}]))d.close();
     });
     el.append(hinzufuegen);
     const origBerechnen=berechnen;
