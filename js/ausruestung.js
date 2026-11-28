@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  // Ausrüstungskompendium 0.61.34 – Konfigurator und Angriffsverknüpfungen.
+  // Ausrüstungskompendium 0.61.35 – Konfigurator und Angriffsverknüpfungen.
   const btn = document.getElementById('btnAusruestung');
   const root = document.getElementById('ausruestungInhalt');
   if (!btn || !root) return;
@@ -216,9 +216,38 @@
   // Teilmenge nach ARK S. 114–123 (Rüstungen/Schilde), S. 134–147 (Waffen); Kernregeln zur Befestigung ergänzend.
   // Bonusäquivalente erhöhen den PREIS, nicht den tatsächlichen Verbesserungsbonus.
   const eigenschaftKatalog = [
+    {"id": "distanz", "name": "Distanz", "art": "waffe", "seite": 136, "hinweis": "Verdoppelt die Grundreichweite.", "bonus": 1, "fern": true},
+    {"id": "suchen", "name": "Suchen", "art": "waffe", "seite": 145, "hinweis": "Ignoriert Fehlschlagschancen durch Tarnung; Zielfeld muss bekannt sein.", "bonus": 1, "fern": true},
+    {"id": "werfen", "name": "Werfen", "art": "waffe", "seite": 148, "hinweis": "Grundreichweite 3 m als Wurfwaffe.", "bonus": 1, "nah": true},
+    {"id": "donner", "name": "Donner", "art": "waffe", "seite": 137, "hinweis": "Bei kritischem Treffer zusätzlicher Schallschaden: 1W8 je Multiplikatorstufe über ×1.", "bonus": 1},
+    {"id": "gnade", "name": "Gnade", "art": "waffe", "seite": 140, "hinweis": "Aktiv: +1W6 Schaden; sämtlicher Schaden nichttödlich. Abschaltbar.", "bonus": 1},
+    {"id": "saeure", "name": "Säure", "art": "waffe", "seite": 144, "hinweis": "Aktiv: +1W6 Säureschaden.", "bonus": 1, "gruppe": "waffensaeure"},
+    {"id": "saeureexplosion", "name": "Säureexplosion", "art": "waffe", "seite": 144, "hinweis": "Säureschaden wie Säure; zusätzlicher Säureschaden bei kritischen Treffern.", "bonus": 2, "gruppe": "waffensaeure"},
+    {"id": "eisinferno", "name": "Eisinferno", "art": "waffe", "seite": 138, "hinweis": "Wie Eis, zusätzlich Kälteschaden bei kritischen Treffern.", "bonus": 2, "gruppe": "waffeneis"},
+    {"id": "blitzinferno", "name": "Blitzinferno", "art": "waffe", "seite": 136, "hinweis": "Wie Blitz, zusätzlich Elektrizitätsschaden bei kritischen Treffern.", "bonus": 2, "gruppe": "waffenblitz"},
+    {"id": "geisterruestung", "name": "Geisterhafte Berührung", "art": "beide", "seite": 116, "hinweis": "Schutz wirkt auch gegen körperlose Angriffe gemäß Sonderregel.", "bonus": 3},
+    {"id": "geschossabwehr", "name": "Geschossabwehr", "art": "schild", "seite": 116, "hinweis": "Einmal pro Runde Reflexwurf gegen SG 20 plus Verbesserungsbonus des Geschosses bzw. der Waffe.", "bonus": 2},
+    {"id": "unverwundbarkeit", "name": "Unverwundbarkeit", "art": "ruestung", "seite": 122, "hinweis": "Schadensreduzierung 5/Magie.", "bonus": 3},
+    {"id": "schattenwandeln-verbessert", "name": "Schattenwandeln (verbessert)", "art": "ruestung", "seite": 120, "hinweis": "Kompetenzbonus +10 auf Heimlichkeit.", "festpreis": 15000, "gruppe": "schatten"},
+    {"id": "schluepfrigkeit", "name": "Schlüpfrigkeit", "art": "ruestung", "seite": 120, "hinweis": "Kompetenzbonus +5 auf Entfesselungskunst; Rüstungsmalus bleibt.", "festpreis": 3750, "gruppe": "schluepfrigkeit"},
+    {"id": "schluepfrigkeit-verbessert", "name": "Schlüpfrigkeit (verbessert)", "art": "ruestung", "seite": 120, "hinweis": "Kompetenzbonus +10 auf Entfesselungskunst; Rüstungsmalus bleibt.", "festpreis": 15000, "gruppe": "schluepfrigkeit"},
+    {"id": "schluepfrigkeit-maechtig", "name": "Schlüpfrigkeit (mächtig)", "art": "ruestung", "seite": 120, "hinweis": "Kompetenzbonus +15 auf Entfesselungskunst; Rüstungsmalus bleibt.", "festpreis": 33750, "gruppe": "schluepfrigkeit"},
+    {"id": "energieresistenz-feuer-verbessert", "name": "Energieresistenz (verbessert, Feuer)", "art": "beide", "seite": 116, "hinweis": "Resistenz 20 gegen Feuer.", "festpreis": 42000, "gruppe": "energie-feuer"},
+    {"id": "energieresistenz-feuer-maechtig", "name": "Energieresistenz (mächtig, Feuer)", "art": "beide", "seite": 116, "hinweis": "Resistenz 30 gegen Feuer.", "festpreis": 66000, "gruppe": "energie-feuer"},
+    {"id": "energieresistenz-kaelte-verbessert", "name": "Energieresistenz (verbessert, Kälte)", "art": "beide", "seite": 116, "hinweis": "Resistenz 20 gegen Kälte.", "festpreis": 42000, "gruppe": "energie-kaelte"},
+    {"id": "energieresistenz-kaelte-maechtig", "name": "Energieresistenz (mächtig, Kälte)", "art": "beide", "seite": 116, "hinweis": "Resistenz 30 gegen Kälte.", "festpreis": 66000, "gruppe": "energie-kaelte"},
+    {"id": "energieresistenz-blitz-verbessert", "name": "Energieresistenz (verbessert, Elektrizität)", "art": "beide", "seite": 116, "hinweis": "Resistenz 20 gegen Elektrizität.", "festpreis": 42000, "gruppe": "energie-blitz"},
+    {"id": "energieresistenz-blitz-maechtig", "name": "Energieresistenz (mächtig, Elektrizität)", "art": "beide", "seite": 116, "hinweis": "Resistenz 30 gegen Elektrizität.", "festpreis": 66000, "gruppe": "energie-blitz"},
+    {"id": "energieresistenz-saeure", "name": "Energieresistenz (Säure)", "art": "beide", "seite": 116, "hinweis": "Resistenz 10 gegen Säure.", "festpreis": 18000, "gruppe": "energie-saeure"},
+    {"id": "energieresistenz-saeure-verbessert", "name": "Energieresistenz (verbessert, Säure)", "art": "beide", "seite": 116, "hinweis": "Resistenz 20 gegen Säure.", "festpreis": 42000, "gruppe": "energie-saeure"},
+    {"id": "energieresistenz-saeure-maechtig", "name": "Energieresistenz (mächtig, Säure)", "art": "beide", "seite": 116, "hinweis": "Resistenz 30 gegen Säure.", "festpreis": 66000, "gruppe": "energie-saeure"},
+    {"id": "energieresistenz-schall", "name": "Energieresistenz (Schall)", "art": "beide", "seite": 116, "hinweis": "Resistenz 10 gegen Schall.", "festpreis": 18000, "gruppe": "energie-schall"},
+    {"id": "energieresistenz-schall-verbessert", "name": "Energieresistenz (verbessert, Schall)", "art": "beide", "seite": 116, "hinweis": "Resistenz 20 gegen Schall.", "festpreis": 42000, "gruppe": "energie-schall"},
+    {"id": "energieresistenz-schall-maechtig", "name": "Energieresistenz (mächtig, Schall)", "art": "beide", "seite": 116, "hinweis": "Resistenz 30 gegen Schall.", "festpreis": 66000, "gruppe": "energie-schall"},
+
     {id:'aufflammen', name:'Aufflammen', art:'waffe', bonus:1, gruppe:'waffenfeuer', hinweis:'+1W6 Feuerschaden (bei Aktivierung).'},
-    {id:'frost', name:'Eis', art:'waffe', bonus:1, hinweis:'+1W6 Kälteschaden.'},
-    {id:'schock', name:'Blitz', art:'waffe', bonus:1, hinweis:'+1W6 Elektrizitätsschaden.'},
+    {id:'frost', gruppe:'waffeneis', name:'Eis', art:'waffe', bonus:1, hinweis:'+1W6 Kälteschaden.'},
+    {id:'schock', gruppe:'waffenblitz', name:'Blitz', art:'waffe', bonus:1, hinweis:'+1W6 Elektrizitätsschaden.'},
     {id:'scharf', name:'Schärfe', art:'waffe', bonus:1, nah:true, schneidend:true, hinweis:'Verdoppelt den kritischen Bedrohungsbereich; nicht kumulativ mit Verbesserter Kritischer Treffer.'},
     {id:'geisterberuehrung', name:'Geisterhafte Berührung', art:'waffe', bonus:1, nah:true, hinweis:'Trifft körperlose Gegner regelgemäß.'},
     {id:'verteidigung', name:'Schutz', art:'waffe', bonus:1, nah:true, hinweis:'Verbesserungsbonus kann situativ auf die RK übertragen werden (manuelle Entscheidung).'},
@@ -234,15 +263,16 @@
     {id:'schattenwandeln-maechtig', name:'Schattenwandeln (mächtig)', art:'ruestung', festpreis:33750, gruppe:'schatten', hinweis:'Kompetenzbonus +15 auf Heimlichkeit.'},
     {id:'schmettern', name:'Schmettern', art:'schild', bonus:1, hinweis:'Verbesserter Schaden beim Schildstoß.'},
     {id:'geschosse-anziehend', name:'Geschosse anziehend', art:'schild', bonus:1, hinweis:'Magische Geschosse können auf den Schild gelenkt werden.'},
-    {id:'energieresistenz-feuer', name:'Energieresistenz (Feuer)', art:'beide', festpreis:18000, hinweis:'Resistenz 10 gegen Feuer.'},
-    {id:'energieresistenz-kaelte', name:'Energieresistenz (Kälte)', art:'beide', festpreis:18000, hinweis:'Resistenz 10 gegen Kälte.'},
-    {id:'energieresistenz-blitz', name:'Energieresistenz (Elektrizität)', art:'beide', festpreis:18000, hinweis:'Resistenz 10 gegen Elektrizität.'},
+    {id:'energieresistenz-feuer', gruppe:'energie-feuer', name:'Energieresistenz (Feuer)', art:'beide', festpreis:18000, hinweis:'Resistenz 10 gegen Feuer.'},
+    {id:'energieresistenz-kaelte', gruppe:'energie-kaelte', name:'Energieresistenz (Kälte)', art:'beide', festpreis:18000, hinweis:'Resistenz 10 gegen Kälte.'},
+    {id:'energieresistenz-blitz', gruppe:'energie-blitz', name:'Energieresistenz (Elektrizität)', art:'beide', festpreis:18000, hinweis:'Resistenz 10 gegen Elektrizität.'},
   ];
   function istFernkampfwaffe(x) { return /Fernkampfwaffen/i.test(x.waffenwerte?.Art||'') || /armbrust|bogen|schleuder|blasrohr/i.test(x.name||''); }
   function eigenschaftenFuer(x) {
     const w=istWaffe(x), schild=/schild/i.test(x.kategorie||''), art=w?'waffe':schild?'schild':'ruestung';
     return eigenschaftKatalog.filter(e => (e.art===art || (e.art==='beide' && art!=='waffe')) &&
       (!e.nah || !istFernkampfwaffe(x)) &&
+      (!e.fern || istFernkampfwaffe(x)) &&
       (!e.nichtSchwer || !/^Schwere/i.test(String(x.ruestungswerte?.Art||''))) &&
       (!e.schneidend || /H|S/.test(String(x.waffenwerte?.Schadensart||''))));
   }
@@ -278,12 +308,12 @@
     if(m==='Mithral'){kosten+=(w?500*gewicht:schild?1000:/^Leichte/.test(art)?1000:/^Mittelschwere/.test(art)?4000:9000)-(w?300:150);malus=3;hinweise.push(w?'Gilt als Silber zur Überwindung von SR.':'Rüstung gilt für Bewegung als eine Kategorie leichter; Umgang unverändert.');if(!w){if(zahl(r['Max. GE-Bonus'])!==null)r['Max. GE-Bonus']=plus(zahl(r['Max. GE-Bonus'])+2);if(zahl(r.Zauberpatzerchance)!==null)r.Zauberpatzerchance=Math.max(0,zahl(r.Zauberpatzerchance)-10)+' %';}}
     if(m==='Schwarzholz'){kosten+=10*gewicht;if(schild)malus=2;}
     const eigText=eigenschaftenAuswahl.map(e=>e.name).join(', ');
-    const g={...x,name:(m==='Standardmaterial'?'':m+' – ')+x.name+(n?' +'+n:mw?' (Meisterarbeit)':'')+(eigText?', '+eigText:''),preis_gm:kosten,preis_original:format(kosten)+' GM',kategorie:n?(w?'Magische Waffe':schild?'Magischer Schild':'Magische Rüstung'):x.kategorie,magischeEigenschaften:eigenschaftenAuswahl.map(e=>({id:e.id,name:e.name,bonus:e.bonus||0,festpreis:e.festpreis||0,hinweis:e.hinweis})),effektiverBonus:gesamtbonus};
+    const g={...x,name:(m==='Standardmaterial'?'':m+' – ')+x.name+(n?' +'+n:mw?' (Meisterarbeit)':'')+(eigText?', '+eigText:''),preis_gm:kosten,preis_original:format(kosten)+' GM',kategorie:n?(w?'Magische Waffe':schild?'Magischer Schild':'Magische Rüstung'):x.kategorie,magischeEigenschaften:eigenschaftenAuswahl.map(e=>({id:e.id,name:e.name,bonus:e.bonus||0,festpreis:e.festpreis||0,hinweis:e.hinweis,seite:e.seite||null})),effektiverBonus:gesamtbonus};
     if(['Mithral','Schwarzholz'].includes(m)&&gewicht!==null)g.gewicht=format(gewicht/2)+' Pfd.';
     if(w){g.waffenwerte={...x.waffenwerte};if(mw)g.waffenwerte.Angriffsbonus=plus(n||1);if(n)g.waffenwerte.Schadensbonus=plus(n);if(eigenschaftenAuswahl.some(e=>e.id==='scharf'))kritBereichScharf(g.waffenwerte);}
     else {g.ausruestungsplatz=schild?'Schild':'Rüstung';const key=schild?'Schildbonus':'Rüstungsbonus';const base=zahl(r[key]??r['Rüstungs-/Schildbonus']);delete r['Rüstungs-/Schildbonus'];if(base!==null)r[key]=plus(base+n);if(zahl(r.Rüstungsmalus)!==null)r.Rüstungsmalus=String(Math.min(0,zahl(r.Rüstungsmalus)+malus));for(const key of Object.keys(r))if(key.startsWith('Bewegung')&&(schild||/^Leichte/.test(art)||(m==='Mithral'&&/^Mittelschwere/.test(art))))delete r[key];g.ruestungswerte=r;}
     if(n){g.zs=3*n;g.aura=(n<=1?'Schwache':n<=3?'Durchschnittliche':'Starke')+' Bannmagie';if(w)g.aura=(n<=1?'Schwache':n<=3?'Durchschnittliche':'Starke')+' Hervorrufungsmagie';}
-    hinweise.push(...eigenschaftenAuswahl.map(e=>e.name+': '+e.hinweis));
+    hinweise.push(...eigenschaftenAuswahl.map(e=>e.name+': '+e.hinweis+(e.seite?' (ARK S. '+e.seite+')':'')));
     if(hinweise.length)g.beschreibung=(x.beschreibung||'')+' '+hinweise.join(' ');return g;
   }
   function inventarDetails(e){const x=gegenstaende.find(v=>v.id===e.grundId);if(x&&e.qualitaet&&typeof x.preis_gm==='number')return modifizieren(x,e.qualitaet,Number(e.verbesserungsbonus)||0,e.material||'Standardmaterial',e.eigenschaften||[]);return e.gegenstand;}
