@@ -15,6 +15,7 @@
   // Nur Kompendium-Quellen; Seitenzahlen der jeweiligen Ausgabe getrennt halten.
   function quellenText(x) {
     const seite = v => v === null || v === undefined || v === '' ? '' : String(v);
+    if(x.eigen) return x.quelle || 'Eigener Gegenstand';
     const de = seite(x.seite), en = seite(x.seite_en);
     return `ARK ${de ? 'S. ' + de : '(Seite offen)'} / Ultimate Equipment ${en ? 'p. ' + en : '(Seite offen)'}`;
   }
@@ -70,6 +71,32 @@
   function rune(b, datei) {
     b.classList.add('rune-action-icon','ausr-rune');
     const img = document.createElement('img'); img.src='assets/runes/'+datei+'.png?v=06127'; img.alt=''; b.replaceChildren(img); return b;
+  }
+  const istFaustamulett=x=>window.PF_AUSR?.profilFuer(x)?.typ==='faeuste';
+  function faustZuweisen(c,e){
+    const d=dialog(),el=d.querySelector('#ausruestungPergamentText625');
+    el.replaceChildren(text('h2',e.gegenstand.name),text('p','Nur waffenlose Angriffe und natürliche Waffen auswählen.'));
+    const ziele=new Set(e.angriffe||[]);
+    for(const z of EFFEKT_ANGRIFFSZIELE){const b=aktion(z,()=>{ziele.has(z)?ziele.delete(z):ziele.add(z);b.classList.toggle('ausr-belegt',ziele.has(z));b.setAttribute('aria-pressed',String(ziele.has(z)));});b.classList.toggle('ausr-belegt',ziele.has(z));b.setAttribute('aria-pressed',String(ziele.has(z)));el.append(b);}
+    el.append(aktion('Bestätigen',()=>{if(inventarAendern(c.id,l=>l.map(v=>v.id===e.id?{...v,angriffe:[...ziele]}:v)))d.close();}));if(!d.open)d.showModal();
+  }
+  function eigenerGegenstand(c,e=null){
+    const d=dialog(),el=d.querySelector('#ausruestungPergamentText625'),x=e?.gegenstand||{};
+    el.replaceChildren(text('h2',e?'Gegenstand bearbeiten':'Eigener Gegenstand'));
+    const form=document.createElement('form');el.append(form);
+    const feld=(label,key,typ='text',opts=null)=>{const l=text('label',label,'ausr-eigen-feld');const i=document.createElement(opts?'select':typ==='textarea'?'textarea':'input');if(opts){for(const v of opts){const o=text('option',v);o.value=v;i.append(o);}}else if(typ!=='textarea')i.type=typ;i.value=x[key]??(opts?opts[0]:'');l.append(i);form.append(l);return i;};
+    const name=feld('Name','name');name.required=true;
+    const en=feld('Englischer Name','name_en');
+    const kat=feld('Kategorie','kategorie','text',['Wundersamer Gegenstand','Magische Waffe','Gewöhnliche Waffe','Magische Rüstung','Gewöhnliche Rüstung','Magischer Schild','Gewöhnlicher Schild','Ring','Trank','Schriftrolle','Zauberstab','Zauberstecken','Zauberrute','Abenteurer-Ausrüstung']);
+    const slot=feld('Platz','ausruestungsplatz','text',['',...koerperplaetze.filter(v=>!v.startsWith('Ring'))]);
+    const preis=feld('Preis (GM)','preis_gm','number'),gewicht=feld('Gewicht (Pfd.)','einzelgewicht_pfd','number'),zs=feld('ZS','zs','number'),kosten=feld('Erschaf. Kosten (GM)','erschaffungskosten_gm','number');
+    for(const i of [preis,gewicht,zs,kosten]){i.min='0';i.step='any';}
+    const quelle=feld('Quelle','quelle'),aura=feld('Aura','aura'),voraus=feld('Erschaf. Voraus.','erschaffungsvoraussetzungen','textarea'),beschreibung=feld('Beschreibung','beschreibung','textarea');
+    form.append(text('h3','Boni und Modifikatoren'));const rows=[];
+    const bonusZeile=(b={})=>{const row=document.createElement('div');row.className='ausr-eigen-bonus';const select=(opts,val)=>{const i=document.createElement('select');for(const v of opts){const o=text('option',v);o.value=v;i.append(o);}i.value=val||opts[0];row.append(i);return i;};const ziel=select([...PF_BONUS_ZIELE,'Schaden Nah','Schaden Fern'],b.ziel),art=select(PF_BONUSARTEN,b.bonusart);const wert=document.createElement('input');wert.type='number';wert.step='1';wert.required=true;wert.value=b.wert??1;row.append(wert);const r={row,ziel,art,wert};rows.push(r);row.append(aktion('Entfernen',()=>{rows.splice(rows.indexOf(r),1);row.remove();}));form.insertBefore(row,add);};
+    const add=aktion('Bonus hinzufügen',()=>bonusZeile());form.append(add);for(const b of x.eigeneBoni||[])bonusZeile(b);
+    const save=text('button','Speichern','ausr-inv-aktion');save.type='submit';form.append(save);
+    form.addEventListener('submit',ev=>{ev.preventDefault();if(!name.value.trim())return;const num=i=>i.value===''?null:Number(i.value);const id=x.id||'eigen-'+(globalThis.crypto?.randomUUID?.()||neueCharakterId());const g={id,eigen:true,name:name.value.trim(),name_en:en.value,kategorie:kat.value,ausruestungsplatz:slot.value,preis_gm:num(preis),einzelgewicht_pfd:num(gewicht),gewicht:gewicht.value===''?'':gewicht.value+' Pfd.',zs:num(zs),erschaffungskosten_gm:num(kosten),quelle:quelle.value,aura:aura.value,erschaffungsvoraussetzungen:voraus.value,beschreibung:beschreibung.value,eigeneBoni:rows.map(r=>({ziel:r.ziel.value,bonusart:r.art.value,wert:Number(r.wert.value),wertQuelle:'fest'}))};const gleich=e&&x.kategorie===g.kategorie&&x.ausruestungsplatz===g.ausruestungsplatz;const neu={...e,id:e?.id||id,grundId:id,gegenstand:g,anzahl:e?.anzahl||1,angelegt:gleich?e.angelegt:false,belegtePlaetze:gleich?e.belegtePlaetze:[],angriffe:gleich?e.angriffe:[],boni:gegenstandsBoni(g)};if(inventarAendern(c.id,l=>e?l.map(v=>v.id===e.id?neu:v):[...l,neu]))d.close();});if(!d.open)d.showModal();
   }
   function waffeZuweisen(c,e) {
     const d=dialog(), el=d.querySelector('#ausruestungPergamentText625');
@@ -367,6 +394,7 @@
       c.ausruestung=original.map(e=>e?.gegenstand && e.angelegt && !belegungGueltig(e)?{...e,angelegt:false,belegtePlaetze:[],angriffe:[]}:e);
       if(!speichereCharaktere()) {c.ausruestung=original;box.append(text('p','Ungültige Belegung konnte nicht gespeichert werden.'));}
     }
+    box.append(aktion('Eigenen Gegenstand erstellen',()=>eigenerGegenstand(c)));
     box.append(silhouetteBereich39(c,liste,offen.get('__gestalt')));
     const gruppen = new Map();
     for (const e of liste) {
@@ -404,6 +432,7 @@
           const tragen = aktion(e.angelegt?'✓':'○',()=>e.angelegt?inventarAendern(c.id,l=>l.map(v=>v.id===e.id?{...v,angelegt:false,belegtePlaetze:[]}:v)):anlegen(c,e));
           tragen.classList.add('ausr-tragen'); tragen.setAttribute('aria-label',e.angelegt?'Ablegen':'Anlegen'); tragen.title=e.angelegt?'Ablegen':'Anlegen'; tragen.setAttribute('aria-pressed',String(!!e.angelegt)); controls.append(rune(tragen,'activate'));
         }
+        if(istFaustamulett(e.gegenstand))controls.append(aktion((e.angriffe||[]).join(',')||'A–',()=>faustZuweisen(c,e)));
         const entfernen=aktion('✕',()=>{if(confirm(`${e.gegenstand.name} aus der Ausrüstung entfernen?`)) inventarAendern(c.id,l=>l.filter(v=>v.id!==e.id));}); entfernen.setAttribute('aria-label','Entfernen'); entfernen.title='Entfernen'; controls.append(rune(entfernen,'delete'));
         zeile.append(controls); gruppe.append(zeile);
       }
@@ -444,6 +473,8 @@
       dl.append(text('dt', 'Erschaf. Voraus.'), text('dd', x.erschaffungsvoraussetzungen || 'Noch nicht erfasst.'));
     }
     el.append(dl);
+    if(inventarEintrag && x.eigen)el.append(aktion('Bearbeiten',()=>eigenerGegenstand(aktiverCharakter(),inventarEintrag)));
+    if(inventarEintrag && istFaustamulett(x))el.append(aktion('Angriffe zuordnen',()=>faustZuweisen(aktiverCharakter(),inventarEintrag)));
     if (inventarEintrag && window.PF_AUSR?.profilFuer(x)) {
       const c=aktiverCharakter();
       const b=aktion('Bonusstufe / Attribute ändern',()=>magischenGegenstandKonfigurieren(x,c,inventarEintrag));

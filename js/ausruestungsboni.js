@@ -40,7 +40,7 @@
     return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
   }
   function profilId(x) {
-    if (!x || typeof x !== 'object') return null;
+    if (!x || x.eigen || typeof x !== 'object') return null;
     const id = String(x.pfKonfiguration?.profil || x.id || '');
     if (PROFILE[id]) return id;
     if (alteIds[id]) return alteIds[id];
@@ -61,6 +61,7 @@
   }
   function boniAusProfil(profil, stufe, attribute) {
     const bonus = (ziel, bonusart) => ({ziel, bonusart, wert:stufe, wertQuelle:'fest'});
+    if (profil.typ==='faeuste') return ['Angriff Nah','Schaden Nah'].map(z=>bonus(z,'Verbesserung'));
     if (profil.typ==='resistenz') return ['RW-Reflex','RW-Wille','RW-Zähigkeit'].map(z => bonus(z,'Resistenz'));
     if (profil.typ==='ruestung') return [bonus('Rüstungsklasse','Rüstung')];
     if (profil.typ==='ablenkung') return [bonus('Rüstungsklasse','Ablenkung')];
@@ -141,6 +142,7 @@
   function istFernkampf(x) { return /Fernkampfwaffen/i.test(x?.waffenwerte?.Art||'') || /armbrust|bogen|schleuder|blasrohr/i.test(x?.name||''); }
   function boniFuerGegenstand(x) {
     if (!x) return [];
+    if(x.eigen)return (Array.isArray(x.eigeneBoni)?x.eigeneBoni:[]).filter(b=>b&&typeof b.ziel==='string'&&typeof b.bonusart==='string'&&Number.isFinite(b.wert)).map(b=>({...b,wertQuelle:'fest'}));
     const p=profilFuer(x);
     if(p) {
       const stufe=stufeAusGegenstand(x);
@@ -179,7 +181,7 @@
     const angelegteEffekte = c.ausruestung.filter(gueltigAngelegt).flatMap(e=>{
       const boni=boniFuerGegenstand(e.gegenstand);
       if(!boni.length) return [];
-      const waffe=istWaffe(e.gegenstand);
+      const waffe=istWaffe(e.gegenstand)||profilFuer(e.gegenstand)?.typ==='faeuste';
       const angriffZiele=waffe?[...new Set((e.angriffe||[]).filter(a=>/^A(?:[1-9]|1[0-2])$/.test(a)))]:[];
       return [{id:'ausr:'+e.id, name:e.gegenstand.name, aktiv:true,
         pfAusrustung:true, angriffZuweisbar:waffe, angriffZiele, boni}];
