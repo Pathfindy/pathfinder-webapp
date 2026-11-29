@@ -145,3 +145,9 @@ nav #btnCharaktere{order:1}nav #btnCharakterwerte{order:2}nav #btnLeben{order:3}
  #ausrInventar630 .ausr-gestalt-slot-639{padding:3px 1px!important}
  #ausrInventar630 .ausr-gestalt-seite-639{gap:3px}
 }
+
+.ausr-silhouettenraster-642{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ausr-silhouettenraster-642 button{min-width:0;padding:5px;background:rgba(255,255,255,.15);color:#302015;overflow-wrap:anywhere}
+.ausr-silhouettenraster-642 img{display:block;width:100%;height:100px;object-fit:contain}
+.ausr-silhouettenraster-642 .ausr-silhouette-aktiv-642{box-shadow:0 0 8px #d5a530,inset 0 0 8px #e6bd52}
+#ausrInventar630 .ausr-figur-639{cursor:pointer}
