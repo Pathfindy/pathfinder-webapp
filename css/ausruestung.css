@@ -151,3 +151,8 @@ nav #btnCharaktere{order:1}nav #btnCharakterwerte{order:2}nav #btnLeben{order:3}
 .ausr-silhouettenraster-642 img{display:block;width:100%;height:100px;object-fit:contain}
 .ausr-silhouettenraster-642 .ausr-silhouette-aktiv-642{box-shadow:0 0 8px #d5a530,inset 0 0 8px #e6bd52}
 #ausrInventar630 .ausr-figur-639{cursor:pointer}
+
+#ausruestungPergament625 .ausr-eigen-feld{display:flex;flex-direction:column;gap:4px;margin:10px 0;}
+#ausruestungPergament625 .ausr-eigen-feld input,#ausruestungPergament625 .ausr-eigen-feld select,#ausruestungPergament625 textarea{width:100%;box-sizing:border-box;background:rgba(255,255,255,.15);color:inherit;font:inherit;}
+#ausruestungPergament625 .ausr-eigen-bonus{display:grid;gap:5px;margin:10px 0;}
+#ausruestungPergament625 .ausr-belegt{box-shadow:0 0 8px 2px #c79b42;}
