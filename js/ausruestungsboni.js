@@ -10,6 +10,7 @@
   const EINS_BIS_FUENF = Object.freeze([1, 2, 3, 4, 5]);
   const ZWEI_BIS_SECHS = Object.freeze([2, 4, 6]);
   const PROFILE = Object.freeze({
+    'ak-0759': {name:'Rüstungsarmschienen', stufen:Object.freeze([1,2,3,4,5,6,7,8]), faktor:1000, slot:'Handgelenke', typ:'ruestung', zs:7, aura:'Durchschnittliche Beschwörung', seite:240},
     'ak-0700': {name:'Resistenzumhang', stufen:EINS_BIS_FUENF, faktor:1000, slot:'Schultern', typ:'resistenz', zs:5, aura:'Schwache Bannmagie', seite:265},
     'ak-0809': {name:'Schutzring', stufen:EINS_BIS_FUENF, faktor:2000, slot:'Ring', typ:'ablenkung', zs:5, aura:'Schwache Bannmagie', seite:175},
     'ak-0028': {name:'Amulett der Natürlichen Rüstung', stufen:EINS_BIS_FUENF, faktor:2000, slot:'Hals', typ:'natuerlich', zs:5, aura:'Schwache Verwandlung', seite:229},
@@ -53,6 +54,7 @@
   function boniAusProfil(profil, stufe, attribute) {
     const bonus = (ziel, bonusart) => ({ziel, bonusart, wert:stufe, wertQuelle:'fest'});
     if (profil.typ==='resistenz') return ['RW-Reflex','RW-Wille','RW-Zähigkeit'].map(z => bonus(z,'Resistenz'));
+    if (profil.typ==='ruestung') return [bonus('Rüstungsklasse','Rüstung')];
     if (profil.typ==='ablenkung') return [bonus('Rüstungsklasse','Ablenkung')];
     if (profil.typ==='natuerlich') return [bonus('Rüstungsklasse','Verbesserung')];
     if (profil.typ==='attribute') return attribute.map(a => bonus('Attribut '+a,'Verbesserung'));
@@ -91,7 +93,7 @@
           ? 'Gewährt einen Verbesserungsbonus auf die natürliche Rüstung.'
           : profil.typ==='resistenz'
             ? 'Gewährt einen Resistenzbonus auf alle drei Rettungswürfe.'
-            : 'Gewährt einen Ablenkungsbonus auf die Rüstungsklasse.')
+            : profil.typ==='ruestung' ? 'Gewährt einen Rüstungsbonus auf die RK.' : 'Gewährt einen Ablenkungsbonus auf die Rüstungsklasse.')
     };
   }
   function stufeAusGegenstand(x) {

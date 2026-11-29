@@ -275,7 +275,7 @@
     const wahl=silhouetteWahl39(c);
     const sektion=document.createElement('details');sektion.className='ausr-gestalt-639';
     sektion.dataset.kategorie='__gestalt';sektion.open=offen39??true;
-    sektion.append(text('summary','Grafische Ausrüstungsübersicht'));
+    sektion.append(text('summary','Getragene Ausrüstung'));
     const inhalt=document.createElement('div');inhalt.className='ausr-gestalt-inhalt-639';
     const auswahl=document.createElement('label');auswahl.className='ausr-gestalt-auswahl-639';
     auswahl.append(text('span','Silhouette'));
@@ -341,7 +341,6 @@
     box.replaceChildren();
     const c = aktiverCharakter();
     if (!c || !charakterSpeicherBereit) { box.append(text('p','Kein sicher geladener Charakter.')); return; }
-    box.append(text('p', c.name, 'ausr-inv-name'));
     // Marktwert und Gewicht aus den tatsächlichen Stückzahlen; angelegt zählt
     // nicht ein zweites Mal. Unbekannte Preise/Gewichte werden gekennzeichnet.
     const inventarFuerSumme=Array.isArray(c.ausruestung)?c.ausruestung.filter(e=>e?.gegenstand):[];
@@ -359,11 +358,6 @@
     const summen=document.createElement('div');summen.className='ausr-inv-summen-638';
     summen.append(text('span','Gesamtwert: '+formatGm638(gesamtGm)+' GM'+(unbekanntePreise?' *':'')),
       text('span','Gesamtgewicht: '+formatGm638(gesamtPfd)+' Pfd.'+(unbekannteGewichte?' *':'')));
-    box.append(summen);
-    if(unbekanntePreise||unbekannteGewichte)box.append(text('small','* '+(
-      unbekanntePreise?unbekanntePreise+' Position(en) ohne Preis. ':'')+
-      (unbekannteGewichte?unbekannteGewichte+' Position(en) mit unbekanntem Gewicht.':'')+
-      ' Die Summen enthalten nur bekannte Werte.','ausr-summen-hinweis-638'));
     const original = Array.isArray(c.ausruestung) ? c.ausruestung : [];
     const liste = original.map(e=>e?.gegenstand && e.angelegt && !belegungGueltig(e) ? {...e,angelegt:false,belegtePlaetze:[],angriffe:[]} : e).filter(e=>e?.gegenstand);
     if(original.some(e=>e?.gegenstand && e.angelegt && !belegungGueltig(e))) {
@@ -371,11 +365,6 @@
       if(!speichereCharaktere()) {c.ausruestung=original;box.append(text('p','Ungültige Belegung konnte nicht gespeichert werden.'));}
     }
     box.append(silhouetteBereich39(c,liste,offen.get('__gestalt')));
-    const belegt = document.createElement('details'); belegt.className='ausr-inv-gruppe'; belegt.dataset.kategorie='__belegt'; belegt.open=offen.get('__belegt') ?? false; belegt.append(text('summary','Angelegte Ausrüstung'));
-    for (const p of koerperplaetze) { const e=liste.find(v=>v.angelegt && (v.belegtePlaetze||[]).includes(p)); belegt.append(text('div',p+': '+(e?.gegenstand?.name || '–'),'ausr-slot'+(e?' ausr-belegt':''))); }
-    for (const e of liste.filter(v=>v.angelegt && !istWaffe(v.gegenstand) && !(v.belegtePlaetze||[]).length)) belegt.append(text('div','Platzlos: '+e.gegenstand.name,'ausr-slot'));
-    for(const z of EFFEKT_ANGRIFFSZIELE) { const e=liste.find(v=>istWaffe(v.gegenstand)&&(v.angriffe||[]).includes(z)); belegt.append(text('div',z+': '+(e?.gegenstand.name||'–'),'ausr-slot'+(e?' ausr-belegt':''))); }
-    box.append(belegt);
     const gruppen = new Map();
     for (const e of liste) {
       if (!e || !e.gegenstand) continue;
@@ -417,6 +406,11 @@
       }
       box.append(gruppe);
     }
+    box.append(summen);
+    if(unbekanntePreise||unbekannteGewichte)box.append(text('small','* '+(
+      unbekanntePreise?unbekanntePreise+' Position(en) ohne Preis. ':'')+
+      (unbekannteGewichte?unbekannteGewichte+' Position(en) mit unbekanntem Gewicht.':'')+
+      ' Die Summen enthalten nur bekannte Werte.','ausr-summen-hinweis-638'));
   }
   function zeigeGegenstand(x, hinzufuegen = true, inventarEintrag = null) {
     const d = dialog();
@@ -835,7 +829,7 @@
     root.innerHTML = '<p class="ausr-hinweis">Ausrüstungsdaten werden geladen …</p>';
     ladeversuch = (async () => {
       try {
-        const antwort = await fetch('data/ausruestung.json?v=61.38');
+        const antwort = await fetch('data/ausruestung.json?v=61.41');
         if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
         const daten = await antwort.json();
         if (!Array.isArray(daten.gegenstaende)) throw new Error('Ungültiges Datenformat');
