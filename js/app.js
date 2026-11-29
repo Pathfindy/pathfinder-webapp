@@ -229,6 +229,17 @@ function normalisiereCharakter(charakter={}){
      ?Math.max(0,Math.min(99,Math.trunc(Number(charakter.gab))))
      :0,
    ausruestung:Array.isArray(charakter.ausruestung) ? charakter.ausruestung : [],
+   // v0.61.39: Charaktergebundene Silhouette bleibt bei Laden, Export,
+   // Import und den vorhandenen lokalen Sicherheitskopien erhalten.
+   ausruestungSilhouette:typeof charakter.ausruestungSilhouette==='string'
+     ?charakter.ausruestungSilhouette.slice(0,64):'',
+   // Vorbereitet für spätere Besitzer-/Eidolon-Verknüpfungen, noch ohne
+   // automatische Sperrung gemeinsam benutzter magischer Plätze.
+   begleiterBesitzerId:typeof charakter.begleiterBesitzerId==='string'
+     ?charakter.begleiterBesitzerId.slice(0,128):'',
+   begleiterArt:typeof charakter.begleiterArt==='string'
+     ?charakter.begleiterArt.slice(0,32):'',
+
    vermoegen:charakter.vermoegen && typeof charakter.vermoegen==="object"
      ?charakter.vermoegen
      :undefined

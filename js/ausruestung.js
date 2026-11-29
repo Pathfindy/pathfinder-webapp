@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  // Ausrüstungskompendium 0.61.38 – Munition, Reichweiten, Ausrüstungswert und Gewicht.
+  // Ausrüstungskompendium 0.61.39 – Silhouetten und grafische Ausrüstungsplätze.
   const btn = document.getElementById('btnAusruestung');
   const root = document.getElementById('ausruestungInhalt');
   if (!btn || !root) return;
@@ -173,6 +173,168 @@
     const wert=Number(m[1]||0)+(m[3]?Number(m[2])/Number(m[3]):Number(m[2]));
     return /gramm/i.test(m[4])?wert/453.59237:wert;
   }
+  // v0.61.39: Nur existierende Charakterklassen schalten die Spezialgruppen frei.
+  // Die Namen sind unabhängig von der tatsächlich gespielten Abenteurerklasse.
+  const SILH_39 = Object.freeze({
+    abenteurer:[['Krieger','abenteurer-krieger'],['Kriegerin','abenteurer-kriegerin'],
+      ['Magier','abenteurer-magier'],['Magierin','abenteurer-magierin'],
+      ['Schurke','abenteurer-schurke'],['Schurkin','abenteurer-schurkin'],
+      ['Kleriker','abenteurer-kleriker'],['Klerikerin','abenteurer-klerikerin'],
+      ['Barde','abenteurer-barde'],['Bardin','abenteurer-bardin'],
+      ['Mönch','abenteurer-moench'],['Mönchin','abenteurer-moenchin']],
+    tiergefaehrte:[['Wolf','tiergefaehrte-wolf'],['Schlange','tiergefaehrte-schlange'],
+      ['Bär','tiergefaehrte-baer'],['Pferd','tiergefaehrte-pferd'],
+      ['Raubkatze','tiergefaehrte-raubkatze'],['Vogel','tiergefaehrte-vogel'],
+      ['Wildschwein','tiergefaehrte-wildschwein']],
+    eidolon:[['Schlangenförmig','eidolon-schlangenfoermig'],
+      ['Vierbeinig','eidolon-vierbeinig'],['Zweibeinig','eidolon-zweibeinig']]
+  });
+  const ALLGEMEINE_39 = [...koerperplaetze];
+  // Animal Archive – anatomisch grundsätzlich mögliche Plätze; das Talent
+  // "Zusätzlicher Ausrüstungsplatz" und einzelne Evolutionen werden noch
+  // nicht automatisiert. Keine bestehenden Belegungen rückwirkend entfernen.
+  const VIERBEIN_KLAUEN_39=['Rüstung','Gürtel','Brust','Augen','Stirn','Hals','Schultern','Handgelenke'];
+  const VIERBEIN_HUF_39=['Rüstung','Gürtel','Brust','Augen','Kopf','Stirn','Hals','Schultern','Handgelenke','Füße'];
+  const SCHLANGE_39=['Gürtel','Augen','Stirn'];
+  const VOGEL_39=['Rüstung','Gürtel','Brust','Augen','Stirn','Hals','Ring links','Handgelenke'];
+  function silhouetteGruppe39(c){
+    const klassen=(Array.isArray(c?.klassen)?c.klassen:[]).filter(k=>k?.name).map(k=>norm(k.name));
+    if(klassen.includes('eidolon'))return 'eidolon';
+    if(klassen.includes('tiergefahrte'))return 'tiergefaehrte';
+    return 'abenteurer';
+  }
+  function silhouetteWahl39(c){
+    const gruppe=silhouetteGruppe39(c);
+    const wahl=String(c?.ausruestungSilhouette||'');
+    const kandidaten=SILH_39[gruppe];
+    return {gruppe, kandidaten, id:kandidaten.some(([,id])=>id===wahl)?wahl:kandidaten[0][1]};
+  }
+  function sichtbarePlaetze39(wahl,eintraege){
+    let sichtbar=ALLGEMEINE_39;
+    if(wahl.gruppe==='tiergefaehrte'){
+      if(wahl.id.endsWith('-schlange'))sichtbar=SCHLANGE_39;
+      else if(wahl.id.endsWith('-vogel'))sichtbar=VOGEL_39;
+      else if(['tiergefaehrte-pferd','tiergefaehrte-wildschwein'].includes(wahl.id))sichtbar=VIERBEIN_HUF_39;
+      else sichtbar=VIERBEIN_KLAUEN_39;
+    } else if(wahl.gruppe==='eidolon'){
+      if(wahl.id.endsWith('-schlangenfoermig'))sichtbar=SCHLANGE_39;
+      else if(wahl.id.endsWith('-vierbeinig'))sichtbar=VIERBEIN_KLAUEN_39;
+    }
+    // Etwaige ältere Belegungen bleiben immer sichtbar und gespeichert.
+    const zusaetzlich=new Set(eintraege.filter(e=>e.angelegt).flatMap(e=>e.belegtePlaetze||[]));
+    return ALLGEMEINE_39.filter(p=>sichtbar.includes(p)||zusaetzlich.has(p));
+  }
+  function platzAusrüstungWaehlen39(c,slot){
+    const aktuell=aktiverCharakter();if(!aktuell||aktuell.id!==c.id||!charakterSpeicherBereit)return;
+    const kandidaten=(aktuell.ausruestung||[]).filter(e=>e?.gegenstand && !istMunition(e.gegenstand) &&
+      !e.angelegt && platzOptionen(e.gegenstand).some(plaetze=>plaetze.includes(slot)));
+    const d=dialog(),el=d.querySelector('#ausruestungPergamentText625');
+    el.replaceChildren(text('h2','Platz '+slot),text('p','Passenden Gegenstand aus dem Inventar anlegen:'));
+    if(!kandidaten.length)el.append(text('p','Kein passender, noch nicht angelegter Gegenstand vorhanden.'));
+    for(const e of kandidaten){
+      const b=aktion(e.gegenstand.name,()=>{
+        const live=aktiverCharakter();if(!live||live.id!==c.id||!charakterSpeicherBereit)return;
+        const gegenstand=(live.ausruestung||[]).find(v=>v.id===e.id);
+        if(!gegenstand||gegenstand.angelegt||!platzOptionen(gegenstand.gegenstand).some(p=>p.includes(slot)))return;
+        const belegte=platzOptionen(gegenstand.gegenstand).find(p=>p.includes(slot));
+        const konfliktnamen=(live.ausruestung||[]).filter(v=>v.id!==e.id&&v.angelegt&&(v.belegtePlaetze||[]).some(p=>belegte.includes(p))).map(v=>v.gegenstand?.name||'Gegenstand');
+        if(konfliktnamen.length&&!confirm('Ablegen: '+konfliktnamen.join(', ')+'?'))return;
+        const ok=inventarAendern(c.id,l=>l.map(v=>v.id===e.id?
+          {...v,angelegt:true,belegtePlaetze:belegte}:
+          v.angelegt&&(v.belegtePlaetze||[]).some(p=>belegte.includes(p))?
+          {...v,angelegt:false,belegtePlaetze:[]}:v));
+        if(ok)d.close();
+      });
+      b.classList.add('ausr-gestalt-wahlknopf');el.append(b);
+    }
+    if(!d.open)d.showModal();
+  }
+  function waffeAuswahl39(c,ziel){
+    const live=aktiverCharakter();if(!live||live.id!==c.id||!charakterSpeicherBereit)return;
+    const kandidaten=(live.ausruestung||[]).filter(e=>e?.gegenstand&&istWaffe(e.gegenstand));
+    const d=dialog(),el=d.querySelector('#ausruestungPergamentText625');
+    el.replaceChildren(text('h2',ziel+' – Waffe wählen'));
+    if(!kandidaten.length)el.append(text('p','Keine Waffe im Inventar.'));
+    for(const e of kandidaten){
+      const b=aktion(e.gegenstand.name,()=>{
+        const originalAngriffe=Array.isArray(e.angriffe)?e.angriffe:[];
+        const aktuell=aktiverCharakter();if(!aktuell||aktuell.id!==c.id)return;
+        // Bestehende Mehrfachzuordnungen beibehalten, nur dieses Feld belegen.
+        const neu=originalAngriffe.includes(ziel)?originalAngriffe:[...originalAngriffe,ziel];
+        const konflikte=(aktuell.ausruestung||[]).filter(v=>v.id!==e.id&&istWaffe(v.gegenstand)&&(v.angriffe||[]).includes(ziel));
+        if(konflikte.length&&!confirm(ziel+' bei '+konflikte.map(v=>v.gegenstand.name).join(', ')+' ersetzen?'))return;
+        // Dieselbe, schon bestehende Funktion zur Waffenzuordnung öffnen;
+        // so bleiben Fernkampfart, Prüfungen und Rollback konsistent.
+        d.close();waffeZuweisen(c,{...e,angriffe:neu});
+      });
+      b.classList.add('ausr-gestalt-wahlknopf');el.append(b);
+    }
+    if(!d.open)d.showModal();
+  }
+  function silhouetteBereich39(c,liste,offen39){
+    const wahl=silhouetteWahl39(c);
+    const sektion=document.createElement('details');sektion.className='ausr-gestalt-639';
+    sektion.dataset.kategorie='__gestalt';sektion.open=offen39??true;
+    sektion.append(text('summary','Grafische Ausrüstungsübersicht'));
+    const inhalt=document.createElement('div');inhalt.className='ausr-gestalt-inhalt-639';
+    const auswahl=document.createElement('label');auswahl.className='ausr-gestalt-auswahl-639';
+    auswahl.append(text('span','Silhouette'));
+    const select=document.createElement('select');select.setAttribute('aria-label','Charakter-Silhouette auswählen');
+    for(const [name,id] of wahl.kandidaten){const o=document.createElement('option');o.value=id;o.textContent=name;select.append(o);}
+    select.value=wahl.id;
+    select.addEventListener('change',()=>{
+      const gewuenscht=select.value;
+      const current=aktiverCharakter();
+      if(!current||current.id!==c.id||!charakterSpeicherBereit||!silhouetteWahl39(current).kandidaten.some(([,id])=>id===gewuenscht)){select.value=wahl.id;return;}
+      const vorher=current.ausruestungSilhouette;current.ausruestungSilhouette=gewuenscht;
+      if(!speichereCharaktere()) {current.ausruestungSilhouette=vorher;select.value=wahl.id;alert('Silhouette konnte nicht sicher gespeichert werden.');return;}
+      inventarRendern();
+    });
+    auswahl.append(select);inhalt.append(auswahl);
+    const figur=document.createElement('img');figur.className='ausr-figur-639';
+    figur.src='assets/silhouetten/'+wahl.id+'.png';figur.alt='Silhouette: '+wahl.kandidaten.find(([,id])=>id===wahl.id)[0];
+    figur.loading='lazy';figur.decoding='async';
+    const plaetze=sichtbarePlaetze39(wahl,liste);
+    const graf=document.createElement('div');graf.className='ausr-gestalt-graf-639 '+(wahl.gruppe==='abenteurer'||wahl.id==='eidolon-zweibeinig'?'ausr-graf-hoch-639':'ausr-graf-quer-639');
+    const slotButton=p=>{
+      const e=liste.find(v=>v.angelegt&&(v.belegtePlaetze||[]).includes(p));
+      const b=document.createElement('button');b.type='button';b.className='ausr-gestalt-slot-639'+(e?' ausr-belegt':'');
+      b.append(text('span',p,'ausr-gestalt-platzname-639'),text('small',e?.gegenstand?.name||'Frei'));
+      b.title=p+': '+(e?.gegenstand?.name||'Frei – Gegenstand anlegen');
+      b.setAttribute('aria-label',b.title);
+      b.addEventListener('click',()=>e?zeigeGegenstand(inventarDetails(e),false,e):platzAusrüstungWaehlen39(c,p));
+      return b;
+    };
+    if(graf.classList.contains('ausr-graf-hoch-639')){
+      const links=document.createElement('div');links.className='ausr-gestalt-seite-639';
+      const rechts=document.createElement('div');rechts.className='ausr-gestalt-seite-639';
+      plaetze.forEach((p,i)=>(i%2===0?links:rechts).append(slotButton(p)));
+      graf.append(links,figur,rechts);
+    }else{
+      const vor=document.createElement('div');vor.className='ausr-gestalt-platzraster-639';
+      const nach=document.createElement('div');nach.className='ausr-gestalt-platzraster-639';
+      plaetze.forEach((p,i)=>(i<Math.ceil(plaetze.length/2)?vor:nach).append(slotButton(p)));
+      graf.append(vor,figur,nach);
+    }
+    inhalt.append(graf);
+    if(wahl.gruppe==='tiergefaehrte')inhalt.append(text('small','Hinweis: Weitere magische Ausrüstungsplätze erfordern je nach Regelwerk das Talent „Zusätzlicher Ausrüstungsplatz“. Die App prüft diese Voraussetzung noch nicht.','ausr-gestalt-regelhinweis-639'));
+    if(wahl.gruppe==='eidolon')inhalt.append(text('small','Eidolons und Paktmagier teilen magische Ausrüstungsplätze. Eine automatische gegenseitige Sperrung erfolgt noch nicht. Evolutionen können die Körperform verändern.','ausr-gestalt-regelhinweis-639'));
+    const waffen=document.createElement('div');waffen.className='ausr-gestalt-waffen-639';
+    waffen.append(text('h4','Waffenzuordnungen'));
+    const waffenRaster=document.createElement('div');waffenRaster.className='ausr-gestalt-waffenraster-639';
+    for(const z of EFFEKT_ANGRIFFSZIELE){
+      const e=liste.find(v=>istWaffe(v.gegenstand)&&(v.angriffe||[]).includes(z));
+      const b=document.createElement('button');b.type='button';b.className='ausr-gestalt-slot-639'+(e?' ausr-belegt':'');
+      b.append(text('span',z,'ausr-gestalt-platzname-639'),text('small',e?.gegenstand.name||'Frei'));
+      b.setAttribute('aria-label',z+': '+(e?.gegenstand.name||'Waffe zuordnen'));
+      b.addEventListener('click',()=>e?zeigeGegenstand(inventarDetails(e),false,e):waffeAuswahl39(c,z));
+      waffenRaster.append(b);
+    }
+    waffen.append(waffenRaster);inhalt.append(waffen);
+    sektion.append(inhalt);
+    return sektion;
+  }
+
   function inventarRendern() {
     const box = root.querySelector('#ausrInventar630'); if (!box) return;
     const offen = new Map([...box.querySelectorAll('.ausr-inv-gruppe')].map(g=>[g.dataset.kategorie,g.open]));
@@ -208,6 +370,7 @@
       c.ausruestung=original.map(e=>e?.gegenstand && e.angelegt && !belegungGueltig(e)?{...e,angelegt:false,belegtePlaetze:[],angriffe:[]}:e);
       if(!speichereCharaktere()) {c.ausruestung=original;box.append(text('p','Ungültige Belegung konnte nicht gespeichert werden.'));}
     }
+    box.append(silhouetteBereich39(c,liste,offen.get('__gestalt')));
     const belegt = document.createElement('details'); belegt.className='ausr-inv-gruppe'; belegt.dataset.kategorie='__belegt'; belegt.open=offen.get('__belegt') ?? false; belegt.append(text('summary','Angelegte Ausrüstung'));
     for (const p of koerperplaetze) { const e=liste.find(v=>v.angelegt && (v.belegtePlaetze||[]).includes(p)); belegt.append(text('div',p+': '+(e?.gegenstand?.name || '–'),'ausr-slot'+(e?' ausr-belegt':''))); }
     for (const e of liste.filter(v=>v.angelegt && !istWaffe(v.gegenstand) && !(v.belegtePlaetze||[]).length)) belegt.append(text('div','Platzlos: '+e.gegenstand.name,'ausr-slot'));
