@@ -173,7 +173,7 @@
     const wert=Number(m[1]||0)+(m[3]?Number(m[2])/Number(m[3]):Number(m[2]));
     return /gramm/i.test(m[4])?wert/453.59237:wert;
   }
-  // v0.61.39: Nur existierende Charakterklassen schalten die Spezialgruppen frei.
+  // v0.61.40: Nur existierende Charakterklassen schalten die Spezialgruppen frei.
   // Die Namen sind unabhängig von der tatsächlich gespielten Abenteurerklasse.
   const SILH_39 = Object.freeze({
     abenteurer:[['Krieger','abenteurer-krieger'],['Kriegerin','abenteurer-kriegerin'],
@@ -292,7 +292,7 @@
     });
     auswahl.append(select);inhalt.append(auswahl);
     const figur=document.createElement('img');figur.className='ausr-figur-639';
-    figur.src='assets/silhouetten/'+wahl.id+'.png';figur.alt='Silhouette: '+wahl.kandidaten.find(([,id])=>id===wahl.id)[0];
+    figur.src='assets/runes/'+wahl.id+'.png';figur.alt='Silhouette: '+wahl.kandidaten.find(([,id])=>id===wahl.id)[0];
     figur.loading='lazy';figur.decoding='async';
     const plaetze=sichtbarePlaetze39(wahl,liste);
     const graf=document.createElement('div');graf.className='ausr-gestalt-graf-639 '+(wahl.gruppe==='abenteurer'||wahl.id==='eidolon-zweibeinig'?'ausr-graf-hoch-639':'ausr-graf-quer-639');
