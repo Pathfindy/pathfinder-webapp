@@ -116,3 +116,32 @@ nav #btnCharaktere{order:1}nav #btnCharakterwerte{order:2}nav #btnLeben{order:3}
 /* v0.61.38: Kompakte Bestandswerte oberhalb der Kategorien. */
 #ausrInventar630 .ausr-inv-summen-638{display:flex;gap:.35rem 1rem;flex-wrap:wrap;justify-content:space-between;margin:.35rem 0;padding:.6rem;border:1px solid rgba(119,88,45,.5);border-radius:7px;background:rgba(255,215,119,.14);font-weight:bold;color:#372618}
 #ausrInventar630 .ausr-summen-hinweis-638{display:block;color:#554331;font-size:.81rem;margin-bottom:.3rem}
+
+/* v0.61.39 – Silhouetten: Pergamentoptik, mit dem Inventar synchron. */
+#ausrInventar630 .ausr-gestalt-639{margin:.7rem 0;border:1px solid rgba(98,68,31,.6);border-radius:10px;background:rgba(255,244,208,.14);overflow:hidden}
+#ausrInventar630 .ausr-gestalt-639>summary{cursor:pointer;min-height:44px;padding:.7rem .6rem;font-weight:700;color:#3c2917}
+#ausrInventar630 .ausr-gestalt-inhalt-639{padding:.55rem .35rem .8rem}
+#ausrInventar630 .ausr-gestalt-auswahl-639{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;font-weight:600;margin:.15rem .3rem .6rem}
+#ausrInventar630 .ausr-gestalt-auswahl-639 select{flex:1 1 155px;min-width:0;max-width:320px;min-height:44px;font:inherit;font-size:16px;border:1px solid rgba(98,68,31,.65);border-radius:7px;background:rgba(255,255,255,.15);color:#322114;padding:5px}
+#ausrInventar630 .ausr-gestalt-graf-639{box-sizing:border-box;min-width:0;max-width:100%;margin:auto}
+#ausrInventar630 .ausr-gestalt-graf-639.ausr-graf-hoch-639{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,36%) minmax(0,1fr);align-items:center;gap:4px}
+#ausrInventar630 .ausr-gestalt-seite-639{display:grid;gap:5px;min-width:0;align-content:center}
+#ausrInventar630 .ausr-figur-639{display:block;width:100%;max-width:215px;max-height:360px;object-fit:contain;object-position:center center;margin:auto;filter:drop-shadow(0 1px 2px rgba(48,34,18,.25))}
+#ausrInventar630 .ausr-graf-quer-639{display:flex;flex-direction:column;align-items:stretch;gap:5px}
+#ausrInventar630 .ausr-graf-quer-639 .ausr-figur-639{max-width:min(100%,360px);height:auto;max-height:205px}
+#ausrInventar630 .ausr-gestalt-platzraster-639{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#ausrInventar630 .ausr-gestalt-slot-639{box-sizing:border-box;width:100%;min-width:0;min-height:47px!important;margin:0!important;padding:4px 3px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;border:1px solid rgba(118,87,46,.55);border-radius:7px;color:#332419;background:rgba(255,255,255,.15)!important;cursor:pointer;font:inherit}
+#ausrInventar630 .ausr-gestalt-slot-639 .ausr-gestalt-platzname-639{display:block;font-weight:700;font-size:clamp(.7rem,2.4vw,.84rem);overflow-wrap:anywhere;line-height:1.15}
+#ausrInventar630 .ausr-gestalt-slot-639 small{display:block;max-width:100%;font-size:clamp(.68rem,2.3vw,.78rem);overflow-wrap:anywhere;line-height:1.2;color:#473728}
+#ausrInventar630 .ausr-gestalt-slot-639.ausr-belegt{background:rgba(255,211,91,.25)!important;border-color:rgba(142,99,19,.78);box-shadow:0 0 7px rgba(224,167,17,.4),inset 0 0 10px rgba(255,216,71,.4)!important}
+#ausrInventar630 .ausr-gestalt-slot-639:focus-visible{outline:2px solid #806423;outline-offset:2px}
+#ausrInventar630 .ausr-gestalt-waffen-639{margin-top:.65rem;border-top:1px solid rgba(98,68,31,.35);padding-top:.4rem}
+#ausrInventar630 .ausr-gestalt-waffen-639 h4{margin:.1rem .2rem .4rem;color:#3c2917}
+#ausrInventar630 .ausr-gestalt-waffenraster-639{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#ausrInventar630 .ausr-gestalt-regelhinweis-639{display:block;color:#644b31;font-size:.81rem;margin:.5rem .3rem;line-height:1.4}
+#ausruestungPergament625 .ausr-gestalt-wahlknopf{display:block;width:100%;max-width:100%;text-align:left;margin:.3rem 0;min-height:44px;white-space:normal}
+@media (max-width:390px){
+ #ausrInventar630 .ausr-gestalt-graf-639.ausr-graf-hoch-639{grid-template-columns:minmax(0,1fr) 38% minmax(0,1fr);gap:2px}
+ #ausrInventar630 .ausr-gestalt-slot-639{padding:3px 1px!important}
+ #ausrInventar630 .ausr-gestalt-seite-639{gap:3px}
+}
