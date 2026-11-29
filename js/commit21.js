@@ -7,6 +7,8 @@
     "Schild", "Situation", "Unheilig", "Verbesserung", "Verständnis"
   ];
 
+  window.PF_EFFEKT_BONUSARTEN = Object.freeze([...BONUSARTEN]);
+
   const GEBIETE = [
     "", "Hören", "Reichweite Eidolon", "selbst", "Sicht", "Berührung", "Umkreis", "Ziel",
     "Umkreis 1,5m/ 5 Foot/ 1 Felder",

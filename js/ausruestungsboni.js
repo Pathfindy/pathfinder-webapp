@@ -142,7 +142,7 @@
   function istFernkampf(x) { return /Fernkampfwaffen/i.test(x?.waffenwerte?.Art||'') || /armbrust|bogen|schleuder|blasrohr/i.test(x?.name||''); }
   function boniFuerGegenstand(x) {
     if (!x) return [];
-    if(x.eigen)return (Array.isArray(x.eigeneBoni)?x.eigeneBoni:[]).filter(b=>b&&typeof b.ziel==='string'&&typeof b.bonusart==='string'&&Number.isFinite(b.wert)).map(b=>({...b,wertQuelle:'fest'}));
+    if(x.eigen)return (Array.isArray(x.eigeneBoni)?x.eigeneBoni:[]).filter(b=>b&&typeof b.ziel==='string'&&typeof b.bonusart==='string'&&Number.isFinite(b.wert)).map(b=>({...b,wertQuelle:['attributmod','klassenstufe'].includes(b.wertQuelle)?b.wertQuelle:'fest'}));
     const p=profilFuer(x);
     if(p) {
       const stufe=stufeAusGegenstand(x);

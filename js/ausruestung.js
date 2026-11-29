@@ -82,7 +82,7 @@
   }
   function eigenerGegenstand(c,e=null){
     const d=dialog(),el=d.querySelector('#ausruestungPergamentText625'),x=e?.gegenstand||{};
-    el.replaceChildren(text('h2',e?'Gegenstand bearbeiten':'Eigener Gegenstand'));
+    el.replaceChildren(text('h2',e?'Gegenstand bearbeiten':'Gegenstand erschaffen'));
     const form=document.createElement('form');el.append(form);
     const feld=(label,key,typ='text',opts=null)=>{const l=text('label',label,'ausr-eigen-feld');const i=document.createElement(opts?'select':typ==='textarea'?'textarea':'input');if(opts){for(const v of opts){const o=text('option',v);o.value=v;i.append(o);}}else if(typ!=='textarea')i.type=typ;i.value=x[key]??(opts?opts[0]:'');l.append(i);form.append(l);return i;};
     const name=feld('Name','name');name.required=true;
@@ -93,10 +93,21 @@
     for(const i of [preis,gewicht,zs,kosten]){i.min='0';i.step='any';}
     const quelle=feld('Quelle','quelle'),aura=feld('Aura','aura'),voraus=feld('Erschaf. Voraus.','erschaffungsvoraussetzungen','textarea'),beschreibung=feld('Beschreibung','beschreibung','textarea');
     form.append(text('h3','Boni und Modifikatoren'));const rows=[];
-    const bonusZeile=(b={})=>{const row=document.createElement('div');row.className='ausr-eigen-bonus';const select=(opts,val)=>{const i=document.createElement('select');for(const v of opts){const o=text('option',v);o.value=v;i.append(o);}i.value=val||opts[0];row.append(i);return i;};const ziel=select([...PF_BONUS_ZIELE,'Schaden Nah','Schaden Fern'],b.ziel),art=select(PF_BONUSARTEN,b.bonusart);const wert=document.createElement('input');wert.type='number';wert.step='1';wert.required=true;wert.value=b.wert??1;row.append(wert);const r={row,ziel,art,wert};rows.push(r);row.append(aktion('Entfernen',()=>{rows.splice(rows.indexOf(r),1);row.remove();}));form.insertBefore(row,add);};
-    const add=aktion('Bonus hinzufügen',()=>bonusZeile());form.append(add);for(const b of x.eigeneBoni||[])bonusZeile(b);
+    const bonusZeile=(b={})=>{
+      const row=document.createElement('div');row.className='ausr-eigen-bonus';
+      const select=(label,opts,val)=>{const l=text('label',label,'ausr-eigen-feld');const i=document.createElement('select');i.append(...erzeugeOptionen(opts,val));if(val!=null&&!opts.some(v=>String(v)===String(val))){const o=text('option',String(val));o.value=String(val);i.append(o);i.value=String(val);}l.append(i);row.append(l);return i;};
+      const ziel=select('Ziel',PF_BONUS_ZIELE,b.ziel),art=select('Bonusart',window.PF_EFFEKT_BONUSARTEN||PF_BONUSARTEN,b.bonusart?normalisiereBonusart(b.bonusart):undefined);
+      const quelle=select('Wertquelle',['fest','attributmod','klassenstufe'],b.wertQuelle||'fest');
+      ['Fest','Attribut-Mod.','Klassenstufe'].forEach((v,i)=>quelle.options[i].textContent=v);
+      const wert=select('Wert',PF_BONUSWERTE,b.wert??1);
+      const attribut=select('Attribut',['ST','GE','KO','IN','WE','CH'],b.attributQuelle||'CH');
+      const klasse=select('Klasse',PF_KLASSEN,b.klassenQuelle||PF_KLASSEN[0]);
+      const update=()=>{wert.parentElement.hidden=quelle.value!=='fest';attribut.parentElement.hidden=quelle.value!=='attributmod';klasse.parentElement.hidden=quelle.value!=='klassenstufe';};quelle.addEventListener('change',update);update();
+      const r={row,ziel,art,wert,quelle,attribut,klasse};rows.push(r);row.append(aktion('Entfernen',()=>{rows.splice(rows.indexOf(r),1);row.remove();}));form.insertBefore(row,add);
+    };
+    const add=aktion('Bonus / Malus hinzufügen',()=>bonusZeile());form.append(add);for(const b of x.eigeneBoni||[])bonusZeile(b);
     const save=text('button','Speichern','ausr-inv-aktion');save.type='submit';form.append(save);
-    form.addEventListener('submit',ev=>{ev.preventDefault();if(!name.value.trim())return;const num=i=>i.value===''?null:Number(i.value);const id=x.id||'eigen-'+(globalThis.crypto?.randomUUID?.()||neueCharakterId());const g={id,eigen:true,name:name.value.trim(),name_en:en.value,kategorie:kat.value,ausruestungsplatz:slot.value,preis_gm:num(preis),einzelgewicht_pfd:num(gewicht),gewicht:gewicht.value===''?'':gewicht.value+' Pfd.',zs:num(zs),erschaffungskosten_gm:num(kosten),quelle:quelle.value,aura:aura.value,erschaffungsvoraussetzungen:voraus.value,beschreibung:beschreibung.value,eigeneBoni:rows.map(r=>({ziel:r.ziel.value,bonusart:r.art.value,wert:Number(r.wert.value),wertQuelle:'fest'}))};const gleich=e&&x.kategorie===g.kategorie&&x.ausruestungsplatz===g.ausruestungsplatz;const neu={...e,id:e?.id||id,grundId:id,gegenstand:g,anzahl:e?.anzahl||1,angelegt:gleich?e.angelegt:false,belegtePlaetze:gleich?e.belegtePlaetze:[],angriffe:gleich?e.angriffe:[],boni:gegenstandsBoni(g)};if(inventarAendern(c.id,l=>e?l.map(v=>v.id===e.id?neu:v):[...l,neu]))d.close();});if(!d.open)d.showModal();
+    form.addEventListener('submit',ev=>{ev.preventDefault();if(!name.value.trim())return;const num=i=>i.value===''?null:Number(i.value);const id=x.id||'eigen-'+(globalThis.crypto?.randomUUID?.()||neueCharakterId());const g={id,eigen:true,name:name.value.trim(),name_en:en.value,kategorie:kat.value,ausruestungsplatz:slot.value,preis_gm:num(preis),einzelgewicht_pfd:num(gewicht),gewicht:gewicht.value===''?'':gewicht.value+' Pfd.',zs:num(zs),erschaffungskosten_gm:num(kosten),quelle:quelle.value,aura:aura.value,erschaffungsvoraussetzungen:voraus.value,beschreibung:beschreibung.value,eigeneBoni:rows.map(r=>({ziel:r.ziel.value,bonusart:r.art.value,wert:Number(r.wert.value),wertQuelle:r.quelle.value,attributQuelle:r.attribut.value,klassenQuelle:r.klasse.value,stufenFaktor:1}))};const gleich=e&&x.kategorie===g.kategorie&&x.ausruestungsplatz===g.ausruestungsplatz;const neu={...e,id:e?.id||id,grundId:id,gegenstand:g,anzahl:e?.anzahl||1,angelegt:gleich?e.angelegt:false,belegtePlaetze:gleich?e.belegtePlaetze:[],angriffe:gleich?e.angriffe:[],boni:gegenstandsBoni(g)};if(inventarAendern(c.id,l=>e?l.map(v=>v.id===e.id?neu:v):[...l,neu]))d.close();});if(!d.open)d.showModal();
   }
   function waffeZuweisen(c,e) {
     const d=dialog(), el=d.querySelector('#ausruestungPergamentText625');
@@ -394,7 +405,7 @@
       c.ausruestung=original.map(e=>e?.gegenstand && e.angelegt && !belegungGueltig(e)?{...e,angelegt:false,belegtePlaetze:[],angriffe:[]}:e);
       if(!speichereCharaktere()) {c.ausruestung=original;box.append(text('p','Ungültige Belegung konnte nicht gespeichert werden.'));}
     }
-    box.append(aktion('Eigenen Gegenstand erstellen',()=>eigenerGegenstand(c)));
+
     box.append(silhouetteBereich39(c,liste,offen.get('__gestalt')));
     const gruppen = new Map();
     for (const e of liste) {
@@ -855,7 +866,8 @@
           <div class="zauber-lexikon-treffer-600 ausr-trefferliste" id="ausrTreffer625"></div>
         </div>
       </details>
-      <details class="ausr-lexikon" open><summary>Meine Ausrüstung</summary><div class="ausr-inhalt" id="ausrInventar630"></div></details>`;
+      <details class="ausr-lexikon" open><summary><span>Meine Ausrüstung</span><button type="button" class="ausr-inv-aktion ausr-erschaffen" id="ausrErschaffen644">Gegenstand erschaffen</button></summary><div class="ausr-inhalt" id="ausrInventar630"></div></details>`;
+    root.querySelector('#ausrErschaffen644').addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();const c=aktiverCharakter();if(c&&charakterSpeicherBereit)eigenerGegenstand(c);});
     inventarRendern();
     const suchfeld=root.querySelector('#ausrSuche625');
     suchfeld.value=suchtext;
