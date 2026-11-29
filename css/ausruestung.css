@@ -156,3 +156,8 @@ nav #btnCharaktere{order:1}nav #btnCharakterwerte{order:2}nav #btnLeben{order:3}
 #ausruestungPergament625 .ausr-eigen-feld input,#ausruestungPergament625 .ausr-eigen-feld select,#ausruestungPergament625 textarea{width:100%;box-sizing:border-box;background:rgba(255,255,255,.15);color:inherit;font:inherit;}
 #ausruestungPergament625 .ausr-eigen-bonus{display:grid;gap:5px;margin:10px 0;}
 #ausruestungPergament625 .ausr-belegt{box-shadow:0 0 8px 2px #c79b42;}
+
+#ausruestung .ausr-erschaffen{margin-left:auto;max-width:55%;white-space:normal;line-height:1.2;font-size:.85rem;}
+#ausruestungPergament625 .ausr-eigen-bonus .ausr-eigen-feld[hidden]{display:none!important;}
+#ausruestungPergament625 .ausr-eigen-bonus{grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid rgba(76,43,27,.3);padding-top:6px;}
+#ausruestungPergament625 .ausr-eigen-bonus .ausr-eigen-feld{min-width:0;margin:3px 0;}
