@@ -1,0 +1,19 @@
+Das azlantische Helferlein – Update v0.61.39
+
+Nur die enthaltenen Dateien in das Projektverzeichnis übernehmen.
+Die vorhandenen Charakterdateien/Charakterdaten werden nicht ersetzt.
+
+- 22 Silhouetten: 12 Abenteurer, 7 Tiergefährten, 3 Eidolons.
+- Tiergefährten-Silhouetten nur bei Klasse „Tiergefährte“.
+- Eidolon-Silhouetten nur bei Klasse „Eidolon“.
+- Die Silhouette wird im Charakter gespeichert und beim Im-/Export erhalten.
+- Klick auf freien Platz zeigt passende Inventargegenstände.
+- Klick auf belegten Platz zeigt die Gegenstandsbeschreibung.
+- Die bisherige Inventarübersicht bleibt vorhanden.
+
+Wichtig: Körperformen und mögliche Plätze sind eine visuelle Vorauswahl.
+Zusätzliche magische Ausrüstungsplätze bei Tiergefährten erfordern
+je nach Regelwerk ein Talent; dies wird noch nicht automatisch geprüft.
+Die gemeinsame Platzbeschränkung von Paktmagier und Eidolon ist vorbereitet,
+aber NOCH NICHT automatisch umgesetzt.
+Die Daten bleiben je Charakter separat.
