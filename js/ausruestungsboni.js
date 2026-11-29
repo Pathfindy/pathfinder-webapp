@@ -9,7 +9,15 @@
   const GEISTIG = Object.freeze(['IN', 'WE', 'CH']);
   const EINS_BIS_FUENF = Object.freeze([1, 2, 3, 4, 5]);
   const ZWEI_BIS_SECHS = Object.freeze([2, 4, 6]);
+  const ARMSCHIENEN_EIG = Object.freeze({
+    'befestigung-leicht':{name:'Befestigung (leicht)',bonus:1,gruppe:'befestigung',hinweis:'25 % Chance, kritische Treffer und Hinterhältige Angriffe zu vereiteln.'},
+    'befestigung-mittel':{name:'Befestigung (mittel)',bonus:3,gruppe:'befestigung',hinweis:'50 % Chance, kritische Treffer und Hinterhältige Angriffe zu vereiteln.'},
+    'befestigung-schwer':{name:'Befestigung (schwer)',bonus:5,gruppe:'befestigung',hinweis:'75 % Chance, kritische Treffer und Hinterhältige Angriffe zu vereiteln.'},
+    geisterruestung:{name:'Geisterhafte Berührung',bonus:3,hinweis:'Schutz gegen körperlose Angriffe gemäß Sonderregel.'},
+    unverwundbarkeit:{name:'Unverwundbarkeit',bonus:3,hinweis:'SR 5/Magie.'}
+  });
   const PROFILE = Object.freeze({
+    'ak-0027':{name:'Amulett der Mächtigen Fäuste',stufen:EINS_BIS_FUENF,faktor:4000,slot:'Hals',typ:'faeuste',zs:5,aura:'Schwache Hervorrufung',seite:229},
     'ak-0759': {name:'Rüstungsarmschienen', stufen:Object.freeze([1,2,3,4,5,6,7,8]), faktor:1000, slot:'Handgelenke', typ:'ruestung', zs:7, aura:'Durchschnittliche Beschwörung', seite:240},
     'ak-0700': {name:'Resistenzumhang', stufen:EINS_BIS_FUENF, faktor:1000, slot:'Schultern', typ:'resistenz', zs:5, aura:'Schwache Bannmagie', seite:265},
     'ak-0809': {name:'Schutzring', stufen:EINS_BIS_FUENF, faktor:2000, slot:'Ring', typ:'ablenkung', zs:5, aura:'Schwache Bannmagie', seite:175},
@@ -60,13 +68,19 @@
     if (profil.typ==='attribute') return attribute.map(a => bonus('Attribut '+a,'Verbesserung'));
     return [];
   }
-  function konfiguriere(x, stufe, attribute=[]) {
+  function konfiguriere(x, stufe, attribute=[], eigenschaften=[]) {
     const profil = profilFuer(x);
     if (!profil) throw new Error('Kein Profil für diesen Gegenstand vorhanden.');
     const n=Number(stufe);
     if (!profil.stufen.includes(n)) throw new Error('Ungültige Bonusstufe.');
     const attr=valideAttribute(profil,attribute);
-    const kosten=profil.faktor*n*n;
+    const ids=[...new Set(eigenschaften)];
+    if(ids.length && (profil.id!=='ak-0759'||ids.some(id=>!ARMSCHIENEN_EIG[id])))throw new Error('Unzulässige Eigenschaft.');
+    const eig=ids.map(id=>({id,...ARMSCHIENEN_EIG[id]}));
+    if(eig.filter(e=>e.gruppe==='befestigung').length>1)throw new Error('Nur eine Befestigungsstufe auswählen.');
+    const gesamt=n+eig.reduce((sum,e)=>sum+e.bonus,0);
+    if(profil.id==='ak-0759'&&gesamt>8)throw new Error('Gesamtbonus darf +8 nicht überschreiten.');
+    const kosten=profil.faktor*gesamt*gesamt;
     // ARK S. 225/273 druckt bei den Dreifachattribut-Gegenständen +6
     // ausdrücklich 77.000 GM Erschaffungskosten (abweichend von 72.000 GM).
     const erschaffungskosten=(n===6 && ['ak-0381','ak-0973'].includes(profil.id)) ? 77000 : kosten/2;
@@ -76,7 +90,7 @@
     return {
       ...x,
       id:profil.id,
-      name:`${profil.name} +${n}${anhang}`,
+      name:`${profil.name} +${n}${anhang}${eig.length?", "+eig.map(e=>e.name).join(", "):""}`,
       kategorie:profil.id==='ak-0809'?'Ring':'Wundersamer Gegenstand',
       ausruestungsplatz:profil.slot,
       preis_gm:kosten,
@@ -85,7 +99,8 @@
       zs:profil.zs,
       aura:profil.aura,
       gewicht: x.gewicht || (['Ring','Hals'].includes(profil.slot)?'–':'1 Pfd.'),
-      pfKonfiguration:{profil:profil.id,stufe:n,attribute:attr},
+      pfKonfiguration:{profil:profil.id,stufe:n,attribute:attr,eigenschaften:ids},
+      magischeEigenschaften:eig,
       boni,
       beschreibung:x.beschreibung || (profil.typ==='attribute'
         ? 'Gewährt einen Verbesserungsbonus auf die gewählten Attribute. Während der ersten 24 Stunden des Tragens gilt der Bonus als temporärer Attributsbonus.'
@@ -134,6 +149,7 @@
       if(p.waehle && attribute.length!==p.waehle) return [];
       return boniAusProfil(p,stufe,attribute);
     }
+    if(x.id==='ak-1086')return [{ziel:'Rüstungsklasse',bonusart:'Ablenkung',wert:1,wertQuelle:'fest'}];
     const boni=[];
     const add=(ziel,art,wert)=>{if(Number.isFinite(wert)&&wert!==0) boni.push({ziel,bonusart:art,wert,wertQuelle:'fest'});};
     if (istWaffe(x)) {

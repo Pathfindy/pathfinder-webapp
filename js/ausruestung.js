@@ -277,23 +277,26 @@
     sektion.dataset.kategorie='__gestalt';sektion.open=offen39??true;
     sektion.append(text('summary','Getragene Ausrüstung'));
     const inhalt=document.createElement('div');inhalt.className='ausr-gestalt-inhalt-639';
-    const auswahl=document.createElement('label');auswahl.className='ausr-gestalt-auswahl-639';
-    auswahl.append(text('span','Silhouette'));
-    const select=document.createElement('select');select.setAttribute('aria-label','Charakter-Silhouette auswählen');
-    for(const [name,id] of wahl.kandidaten){const o=document.createElement('option');o.value=id;o.textContent=name;select.append(o);}
-    select.value=wahl.id;
-    select.addEventListener('change',()=>{
-      const gewuenscht=select.value;
-      const current=aktiverCharakter();
-      if(!current||current.id!==c.id||!charakterSpeicherBereit||!silhouetteWahl39(current).kandidaten.some(([,id])=>id===gewuenscht)){select.value=wahl.id;return;}
-      const vorher=current.ausruestungSilhouette;current.ausruestungSilhouette=gewuenscht;
-      if(!speichereCharaktere()) {current.ausruestungSilhouette=vorher;select.value=wahl.id;alert('Silhouette konnte nicht sicher gespeichert werden.');return;}
-      inventarRendern();
-    });
-    auswahl.append(select);inhalt.append(auswahl);
+    function figurWaehlen(){
+      const d=dialog(), el=d.querySelector('#ausruestungPergamentText625');
+      el.replaceChildren(text('h2','Silhouette auswählen'));
+      const raster=document.createElement('div');raster.className='ausr-silhouettenraster-642';
+      for(const [name,id] of wahl.kandidaten){
+        const knopf=aktion(name,()=>{
+          const current=aktiverCharakter();
+          if(!current||current.id!==c.id||!charakterSpeicherBereit||!silhouetteWahl39(current).kandidaten.some(([,k])=>k===id))return;
+          const vorher=current.ausruestungSilhouette;current.ausruestungSilhouette=id;
+          if(!speichereCharaktere()){current.ausruestungSilhouette=vorher;alert('Silhouette konnte nicht sicher gespeichert werden.');return;}
+          d.close();inventarRendern();
+        });
+        const bild=document.createElement('img');bild.src='assets/runes/'+id+'.png';bild.alt='';bild.loading='lazy';
+        knopf.prepend(bild);knopf.classList.toggle('ausr-silhouette-aktiv-642',id===wahl.id);knopf.setAttribute('aria-pressed',String(id===wahl.id));raster.append(knopf);
+      }
+      el.append(raster);if(!d.open)d.showModal();
+    }
     const figur=document.createElement('img');figur.className='ausr-figur-639';
     figur.src='assets/runes/'+wahl.id+'.png';figur.alt='Silhouette: '+wahl.kandidaten.find(([,id])=>id===wahl.id)[0];
-    figur.loading='lazy';figur.decoding='async';
+    figur.loading='lazy';figur.decoding='async';figur.tabIndex=0;figur.setAttribute('role','button');figur.setAttribute('aria-label',figur.alt+' – ändern');figur.title='Silhouette ändern';figur.addEventListener('click',figurWaehlen);figur.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();figurWaehlen();}});
     const plaetze=sichtbarePlaetze39(wahl,liste);
     const graf=document.createElement('div');graf.className='ausr-gestalt-graf-639 '+(wahl.gruppe==='abenteurer'||wahl.id==='eidolon-zweibeinig'?'ausr-graf-hoch-639':'ausr-graf-quer-639');
     const slotButton=p=>{
@@ -483,7 +486,7 @@
     const boni=gegenstandsBoni(x);
     if(!boni.length) el.append(text('p',window.PF_AUSR?.profilFuer(x)
       ? 'Bonusstufe noch nicht konfiguriert.' : 'Keine strukturierten Boni erfasst.'));
-    for(const b of boni) el.append(text('p',b.bedingt?b.bonusart+': '+b.hinweis:b.ziel+' · '+b.bonusart+' · '+plus(b.wert)));
+    for(const b of boni) el.append(text('p',b.bedingt?b.bonusart+': '+b.hinweis:b.ziel+' · '+b.bonusart+' · '+(b.hinweis||plus(b.wert))));
     if (!d.open) d.showModal();
   }
 
@@ -661,6 +664,13 @@
     stufe.value=String(profil.stufen.includes(Number(alt?.stufe))?alt.stufe:profil.stufen[0]);
     const stufeLabel=text('label','Bonusstufe: ','ausr-konfig-feld');
     stufeLabel.append(stufe);el.append(stufeLabel);
+    const eigChecks=[];
+    if(profil.id==='ak-0759'){
+      const box=document.createElement('fieldset');box.className='ausr-eigenschaften';box.append(text('legend','Besondere Rüstungseigenschaften'));
+      for(const e of eigenschaftKatalog.filter(e=>['befestigung-leicht','befestigung-mittel','befestigung-schwer','geisterruestung','unverwundbarkeit'].includes(e.id)).sort((a,b)=>a.name.localeCompare(b.name,'de'))){
+        const label=document.createElement('label'), check=document.createElement('input');check.type='checkbox';check.checked=(alt?.eigenschaften||[]).includes(e.id);label.append(check,document.createTextNode(' '+e.name+' (+'+e.bonus+')'));box.append(label);eigChecks.push({check,e});
+      }el.append(box);
+    }
     const attributFelder=[];
     if(profil.waehle){
       for(let i=0;i<profil.waehle;i++){
@@ -693,17 +703,18 @@
     const berechnen=()=>{
       const attribute=attributFelder.map(s=>s.value);
       try{
-        const g=api.konfiguriere(basis,Number(stufe.value),attribute);
+        const g=api.konfiguriere(basis,Number(stufe.value),attribute,eigChecks.filter(v=>v.check.checked).map(v=>v.e.id));
         preis.textContent='Preis: '+format(g.preis_gm)+' GM · Erschaf. Kosten: '+format(g.erschaffungskosten_gm)+' GM';
         vorschau.replaceChildren(text('h3','Boni und Modifikatoren'));
-        for(const b of api.boniFuerGegenstand(g))
-          vorschau.append(text('p',b.ziel+' · '+b.bonusart+' · '+plus(b.wert)));
+        for(const b of gegenstandsBoni(g))
+          vorschau.append(text('p',b.ziel+' · '+b.bonusart+' · '+(b.hinweis||plus(b.wert))));
         meldung.textContent='';speichern.disabled=false;return g;
       }catch(fehler){
         preis.textContent='';vorschau.replaceChildren();meldung.textContent=fehler.message;
         speichern.disabled=true;return null;
       }
     };
+    eigChecks.forEach(v=>v.check.addEventListener('change',berechnen));
     stufe.addEventListener('change',berechnen);
     attributFelder.forEach(s=>s.addEventListener('change',berechnen));
     berechnen();
