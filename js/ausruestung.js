@@ -109,6 +109,112 @@
     const save=text('button','Speichern','ausr-inv-aktion');save.type='submit';form.append(save);
     form.addEventListener('submit',ev=>{ev.preventDefault();if(!name.value.trim())return;const num=i=>i.value===''?null:Number(i.value);const id=x.id||'eigen-'+(globalThis.crypto?.randomUUID?.()||neueCharakterId());const g={id,eigen:true,name:name.value.trim(),name_en:en.value,kategorie:kat.value,ausruestungsplatz:slot.value,preis_gm:num(preis),einzelgewicht_pfd:num(gewicht),gewicht:gewicht.value===''?'':gewicht.value+' Pfd.',zs:num(zs),erschaffungskosten_gm:num(kosten),quelle:quelle.value,aura:aura.value,erschaffungsvoraussetzungen:voraus.value,beschreibung:beschreibung.value,eigeneBoni:rows.map(r=>({ziel:r.ziel.value,bonusart:r.art.value,wert:Number(r.wert.value),wertQuelle:r.quelle.value,attributQuelle:r.attribut.value,klassenQuelle:r.klasse.value,stufenFaktor:1}))};const gleich=e&&x.kategorie===g.kategorie&&x.ausruestungsplatz===g.ausruestungsplatz;const neu={...e,id:e?.id||id,grundId:id,gegenstand:g,anzahl:e?.anzahl||1,angelegt:gleich?e.angelegt:false,belegtePlaetze:gleich?e.belegtePlaetze:[],angriffe:gleich?e.angriffe:[],boni:gegenstandsBoni(g)};if(inventarAendern(c.id,l=>e?l.map(v=>v.id===e.id?neu:v):[...l,neu]))d.close();});if(!d.open)d.showModal();
   }
+  // 0.61.45: Dynamische Tränke und Öle; bewusst ohne automatische
+  // Effekte, Abstreichen oder Zeitverwaltung. Jeder Gegenstand speichert
+  // seine vollständig berechneten Werte als Teil des Charakterinventars.
+  async function trankKonfigurieren(c, bestehend=null) {
+    const api=window.PF_ZG45;
+    if(!api)return;
+    const d=dialog(),el=d.querySelector('#ausruestungPergamentText625');
+    el.replaceChildren(text('h2',bestehend?'Trank / Öl bearbeiten':'Trank / Öl erschaffen'),text('p','Zauber suchen und die Herstellungsklasse auswählen.'));
+    const info=text('p','Zauberdaten werden geladen …','ausr-hinweis');el.append(info);
+    if(!d.open)d.showModal();
+    let daten;
+    try{daten=await api.load();}catch(fehler){info.textContent=fehler.message;return;}
+    if(!d.open)return;
+    info.remove();
+    const wrap=document.createElement('div');wrap.className='ausr-trank45';el.append(wrap);
+    const feld=(label,typ='select')=>{
+      const l=text('label',label,'ausr-eigen-feld');
+      const i=document.createElement(typ);if(typ==='input'){i.type='search';i.autocomplete='off';}
+      l.append(i);wrap.append(l);return i;
+    };
+    const suche=feld('Zauber suchen','input');suche.placeholder='Deutscher oder englischer Name';
+    const zauberWahl=feld('Zauber');
+    const klasseWahl=feld('Klasse und Zaubergrad');
+    const zsWahl=feld('Zauberstufe des Gegenstandes (ZS)');
+    const komponente=feld('Zusätzliche verbrauchte Materialkomponenten (GM)','input');
+    komponente.type='number';komponente.min='0';komponente.step='0.01';komponente.value='0';
+    const ausgabe=document.createElement('div');ausgabe.className='ausr-trank-vorschau45';wrap.append(ausgabe);
+    const hinweis=text('small','Zusätzliche Materialkosten werden nicht zuverlässig in der Zauberdatenbank erfasst. Falls der Zauber teure verbrauchte Komponenten hat, deren Kosten oben eintragen. Foki werden nicht verbraucht.','ausr-hinweis');wrap.append(hinweis);
+    const sicher=text('small','Nur Ziel, Zauberzeit und Grunddaten werden automatisch geprüft. Sonderfälle bitte mit der Zauberbeschreibung abgleichen. Der Gegenstand wirkt noch nicht automatisch auf Charakterwerte oder Zeit.','ausr-hinweis');wrap.append(sicher);
+    const speichern=aktion(bestehend?'Änderung speichern':'Zur Ausrüstung hinzufügen',()=>{
+      const z=byId.get(zauberWahl.value),o=klasseWahl.value.split('::');
+      if(!z||!o[0])return;
+      try{
+        const g=api.berechne(z,o[0],Number(zsWahl.value),artFuer(z),Number(komponente.value));
+        const gut=inventarAendern(c.id,l=>{
+          if(bestehend)return l.map(v=>v.id===bestehend.id?{...v,grundId:g.id,gegenstand:g,boni:gegenstandsBoni(g)}:v);
+          return [...l,{id:globalThis.crypto?.randomUUID?.()||neueCharakterId(),grundId:g.id,
+            gegenstand:g,anzahl:1,angelegt:false,belegtePlaetze:[],angriffe:[],boni:gegenstandsBoni(g)}];
+        });
+        if(gut)d.close();
+      }catch(err){ausgabe.replaceChildren(text('p',err.message,'ausr-konfig-meldung'));}
+    });
+    wrap.append(speichern);
+    // Nicht sofort den gesamten Zauberkatalog als 1.280 Optionen darstellen.
+    const byId=new Map(daten.map((z,i)=>[String(z.id||'user-'+i),z]));
+    const initial=bestehend?.gegenstand?.dynamischerTrank45;
+    const artFuer=z=>api.eignung(z).art;
+    const aktive=()=>byId.get(zauberWahl.value);
+    const auswahl=(select,eintraege,wert='')=>{
+      select.replaceChildren();
+      for(const [id,titel] of eintraege)select.append(new Option(titel,id));
+      if(wert&&eintraege.some(([id])=>id===wert))select.value=wert;
+    };
+    const ergebnis=()=>{
+      const z=aktive(),kl=klasseWahl.value.split('::')[0],zs=Number(zsWahl.value),extra=Number(komponente.value);
+      if(!z||!kl){speichern.disabled=true;ausgabe.replaceChildren(text('p','Bitte einen gültigen Zauber auswählen.'));return;}
+      try{
+        const g=api.berechne(z,kl,zs,artFuer(z),extra);
+        const data=g.dynamischerTrank45;
+        ausgabe.replaceChildren(text('h3',g.name));
+        const dl=document.createElement('dl');
+        for(const [k,v] of [['Grad',data.grad],['ZS',g.zs],['Preis',formatGm638(g.preis_gm)+' GM'],
+          ['Erschaf. Kosten',formatGm638(g.erschaffungskosten_gm)+' GM'],...data.werte])
+          dl.append(text('dt',k),text('dd',v));
+        ausgabe.append(dl);
+        if(data.hinweis)ausgabe.append(text('small',data.hinweis,'ausr-hinweis'));
+        speichern.disabled=false;
+      }catch(err){speichern.disabled=true;ausgabe.replaceChildren(text('p',err.message,'ausr-konfig-meldung'));}
+    };
+    const setZs=(ausgang=null)=>{
+      const z=aktive(),kl=klasseWahl.value.split('::')[0];
+      const o=z&&api.optionen(z).find(e=>e.klasse===kl);
+      const min=o?.zs||1;
+      auswahl(zsWahl,Array.from({length:31-min},(_,i)=>[String(i+min),'ZS '+(i+min)]),String(ausgang||min));
+      ergebnis();
+    };
+    const setKlasse=(ausgang=null,zs=null)=>{
+      const z=aktive(),opts=z?api.optionen(z):[];
+      auswahl(klasseWahl,opts.map(o=>[o.klasse+'::'+o.grad,o.klasse+' (Grad '+o.grad+', min. ZS '+o.zs+')']),ausgang||'');
+      if(!opts.length)klasseWahl.replaceChildren();
+      setZs(zs);
+    };
+    const setZauber=(ausgang=null)=>{
+      const term=norm(suche.value.trim());
+      const matches=term?daten.filter(z=>
+        (norm(z.name)+' '+norm(z.name_en)).includes(term)&&api.eignung(z).ok
+      ).slice(0,100):[];
+      // Ein bereits konfigurierter Zauber bleibt auch bei leerer Suche sichtbar.
+      if(ausgang&&!matches.some(z=>String(z.id)===ausgang)&&byId.has(ausgang))matches.unshift(byId.get(ausgang));
+      auswahl(zauberWahl,matches.map(z=>[String(z.id),z.name+(z.name_en?' / '+z.name_en:'')]),ausgang||'');
+      if(!matches.length)zauberWahl.replaceChildren(new Option(term?'Kein geeigneter Zauber gefunden':'Bitte Suchbegriff eingeben',''));
+      setKlasse();
+    };
+    suche.addEventListener('input',()=>setZauber());
+    zauberWahl.addEventListener('change',()=>setKlasse());
+    klasseWahl.addEventListener('change',()=>setZs());
+    zsWahl.addEventListener('change',ergebnis);
+    komponente.addEventListener('input',ergebnis);
+    if(initial){
+      suche.value=initial.zauberName||'';
+      komponente.value=String(initial.komponentenGM||0);
+      setZauber(initial.zauberId);
+      setKlasse(initial.klasse+'::'+initial.grad,initial.zs);
+    }else setZauber();
+  }
+
   function waffeZuweisen(c,e) {
     const d=dialog(), el=d.querySelector('#ausruestungPergamentText625');
     el.replaceChildren(text('h2',e.gegenstand.name),text('p','Angriffe auswählen. Die Hand wird auf der Kampfseite festgelegt.'));
@@ -144,7 +250,7 @@
     if (/^(Gewöhnliche|Magische) Rüstung$/.test(k)) return inventarKategorien[1];
     if (/^(Gewöhnlicher|Magischer) Schild$/.test(k)) return inventarKategorien[2];
     if (k==='Ring') return inventarKategorien[3];
-    if (/^Trank|^Tränke/.test(k)) return inventarKategorien[4];
+    if (/^Trank|^Tränke|^Öl$/.test(k)) return inventarKategorien[4];
     if (/^Schriftrolle/.test(k)) return inventarKategorien[5];
     if (/^(Zauberstab|Zauberstäbe|Zauberstecken|Stecken|Zauberrute|Rute|Zepter)$/.test(k)) return inventarKategorien[6];
     if (/^(Wundersamer Gegenstand|Artefakt|Verfluchter Gegenstand|Intelligenter Gegenstand)$/.test(k)) return inventarKategorien[7];
@@ -484,7 +590,8 @@
       dl.append(text('dt', 'Erschaf. Voraus.'), text('dd', x.erschaffungsvoraussetzungen || 'Noch nicht erfasst.'));
     }
     el.append(dl);
-    if(inventarEintrag && x.eigen)el.append(aktion('Bearbeiten',()=>eigenerGegenstand(aktiverCharakter(),inventarEintrag)));
+    if(inventarEintrag && x.dynamischerTrank45)el.append(aktion('Zauberstufe / Klasse ändern',()=>trankKonfigurieren(aktiverCharakter(),inventarEintrag)));
+    if(inventarEintrag && x.eigen && !x.dynamischerTrank45)el.append(aktion('Bearbeiten',()=>eigenerGegenstand(aktiverCharakter(),inventarEintrag)));
     if(inventarEintrag && istFaustamulett(x))el.append(aktion('Angriffe zuordnen',()=>faustZuweisen(aktiverCharakter(),inventarEintrag)));
     if (inventarEintrag && window.PF_AUSR?.profilFuer(x)) {
       const c=aktiverCharakter();
@@ -866,8 +973,9 @@
           <div class="zauber-lexikon-treffer-600 ausr-trefferliste" id="ausrTreffer625"></div>
         </div>
       </details>
-      <details class="ausr-lexikon" open><summary><span>Meine Ausrüstung</span><button type="button" class="ausr-inv-aktion ausr-erschaffen" id="ausrErschaffen644">Gegenstand erschaffen</button></summary><div class="ausr-inhalt" id="ausrInventar630"></div></details>`;
+      <details class="ausr-lexikon" open><summary><span>Meine Ausrüstung</span><button type="button" class="ausr-inv-aktion ausr-erschaffen" id="ausrErschaffen644">Gegenstand erschaffen</button></summary><div class="ausr-inhalt"><button type="button" class="ausr-inv-aktion ausr-trank-oeffnen45" id="ausrTrankAnlegen645">Trank / Öl erschaffen</button><div id="ausrInventar630"></div></div></details>`;
     root.querySelector('#ausrErschaffen644').addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();const c=aktiverCharakter();if(c&&charakterSpeicherBereit)eigenerGegenstand(c);});
+    root.querySelector('#ausrTrankAnlegen645').addEventListener('click',()=>{const c=aktiverCharakter();if(c&&charakterSpeicherBereit)void trankKonfigurieren(c);});
     inventarRendern();
     const suchfeld=root.querySelector('#ausrSuche625');
     suchfeld.value=suchtext;
@@ -883,7 +991,7 @@
     root.innerHTML = '<p class="ausr-hinweis">Ausrüstungsdaten werden geladen …</p>';
     ladeversuch = (async () => {
       try {
-        const antwort = await fetch('data/ausruestung.json?v=61.41');
+        const antwort = await fetch('data/ausruestung.json?v=61.45');
         if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
         const daten = await antwort.json();
         if (!Array.isArray(daten.gegenstaende)) throw new Error('Ungültiges Datenformat');
