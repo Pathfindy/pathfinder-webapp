@@ -161,3 +161,16 @@ nav #btnCharaktere{order:1}nav #btnCharakterwerte{order:2}nav #btnLeben{order:3}
 #ausruestungPergament625 .ausr-eigen-bonus .ausr-eigen-feld[hidden]{display:none!important;}
 #ausruestungPergament625 .ausr-eigen-bonus{grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid rgba(76,43,27,.3);padding-top:6px;}
 #ausruestungPergament625 .ausr-eigen-bonus .ausr-eigen-feld{min-width:0;margin:3px 0;}
+
+/* 0.61.45: dynamische Tränke und Öle, angeglichen an die Pergamentdialoge. */
+#ausruestung .ausr-trank-oeffnen45{width:100%;margin:.3rem 0 .65rem;min-height:44px;background:rgba(255,255,255,.15)!important;color:#39271c;}
+#ausruestungPergament625 .ausr-trank45{min-width:0;max-width:100%;}
+#ausruestungPergament625 .ausr-trank45 input,
+#ausruestungPergament625 .ausr-trank45 select{box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:.5rem .65rem;border:1px solid rgba(76,43,27,.45);border-radius:7px;background:rgba(255,255,255,.15)!important;color:#39271c;font:inherit;font-size:16px;}
+#ausruestungPergament625 .ausr-trank45 .ausr-trank-vorschau45{margin:.5rem 0;padding:.6rem;border:1px solid rgba(119,88,45,.4);border-radius:8px;background:rgba(255,215,119,.14);}
+#ausruestungPergament625 .ausr-trank45 .ausr-trank-vorschau45 h3{margin:.15rem 0 .55rem;}
+#ausruestungPergament625 .ausr-trank45 .ausr-trank-vorschau45 dl{display:grid;grid-template-columns: minmax(90px,40%) minmax(0,1fr);gap:5px 8px;overflow-wrap:anywhere;}
+#ausruestungPergament625 .ausr-trank45 .ausr-trank-vorschau45 dt{font-weight:bold;}
+#ausruestungPergament625 .ausr-trank45 .ausr-trank-vorschau45 dd{margin:0;}
+#ausruestungPergament625 .ausr-trank45 small{display:block;margin:.5rem 0;line-height:1.35;}
+#ausruestungPergament625 .ausr-trank45>button{width:100%;min-height:44px;margin:.4rem 0;}
