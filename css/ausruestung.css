@@ -190,3 +190,12 @@ nav #btnCharaktere{order:1}nav #btnCharakterwerte{order:2}nav #btnLeben{order:3}
 #ausrInventar630 .ausr-schrift-verbrauch46:disabled{opacity:.42;}
 #ausruestungPergament625 .ausr-schrift-einsatz46{border:1px solid rgba(119,88,45,.4);padding:.6rem;margin:.5rem 0;border-radius:8px;background:rgba(255,215,119,.12);}
 #ausruestungPergament625 .ausr-schrift-einsatz46 select{min-height:44px;max-width:100%;width:100%;background:rgba(255,255,255,.15);color:#39271c;font-size:16px;}
+
+/* v0.61.47: Erschaffungsrunen unter der Kompendiumsuche */
+.ausr-erschaffen-runen47 { display:flex; justify-content:center; gap:clamp(4px,2vw,14px); margin:8px 0; }
+.ausr-erschaffen-runen47 button { flex:0 1 64px; min-width:0; padding:2px; border:0; background:transparent; box-shadow:none; cursor:pointer; }
+.ausr-erschaffen-runen47 img { display:block; width:100%; height:auto; aspect-ratio:1; object-fit:contain; }
+.ausr-erschaffen-runen47 button:disabled { opacity:.45; cursor:default; }
+.ausr-schrift-beschreibung47 { margin:12px 0; }
+.ausr-schrift-beschreibung47 summary { cursor:pointer; font-weight:bold; }
+.ausr-schrift-beschreibung47 p { white-space:pre-wrap; }
