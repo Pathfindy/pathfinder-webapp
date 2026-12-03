@@ -215,6 +215,137 @@
     }else setZauber();
   }
 
+  // v0.61.46 – Schriftrollen: ein Zauber pro Eintrag; gleiche Varianten sind stapelbar.
+  async function schriftrolleKonfigurieren(c,bestehend=null){
+    const api=window.PF_ZG46;if(!api)return;
+    const d=dialog(),el=d.querySelector('#ausruestungPergamentText625');
+    el.replaceChildren(text('h2',bestehend?'Schriftrolle bearbeiten':'Schriftrolle erschaffen'),text('p','Zauber, Herstellungsklasse und Gegenstands-ZS auswählen.'));
+    const status=text('p','Zauberdaten werden geladen …','ausr-hinweis');el.append(status);
+    if(!d.open)d.showModal();
+    let daten;try{daten=await api.load();}catch(err){status.textContent=err.message;return;}
+    if(!d.open)return;status.remove();
+    const wrap=document.createElement('div');wrap.className='ausr-schriftrolle46';el.append(wrap);
+    const feld=(label,typ='select')=>{
+      const l=text('label',label,'ausr-eigen-feld'),i=document.createElement(typ);
+      if(typ==='input'){i.type='search';i.autocomplete='off';}
+      l.append(i);wrap.append(l);return i;
+    };
+    const suche=feld('Zauber suchen','input');suche.placeholder='Deutscher oder englischer Name';
+    const zauber=feld('Zauber'),klasse=feld('Herstellungsklasse / Schriftrollenart'),zs=feld('Zauberstufe der Schriftrolle (ZS)');
+    const material=feld('Verbrauchte teure Materialkomponenten (GM)','input');material.type='number';material.min='0';material.step='0.01';material.value='0';
+    const anzahl=feld('Anzahl der Schriftrollen','input');anzahl.type='number';anzahl.min='1';anzahl.max='9999';anzahl.step='1';anzahl.value='1';
+    const vorschau=document.createElement('div');vorschau.className='ausr-schrift-vorschau46';wrap.append(vorschau);
+    wrap.append(text('small',api.hilfe+' Kosten für Materialkomponenten zählen sowohl zum Preis als auch vollständig zu den Erschaffungskosten.','ausr-hinweis'));
+    wrap.append(text('small','Die Zauberstufe und Zauberwirkungen folgen standardmäßig der Schriftrolle. Eine abweichende Hausregel kann anschließend im Gegenstand aktiviert werden. Die Nutzbarkeit durch den Charakter ist regelabhängig und wird nicht automatisch erzwungen.','ausr-hinweis'));
+    const zauberById=new Map(daten.map((z,i)=>[String(z.id||'user-'+i),z]));
+    const initial=bestehend?.gegenstand?.dynamischeSchriftrolle46;
+    const aktive=()=>zauberById.get(zauber.value);
+    const wahl=(sel,eintraege,wert='')=>{
+      sel.replaceChildren(...eintraege.map(([v,label])=>new Option(label,v)));
+      if(wert&&eintraege.some(([v])=>v===wert))sel.value=wert;
+    };
+    const speichern=aktion(bestehend?'Änderung speichern':'Zur Ausrüstung hinzufügen',()=>{
+      const z=aktive(),kl=klasse.value.split('::')[0],menge=Number(anzahl.value);
+      if(!z||!kl||!Number.isInteger(menge)||menge<1||menge>9999)return;
+      try{
+        const g=api.berechne(z,kl,Number(zs.value),Number(material.value));
+        const erfolgreich=inventarAendern(c.id,l=>{
+          if(bestehend)return l.map(e=>e.id===bestehend.id?{...e,grundId:g.id,gegenstand:g,anzahl:menge,boni:gegenstandsBoni(g),schriftrolleBerechnung46:{modus:'gegenstand',klasse:kl}}:e);
+          const passend=l.find(e=>api.kompatibel(e.gegenstand,g)&&e.schriftrolleBerechnung46?.modus!=='anwender');
+          if(passend)return l.map(e=>e.id===passend.id?{...e,anzahl:Number(e.anzahl||0)+menge}:e);
+          return [...l,{id:globalThis.crypto?.randomUUID?.()||neueCharakterId(),grundId:g.id,gegenstand:g,anzahl:menge,
+            angelegt:false,belegtePlaetze:[],angriffe:[],boni:gegenstandsBoni(g)}];
+        });
+        if(erfolgreich)d.close();
+      }catch(err){vorschau.replaceChildren(text('p',err.message,'ausr-konfig-meldung'));}
+    });wrap.append(speichern);
+    const aktualisiere=()=>{
+      const z=aktive(),kl=klasse.value.split('::')[0];
+      if(!z||!kl){speichern.disabled=true;vorschau.replaceChildren(text('p','Bitte einen gültigen Zauber wählen.'));return;}
+      try{
+        const g=api.berechne(z,kl,Number(zs.value),Number(material.value));
+        const menge=Number(anzahl.value);if(!Number.isInteger(menge)||menge<1||menge>9999)throw Error('Anzahl muss zwischen 1 und 9.999 liegen.');
+        const x=g.dynamischeSchriftrolle46;
+        vorschau.replaceChildren(text('h3',g.name));
+        const dl=document.createElement('dl');
+        for(const [k,v] of [['Art',x.art],['Grad',x.grad],['ZS',g.zs],['Einzelpreis',formatGm638(g.preis_gm)+' GM'],
+          ['Erschaf. Kosten je Stück',formatGm638(g.erschaffungskosten_gm)+' GM'],['Gesamtpreis',formatGm638(g.preis_gm*menge)+' GM'],...x.werte])
+          dl.append(text('dt',k),text('dd',v));
+        vorschau.append(dl);if(x.hinweis)vorschau.append(text('small',x.hinweis,'ausr-hinweis'));
+        speichern.disabled=false;
+      }catch(err){speichern.disabled=true;vorschau.replaceChildren(text('p',err.message,'ausr-konfig-meldung'));}
+    };
+    const zsAktualisieren=(wert=null)=>{
+      const z=aktive(),kl=klasse.value.split('::')[0],o=z&&api.optionen(z).find(x=>x.klasse===kl),min=o?.zs||1;
+      wahl(zs,Array.from({length:31-min},(_,i)=>[String(min+i),'ZS '+(min+i)]),String(wert??min));aktualisiere();
+    };
+    const klasseAktualisieren=(wert=null,stufe=null)=>{
+      const z=aktive(),opts=z?api.optionen(z):[];
+      wahl(klasse,opts.map(o=>[o.klasse+'::'+o.grad,o.klasse+' · '+o.art+' · Grad '+o.grad+' · min. ZS '+o.zs]),wert||'');
+      zsAktualisieren(stufe);
+    };
+    const sucheAktualisieren=(wert=null)=>{
+      const begriff=norm(suche.value.trim());
+      const found=begriff?daten.filter(z=>(norm(z.name)+' '+norm(z.name_en)).includes(begriff)&&api.optionen(z).length).slice(0,100):[];
+      if(wert&&!found.some(z=>String(z.id)===wert)&&zauberById.has(wert))found.unshift(zauberById.get(wert));
+      wahl(zauber,found.map(z=>[String(z.id),z.name+(z.name_en?' / '+z.name_en:'')]),wert||'');
+      if(!found.length)zauber.replaceChildren(new Option(begriff?'Kein verfügbarer Zauber gefunden':'Bitte Suchbegriff eingeben',''));
+      klasseAktualisieren();
+    };
+    suche.addEventListener('input',()=>sucheAktualisieren());
+    zauber.addEventListener('change',()=>klasseAktualisieren());
+    klasse.addEventListener('change',()=>zsAktualisieren());
+    for(const i of [zs,material,anzahl])i.addEventListener('input',aktualisiere);
+    if(initial){suche.value=initial.zauberName||'';material.value=String(initial.komponentenGM||0);anzahl.value=String(bestehend.anzahl||1);
+      sucheAktualisieren(initial.zauberId);klasseAktualisieren(initial.klasse+'::'+initial.grad,initial.zs);
+    }else sucheAktualisieren();
+  }
+
+  // Zeigt bei Schriftrollen die konkrete Wirkung anhand der hinterlegten ZS.
+  // Der Anwender-Modus ist ausdrücklich eine optionale Hausregel pro Inventareintrag.
+  async function schriftrolleWirkung(c,e){
+    const api=window.PF_ZG46,db=e?.gegenstand?.dynamischeSchriftrolle46;if(!api||!db)return;
+    const d=dialog(),el=d.querySelector('#ausruestungPergamentText625');
+    el.replaceChildren(text('h2',e.gegenstand.name));
+    const status=text('p','Zauberdaten werden geladen …','ausr-hinweis');el.append(status);if(!d.open)d.showModal();
+    try{
+      const zauber=(await api.load()).find(z=>String(z.id)===db.zauberId)||
+        (await api.load()).find(z=>z.name===db.zauberName);
+      if(!d.open)return;
+      status.remove();
+      const box=document.createElement('div');box.className='ausr-schrift-einsatz46';el.append(box);
+      const modus=(e.schriftrolleBerechnung46?.modus==='anwender')?'anwender':'gegenstand';
+      const label=text('label','Wirkungsberechnung:','ausr-eigen-feld'),select=document.createElement('select');
+      select.append(new Option('Pathfinder-Regel: ZS der Schriftrolle','gegenstand'),new Option('Hausregel: ZS des Anwenders','anwender'));
+      select.value=modus;label.append(select);box.append(label);
+      const klassen=zauber?api.anwenderKlassen(c,zauber):[];
+      const klLabel=text('label','Zauberklasse des Anwenders','ausr-eigen-feld'),klAuswahl=document.createElement('select');
+      klAuswahl.append(...klassen.map(o=>new Option(o.klasse+' · ZS '+api.anwenderZS(c,o.klasse),o.klasse)));
+      const gespeichert=e.schriftrolleBerechnung46?.klasse;
+      const defaultKl=klassen.some(o=>o.klasse===gespeichert)?gespeichert:
+        klassen.some(o=>o.klasse===db.klasse)?db.klasse:klassen[0]?.klasse;
+      if(defaultKl)klAuswahl.value=defaultKl;klLabel.append(klAuswahl);box.append(klLabel);
+      const ausgabe=document.createElement('div');box.append(ausgabe);
+      const zeigen=()=>{
+        klLabel.hidden=select.value!=='anwender';
+        const zs=select.value==='gegenstand'?db.zs:api.anwenderZS(c,klAuswahl.value);
+        if(zs===null){ausgabe.replaceChildren(text('p','Keine passende Zauberklasse mit nutzbarer Zauberstufe vorhanden.','ausr-hinweis'));return;}
+        const werte=select.value==='gegenstand'?db.werte:(zauber?api.wirkungen(zauber,zs):[]);
+        const dl=document.createElement('dl');dl.append(text('dt','Berechnete ZS'),text('dd',zs));
+        for(const [k,v] of werte)dl.append(text('dt',k),text('dd',v));
+        ausgabe.replaceChildren(dl);
+        if(!werte.some(([k])=>!['Dauer','Reichweite'].includes(k)))ausgabe.append(text('small','Weitere Zauberwirkungen sind nicht automatisch aufgelöst.','ausr-hinweis'));
+      };
+      const speichern=()=>{
+        const wert={modus:select.value,klasse:klAuswahl.value||db.klasse};
+        if(!inventarAendern(c.id,l=>l.map(v=>v.id===e.id?{...v,schriftrolleBerechnung46:wert}:v)))return;
+        zeigen();
+      };
+      select.addEventListener('change',speichern);klAuswahl.addEventListener('change',speichern);zeigen();
+      box.append(text('small','Die Hausregel verändert nur die angezeigte Wirkung. Preis und Gegenstands-ZS bleiben unverändert. Bei regulärer Verwendung ist die ZS der Schriftrolle maßgeblich.','ausr-hinweis'));
+    }catch(err){status.textContent='Zauberdaten konnten nicht geladen werden: '+err.message;}
+  }
+
   function waffeZuweisen(c,e) {
     const d=dialog(), el=d.querySelector('#ausruestungPergamentText625');
     el.replaceChildren(text('h2',e.gegenstand.name),text('p','Angriffe auswählen. Die Hand wird auf der Kampfseite festgelegt.'));
@@ -527,10 +658,10 @@
         const zeile = document.createElement('div'); zeile.className = 'ausr-inv-zeile'+(e.angelegt?' ausr-belegt':'');
         zeile.append(aktion(e.gegenstand.name, ()=>zeigeGegenstand(inventarDetails(e), false, e)));
         const controls = document.createElement('div'); controls.className = 'ausr-inv-controls';
-        const menge = document.createElement('input'); menge.type='number'; menge.min=istMunition(e.gegenstand)?'0':'1'; menge.max='999999'; menge.step='1'; menge.value=e.anzahl; menge.setAttribute('aria-label',`Anzahl ${e.gegenstand.name}`);
+        const menge = document.createElement('input'); menge.type='number'; menge.min=(istMunition(e.gegenstand)||inventarKategorie(e.gegenstand)==='Schriftrollen')?'0':'1'; menge.max='999999'; menge.step='1'; menge.value=e.anzahl; menge.setAttribute('aria-label',`Anzahl ${e.gegenstand.name}`);
         menge.addEventListener('change',()=>{
           const n=Number(menge.value);
-          if(!Number.isInteger(n)||n<(istMunition(e.gegenstand)?0:1)||n>999999){menge.value=e.anzahl;return;}
+          if(!Number.isInteger(n)||n<((istMunition(e.gegenstand)||inventarKategorie(e.gegenstand)==='Schriftrollen')?0:1)||n>999999){menge.value=e.anzahl;return;}
           const geaendert=[];
           const ok=inventarAendern(c.id,l=>{
             if(n===0 && istMunition(e.gegenstand)){
@@ -543,6 +674,17 @@
           if(!ok){geaendert.forEach(a=>a.munitionId=e.id);menge.value=e.anzahl;}
         });
         controls.append(menge);
+        if(inventarKategorie(e.gegenstand)==='Schriftrollen'){
+          const abstreichen=aktion('–',()=>{
+            if(!Number.isFinite(Number(e.anzahl))||Number(e.anzahl)<=0)return;
+            inventarAendern(c.id,l=>l.map(v=>v.id===e.id?{...v,anzahl:Math.max(0,Number(v.anzahl)-1)}:v));
+          });
+          abstreichen.classList.add('ausr-schrift-verbrauch46');
+          abstreichen.disabled=Number(e.anzahl)<=0;
+          abstreichen.setAttribute('aria-label','Eine Schriftrolle '+e.gegenstand.name+' verbrauchen');
+          abstreichen.title='Schriftrolle verbrauchen (manuell)';
+          controls.append(rune(abstreichen,'Zauber'));
+        }
         if (istWaffe(e.gegenstand)) {
           const zu=aktion((e.angriffe||[]).join(',')||'A–',()=>waffeZuweisen(c,e)); zu.title='Angriffe zuordnen'; zu.setAttribute('aria-label','Angriffe zuordnen'); zu.classList.add('ausr-zuordnung'); controls.append(zu);
         } else if (e.angelegt || platzOptionen(e.gegenstand).length) {
@@ -591,7 +733,11 @@
     }
     el.append(dl);
     if(inventarEintrag && x.dynamischerTrank45)el.append(aktion('Zauberstufe / Klasse ändern',()=>trankKonfigurieren(aktiverCharakter(),inventarEintrag)));
-    if(inventarEintrag && x.eigen && !x.dynamischerTrank45)el.append(aktion('Bearbeiten',()=>eigenerGegenstand(aktiverCharakter(),inventarEintrag)));
+    if(inventarEintrag && x.dynamischeSchriftrolle46){
+      el.append(aktion('Wirkung / ZS-Anwendung anzeigen',()=>schriftrolleWirkung(aktiverCharakter(),inventarEintrag)));
+      el.append(aktion('Schriftrolle bearbeiten',()=>schriftrolleKonfigurieren(aktiverCharakter(),inventarEintrag)));
+    }
+    if(inventarEintrag && x.eigen && !x.dynamischerTrank45 && !x.dynamischeSchriftrolle46)el.append(aktion('Bearbeiten',()=>eigenerGegenstand(aktiverCharakter(),inventarEintrag)));
     if(inventarEintrag && istFaustamulett(x))el.append(aktion('Angriffe zuordnen',()=>faustZuweisen(aktiverCharakter(),inventarEintrag)));
     if (inventarEintrag && window.PF_AUSR?.profilFuer(x)) {
       const c=aktiverCharakter();
@@ -973,9 +1119,10 @@
           <div class="zauber-lexikon-treffer-600 ausr-trefferliste" id="ausrTreffer625"></div>
         </div>
       </details>
-      <details class="ausr-lexikon" open><summary><span>Meine Ausrüstung</span><button type="button" class="ausr-inv-aktion ausr-erschaffen" id="ausrErschaffen644">Gegenstand erschaffen</button></summary><div class="ausr-inhalt"><button type="button" class="ausr-inv-aktion ausr-trank-oeffnen45" id="ausrTrankAnlegen645">Trank / Öl erschaffen</button><div id="ausrInventar630"></div></div></details>`;
+      <details class="ausr-lexikon" open><summary><span>Meine Ausrüstung</span><button type="button" class="ausr-inv-aktion ausr-erschaffen" id="ausrErschaffen644">Gegenstand erschaffen</button></summary><div class="ausr-inhalt"><button type="button" class="ausr-inv-aktion ausr-trank-oeffnen45" id="ausrTrankAnlegen645">Trank / Öl erschaffen</button><button type="button" class="ausr-inv-aktion ausr-schriftrolle-oeffnen46" id="ausrSchriftAnlegen646">Schriftrolle erschaffen</button><div id="ausrInventar630"></div></div></details>`;
     root.querySelector('#ausrErschaffen644').addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();const c=aktiverCharakter();if(c&&charakterSpeicherBereit)eigenerGegenstand(c);});
     root.querySelector('#ausrTrankAnlegen645').addEventListener('click',()=>{const c=aktiverCharakter();if(c&&charakterSpeicherBereit)void trankKonfigurieren(c);});
+    root.querySelector('#ausrSchriftAnlegen646').addEventListener('click',()=>{const c=aktiverCharakter();if(c&&charakterSpeicherBereit)void schriftrolleKonfigurieren(c);});
     inventarRendern();
     const suchfeld=root.querySelector('#ausrSuche625');
     suchfeld.value=suchtext;
@@ -991,7 +1138,7 @@
     root.innerHTML = '<p class="ausr-hinweis">Ausrüstungsdaten werden geladen …</p>';
     ladeversuch = (async () => {
       try {
-        const antwort = await fetch('data/ausruestung.json?v=61.45');
+        const antwort = await fetch('data/ausruestung.json?v=61.46');
         if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
         const daten = await antwort.json();
         if (!Array.isArray(daten.gegenstaende)) throw new Error('Ungültiges Datenformat');
