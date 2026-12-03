@@ -8,6 +8,7 @@
   let gegenstaende = [];
   let ladeversuch = null;
   let suchtext = '';
+  const inventarKlappstatus = new Map();
   const norm = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('de');
   const format = value => (value === null || value === undefined || value === '') ? '–' :
     typeof value === 'number' ? new Intl.NumberFormat('de-DE').format(value) : String(value);
@@ -313,6 +314,7 @@
         (await api.load()).find(z=>z.name===db.zauberName);
       if(!d.open)return;
       status.remove();
+      schriftBeschreibung47(el,db);
       const box=document.createElement('div');box.className='ausr-schrift-einsatz46';el.append(box);
       const modus=(e.schriftrolleBerechnung46?.modus==='anwender')?'anwender':'gegenstand';
       const label=text('label','Wirkungsberechnung:','ausr-eigen-feld'),select=document.createElement('select');
@@ -615,7 +617,8 @@
 
   function inventarRendern() {
     const box = root.querySelector('#ausrInventar630'); if (!box) return;
-    const offen = new Map([...box.querySelectorAll('.ausr-inv-gruppe')].map(g=>[g.dataset.kategorie,g.open]));
+    const offen = inventarKlappstatus;
+    for(const g of box.querySelectorAll('details[data-kategorie]')) offen.set(g.dataset.kategorie,g.open);
     box.replaceChildren();
     const c = aktiverCharakter();
     if (!c || !charakterSpeicherBereit) { box.append(text('p','Kein sicher geladener Charakter.')); return; }
@@ -643,7 +646,9 @@
       if(!speichereCharaktere()) {c.ausruestung=original;box.append(text('p','Ungültige Belegung konnte nicht gespeichert werden.'));}
     }
 
-    box.append(silhouetteBereich39(c,liste,offen.get('__gestalt')));
+    const gestalt = silhouetteBereich39(c,liste,offen.get('__gestalt'));
+    gestalt.addEventListener('toggle',()=>offen.set('__gestalt',gestalt.open));
+    box.append(gestalt);
     const gruppen = new Map();
     for (const e of liste) {
       if (!e || !e.gegenstand) continue;
@@ -653,6 +658,7 @@
     if (!gruppen.size) box.append(text('p','Noch keine Ausrüstung. Gegenstand im Kompendium suchen und hinzufügen.'));
     for (const [k, eintraege] of [...gruppen].sort((a,b)=>inventarKategorien.indexOf(a[0])-inventarKategorien.indexOf(b[0]))) {
       const gruppe = document.createElement('details'); gruppe.open = offen.get(k) ?? true; gruppe.dataset.kategorie=k; gruppe.className = 'ausr-inv-gruppe';
+      gruppe.addEventListener('toggle',()=>offen.set(k,gruppe.open));
       gruppe.append(text('summary', `${k} (${eintraege.length})`));
       for (const e of eintraege.sort((a,b)=>String(a.gegenstand.name).localeCompare(String(b.gegenstand.name),'de'))) {
         const zeile = document.createElement('div'); zeile.className = 'ausr-inv-zeile'+(e.angelegt?' ausr-belegt':'');
@@ -703,6 +709,16 @@
       (unbekannteGewichte?unbekannteGewichte+' Position(en) mit unbekanntem Gewicht.':'')+
       ' Die Summen enthalten nur bekannte Werte.','ausr-summen-hinweis-638'));
   }
+  function schriftBeschreibung47(el, db) {
+    const details=document.createElement('details');details.className='ausr-schrift-beschreibung47';
+    const inhalt=text('p',db.zauberBeschreibung||'Zauberbeschreibung wird geladen …','zauber-pergament-beschreibung-600');
+    details.append(text('summary','Zauberbeschreibung'),inhalt);el.append(details);
+    if(!db.zauberBeschreibung) window.PF_ZG46.load().then(daten=>{
+      const z=daten.find(z=>db.zauberId&&String(z.id)===db.zauberId)||daten.find(z=>z.name===db.zauberName);
+      inhalt.textContent=z?.beschreibung||'Keine Zauberbeschreibung in der Datenbank vorhanden.';
+    }).catch(()=>{inhalt.textContent='Zauberbeschreibung konnte nicht geladen werden.';});
+  }
+
   function zeigeGegenstand(x, hinzufuegen = true, inventarEintrag = null) {
     const d = dialog();
     const el = d.querySelector('#ausruestungPergamentText625');
@@ -776,6 +792,7 @@
     }
     el.append(text('h3', 'Beschreibung'));
     el.append(text('p', x.beschreibung || 'Noch nicht erfasst.', 'zauber-pergament-beschreibung-600'));
+    if(x.dynamischeSchriftrolle46) schriftBeschreibung47(el,x.dynamischeSchriftrolle46);
     if (x.pruefstatus) el.append(text('p', x.pruefstatus, 'ausr-pruefung'));
     el.append(text('h3','Boni und Modifikatoren'));
     const boni=gegenstandsBoni(x);
@@ -1115,11 +1132,18 @@
             <input type="search" id="ausrSuche625" autocomplete="off" placeholder="Gegenstandsname …" aria-label="Ausrüstungskompendium durchsuchen">
             <button type="button" class="ausr-suche-leeren rune-action-icon" id="ausrSucheLeeren634" aria-label="Suche löschen" title="Suche löschen"><img src="assets/runes/delete.png?v=06127" alt=""></button>
           </div>
+
+          <div class="ausr-erschaffen-runen47">
+            <button type="button" title="Trank / Öl erschaffen" aria-label="Trank / Öl erschaffen" id="ausrTrankAnlegen645"><img src="assets/runes/Trank-Rune.webp?v=61.47" alt=""></button>
+            <button type="button" title="Schriftrolle erschaffen" aria-label="Schriftrolle erschaffen" id="ausrSchriftAnlegen646"><img src="assets/runes/Schriftrolle.webp?v=61.47" alt=""></button>
+            <button type="button" title="Zauberstab erschaffen – noch nicht verfügbar" aria-label="Zauberstab erschaffen – noch nicht verfügbar" id="ausrZauberstab647" disabled><img src="assets/runes/Zauberstab.webp?v=61.47" alt=""></button>
+            <button type="button" title="Gegenstand erschaffen" aria-label="Gegenstand erschaffen" id="ausrErschaffen644"><img src="assets/runes/Gegenstaende.webp?v=61.47" alt=""></button>
+          </div>
           <span id="ausrAnzahl625" class="ausr-trefferzahl" aria-live="polite" hidden></span>
           <div class="zauber-lexikon-treffer-600 ausr-trefferliste" id="ausrTreffer625"></div>
         </div>
       </details>
-      <details class="ausr-lexikon" open><summary><span>Meine Ausrüstung</span><button type="button" class="ausr-inv-aktion ausr-erschaffen" id="ausrErschaffen644">Gegenstand erschaffen</button></summary><div class="ausr-inhalt"><button type="button" class="ausr-inv-aktion ausr-trank-oeffnen45" id="ausrTrankAnlegen645">Trank / Öl erschaffen</button><button type="button" class="ausr-inv-aktion ausr-schriftrolle-oeffnen46" id="ausrSchriftAnlegen646">Schriftrolle erschaffen</button><div id="ausrInventar630"></div></div></details>`;
+      <details class="ausr-lexikon" open><summary><span>Meine Ausrüstung</span></summary><div class="ausr-inhalt"><div id="ausrInventar630"></div></div></details>`;
     root.querySelector('#ausrErschaffen644').addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();const c=aktiverCharakter();if(c&&charakterSpeicherBereit)eigenerGegenstand(c);});
     root.querySelector('#ausrTrankAnlegen645').addEventListener('click',()=>{const c=aktiverCharakter();if(c&&charakterSpeicherBereit)void trankKonfigurieren(c);});
     root.querySelector('#ausrSchriftAnlegen646').addEventListener('click',()=>{const c=aktiverCharakter();if(c&&charakterSpeicherBereit)void schriftrolleKonfigurieren(c);});

@@ -91,7 +91,7 @@
       erschaffungsvoraussetzungen:'Schriftrolle anfertigen (ZS mindestens 1); '+z.name+' ('+klasse+', Grad '+o.grad+', '+o.art+')',
       beschreibung,
       dynamischeSchriftrolle46:{schema:1,zauberId:String(z.id||''),zauberName:z.name,
-        art:o.art,klasse,grad:o.grad,zs,komponentenGM,werte,
+        art:o.art,klasse,grad:o.grad,zs,komponentenGM,werte,zauberBeschreibung:String(z.beschreibung||''),
         hinweis:werte.some(([k])=>!['Dauer','Reichweite'].includes(k))?'':'Weitere Zauberwirkungen sind nicht automatisch aufgelöst.'}
     };
   }
