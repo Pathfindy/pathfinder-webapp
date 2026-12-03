@@ -174,3 +174,19 @@ nav #btnCharaktere{order:1}nav #btnCharakterwerte{order:2}nav #btnLeben{order:3}
 #ausruestungPergament625 .ausr-trank45 .ausr-trank-vorschau45 dd{margin:0;}
 #ausruestungPergament625 .ausr-trank45 small{display:block;margin:.5rem 0;line-height:1.35;}
 #ausruestungPergament625 .ausr-trank45>button{width:100%;min-height:44px;margin:.4rem 0;}
+
+/* v0.61.46 – Schriftrollen im bestehenden Pergament-Stil. */
+#ausruestung .ausr-schriftrolle-oeffnen46{width:100%;margin:.3rem 0 .65rem;min-height:44px;background:rgba(255,255,255,.15)!important;color:#39271c;}
+#ausruestungPergament625 .ausr-schriftrolle46{min-width:0;max-width:100%;}
+#ausruestungPergament625 .ausr-schriftrolle46 input,
+#ausruestungPergament625 .ausr-schriftrolle46 select{
+ box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:.5rem .65rem;
+ border:1px solid rgba(76,43,27,.45);border-radius:7px;
+ background:rgba(255,255,255,.15)!important;color:#39271c;font:inherit;font-size:16px;
+}
+#ausruestungPergament625 .ausr-schrift-vorschau46{margin:.5rem 0;padding:.6rem;border:1px solid rgba(119,88,45,.4);border-radius:8px;background:rgba(255,215,119,.14);}
+#ausruestungPergament625 .ausr-schrift-vorschau46 dt{font-weight:bold;}
+#ausrInventar630 .ausr-schrift-verbrauch46{min-width:42px!important;min-height:44px!important;padding:4px!important;}
+#ausrInventar630 .ausr-schrift-verbrauch46:disabled{opacity:.42;}
+#ausruestungPergament625 .ausr-schrift-einsatz46{border:1px solid rgba(119,88,45,.4);padding:.6rem;margin:.5rem 0;border-radius:8px;background:rgba(255,215,119,.12);}
+#ausruestungPergament625 .ausr-schrift-einsatz46 select{min-height:44px;max-width:100%;width:100%;background:rgba(255,255,255,.15);color:#39271c;font-size:16px;}
