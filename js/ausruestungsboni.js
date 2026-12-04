@@ -143,6 +143,7 @@
   function boniFuerGegenstand(x) {
     if (!x) return [];
     if(x.eigen)return (Array.isArray(x.eigeneBoni)?x.eigeneBoni:[]).filter(b=>b&&typeof b.ziel==='string'&&typeof b.bonusart==='string'&&Number.isFinite(b.wert)).map(b=>({...b,wertQuelle:['attributmod','klassenstufe'].includes(b.wertQuelle)?b.wertQuelle:'fest'}));
+    if(Array.isArray(x.regelBoni)) return x.regelBoni.map(b=>({...b}));
     const p=profilFuer(x);
     if(p) {
       const stufe=stufeAusGegenstand(x);
@@ -173,6 +174,7 @@
     if (istRuestung(x)) return plaetze.length===1 && plaetze[0]==='Rüstung';
     if (istSchild(x)) return plaetze.length===1 && plaetze[0]==='Schild';
     if (x.kategorie==='Ring') return plaetze.length===1 && ['Ring links','Ring rechts'].includes(plaetze[0]);
+    if(x.platzlosAktivierbar===true) return plaetze.length===0;
     const slot=x.ausruestungsplatz;
     return x.kategorie==='Wundersamer Gegenstand' && slot && plaetze.length===1 && plaetze[0]===slot;
   }

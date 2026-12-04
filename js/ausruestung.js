@@ -302,7 +302,7 @@
     }else sucheAktualisieren();
   }
 
-  // v0.61.48 – Zauberstäbe mit unabhängig verwalteten Ladungen.
+  // v0.61.49 – Zauberstäbe mit unabhängig verwalteten Ladungen.
   async function zauberstabKonfigurieren(c,bestehend=null){
     const api=window.PF_ZG48;if(!api)return;
     const d=dialog(),el=d.querySelector('#ausruestungPergamentText625');
@@ -486,6 +486,7 @@
   }
   function platzOptionen(x) {
     const k=x.kategorie||'', p=x.ausruestungsplatz||'';
+    if(x.platzlosAktivierbar===true) return [[]];
     if(k==='Ring') return [['Ring links'],['Ring rechts']];
     if(inventarKategorie(x)===inventarKategorien[1]) return [['Rüstung']];
     if(inventarKategorie(x)===inventarKategorien[2]) return [['Schild']];
@@ -1261,7 +1262,7 @@
           <div class="ausr-erschaffen-runen47">
             <button type="button" title="Trank / Öl erschaffen" aria-label="Trank / Öl erschaffen" id="ausrTrankAnlegen645"><img src="assets/runes/Trank-Rune.webp?v=61.47" alt=""></button>
             <button type="button" title="Schriftrolle erschaffen" aria-label="Schriftrolle erschaffen" id="ausrSchriftAnlegen646"><img src="assets/runes/Schriftrolle.webp?v=61.47" alt=""></button>
-            <button type="button" title="Zauberstab erschaffen / erwerben" aria-label="Zauberstab erschaffen / erwerben" id="ausrZauberstab647"><img src="assets/runes/Zauberstab.webp?v=61.48" alt=""></button>
+            <button type="button" title="Zauberstab erschaffen / erwerben" aria-label="Zauberstab erschaffen / erwerben" id="ausrZauberstab647"><img src="assets/runes/Zauberstab.webp?v=61.49" alt=""></button>
             <button type="button" title="Gegenstand erschaffen" aria-label="Gegenstand erschaffen" id="ausrErschaffen644"><img src="assets/runes/Gegenstaende.webp?v=61.47" alt=""></button>
           </div>
           <span id="ausrAnzahl625" class="ausr-trefferzahl" aria-live="polite" hidden></span>
@@ -1288,7 +1289,7 @@
     root.innerHTML = '<p class="ausr-hinweis">Ausrüstungsdaten werden geladen …</p>';
     ladeversuch = (async () => {
       try {
-        const antwort = await fetch('data/ausruestung.json?v=61.48');
+        const antwort = await fetch('data/ausruestung.json?v=61.49');
         if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
         const daten = await antwort.json();
         if (!Array.isArray(daten.gegenstaende)) throw new Error('Ungültiges Datenformat');
