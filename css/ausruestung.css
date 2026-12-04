@@ -199,3 +199,19 @@ nav #btnCharaktere{order:1}nav #btnCharakterwerte{order:2}nav #btnLeben{order:3}
 .ausr-schrift-beschreibung47 { margin:12px 0; }
 .ausr-schrift-beschreibung47 summary { cursor:pointer; font-weight:bold; }
 .ausr-schrift-beschreibung47 p { white-space:pre-wrap; }
+
+/* v0.61.48 – dynamische Zauberstäbe: Ladungen und Handhabung auf Mobilgeräten. */
+#ausruestungPergament625 .ausr-zauberstab48{min-width:0;max-width:100%;}
+#ausruestungPergament625 .ausr-zauberstab48 input,
+#ausruestungPergament625 .ausr-zauberstab48 select{
+ box-sizing:border-box;width:100%;min-width:0;min-height:44px;padding:.5rem .65rem;
+ border:1px solid rgba(76,43,27,.45);border-radius:7px;
+ background:rgba(255,255,255,.15)!important;color:#39271c;font:inherit;font-size:16px;
+}
+#ausruestungPergament625 .ausr-zauberstab-vorschau48{margin:.5rem 0;padding:.6rem;border:1px solid rgba(119,88,45,.4);border-radius:8px;background:rgba(255,215,119,.14);}
+#ausruestungPergament625 .ausr-zauberstab-vorschau48 dl{display:grid;grid-template-columns:minmax(90px,45%) minmax(0,1fr);gap:5px 8px;overflow-wrap:anywhere;}
+#ausruestungPergament625 .ausr-zauberstab-vorschau48 dt{font-weight:bold;}
+#ausruestungPergament625 .ausr-zauberstab-vorschau48 dd{margin:0;}
+#ausruestungPergament625 .ausr-zauberstab48 small{display:block;margin:.5rem 0;line-height:1.35;}
+#ausruestungPergament625 .ausr-zauberstab48>button{width:100%;min-height:44px;margin:.4rem 0;}
+#ausrInventar630 input.ausr-ladungen48{width:54px!important;max-width:65px!important;min-width:54px!important;box-sizing:border-box;text-align:center;min-height:44px;font-size:16px;}
