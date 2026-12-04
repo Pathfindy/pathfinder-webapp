@@ -1,8 +1,8 @@
 {
-  "version": "0.61.50",
+  "version": "0.61.51",
   "stand": "2026-12-04",
   "quelle": "Ausrüstungskompendium, 2. Auflage",
-  "hinweis": "V0.61.29: Kapitel 1-2 ergänzt (gewöhnliche Waffen, Rüstungen, Reiseausrüstung, Werkzeuge, Dienstleistungen, Alchemie etc.). PDF-Extraktion und Tabellenerfassung nicht einzeln geprüft; englische Namen und Seiten bleiben überwiegend offen. Bestehende Datensätze unverändert übernommen. V0.61.49: Ionensteine und ausgewählte Ringvarianten ergänzt (ARK S. 168–175, 299). V0.61.50: Acht Ringvarianten und ausgewählte Ring- und Ionensteindetails ergänzt; übrige Einzelprüfung offen.",
+  "hinweis": "V0.61.29: Kapitel 1-2 ergänzt (gewöhnliche Waffen, Rüstungen, Reiseausrüstung, Werkzeuge, Dienstleistungen, Alchemie etc.). PDF-Extraktion und Tabellenerfassung nicht einzeln geprüft; englische Namen und Seiten bleiben überwiegend offen. Bestehende Datensätze unverändert übernommen. V0.61.49: Ionensteine und ausgewählte Ringvarianten ergänzt (ARK S. 168–175, 299). V0.61.50: Acht Ringvarianten und ausgewählte Ring- und Ionensteindetails ergänzt; übrige Einzelprüfung offen. V0.61.51: konservativer ARK-Titel-/Seitenabgleich für Ringe und wundersame Gegenstände; nur fehlende Felder ergänzt, Einzelprüfung offen.",
   "gegenstaende": [
     {
       "id": "ark29-0193",
@@ -561,10 +561,10 @@
       "preis_gm": 200.0,
       "zs": 3,
       "aura": "Schwache Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser zweitüllige Behälter wird verwandt, um zwei alchemistische Explosionswaffen sicher in einer Flasche abmischen zu können. Dies erfordert 10 Minuten Arbeit und einen Fertigkeitswurf für Handwerk (Alchemie) gegen SG 25; ein Halb-Elf erhält einen Bonus von +5 auf diesen Wurf. Scheitert der Wurf, werden beide Explosionswaffen zerstört. Bei Erfolg werden sie sicher in einer Phiole gemischt; dabei muss es sich um eine übliche Phiole für Explosionswaffen handeln. Wird die Phiole geworfen, hat die Mischung die Wirkung beider Substanzen; betroffene Kreaturen werden behandelt, als wären sie von beiden Substanzen getroffen worden. Die Mischung hat eine Haltbarkeit von 24 Stunden. Mit dem Mischbehälter können nur Flüssigkeiten vermischt werden. Der Benutzer kann damit eine alchemistische Explosionswaffe mit Weihwasser oder Unheiligem Wasser vermengen, was den SG des Fertigkeitswurfs für Handwerk (Alchemie) auf 30 erhöht (Halb-Elfen erhalten auch hier einen Bonus von +5). Der Behälter wirkt nicht bei Tränken, Elixieren, Extrakten oder anderen Materialien. Das Mischen zweier ähnlicher oder identischer Substanzen (z.B. zweier Einheiten Alchemistenfeuer) hat keine Wirkung. Eine Mischung kann nicht mit einer anderen Mischung kombiniert oder weitergemischt werden.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Verarbeitung oder die Entdeckung Extrakte kombinieren",
+      "erschaffungskosten_gm": 100.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "2 Pfd."
     },
     {
@@ -708,10 +708,10 @@
       "preis_gm": 120000.0,
       "zs": 15,
       "aura": "Starke Beschwörung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser Gegenstand scheint ein schwarzes, kreisrundes Amuletts zu sein, betrachtet man es aber näher, erkennt man einen dunklen, wandernden Farbwirbel. Das Amulett erlaubt dem Träger, den Zauber Ebenenwechsel einzusetzen. Der Gegenstand ist aber schwer zu meistern: Der Benutzer muss einen Intelligenzwurf gegen SG 15 bestehen, um auf die Ebene und dort an den gewünschten Ort zu gelangen. Scheitert der Wurf, transportiert das Amulett ihn und seine Begleiter zu einem zufällig bestimmten Ort auf der Zielebene (W% 01-60) oder auf eine zufällig bestimmte andere Ebene (61-100).",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Ebenenwechsel",
+      "erschaffungskosten_gm": 60000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "–"
     },
     {
@@ -1228,10 +1228,10 @@
       "preis_gm": 750.0,
       "zs": 5,
       "aura": "Schwache Hervorrufung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Diese Fackel besteht aus hellem, gelbem Holz, welches mit Runen beschriftet ist. Wird sie entzündet, brennt sie wie eine normale Fackel für 5 Minuten. In Händen einer rechtschaffen guten Kreatur verbreitet sie eine Aura des Archonten. Diese magische Aura endet, sollte die Fackel sich nicht in Händen einer rechtschaffen guten Kreatur befinden, und lebt wieder auf, wenn eine solche Kreatur sie hält.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Aura des ArchontenABR",
+      "erschaffungskosten_gm": 375.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -1328,10 +1328,10 @@
       "preis_gm": 15750.0,
       "zs": 9,
       "aura": "Durchschnittliche Beschwörung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser Reif ist mit sieben Korallen geschmückt, die kunstvolle Schnitzereien tragen. Wenn ein Kritischer Treffer oder Hinterhältiger Angriff beim Träger bestätigt wird, kann er als Augenblickliche Aktion, ehe der Schaden ausgewürfelt wird, diesen Treffer in einen normalen Treffer umwandeln – dabei zerspringt eine der Korallen. Wenn alle sieben Korallen auf diese Weise zerstört wurden, zerfällt der Armreif zu Staub.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Lebensatem",
+      "erschaffungskosten_gm": 7875.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "–"
     },
     {
@@ -1905,10 +1905,10 @@
       "preis_gm": 6000.0,
       "zs": 1,
       "aura": "Schwache Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Diese klaren Kristalle passen über die Augen des Trägers und verleihen ihm einen Kompetenzbonus von +2 auf Fertigkeitswürfe für Wahrnehmung sowie Dämmersicht. Sollte der Träger bereits über Dämmersicht verfügen, verdoppeln die Linsen seine Sichtweite.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Geschärfte SinneEXP",
+      "erschaffungskosten_gm": 3000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "—"
     },
     {
@@ -2461,10 +2461,10 @@
       "preis_gm": 12000.0,
       "zs": 5,
       "aura": "Schwache Bannmagie",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Die Panflöte trägt Schnitzereien einer Winterlandschaft. Um sie zu aktivieren, ist ein Fertigkeitswurf für Auftreten (Blasinstrumente) gegen SG 15 erforderlich. Kreaturen innerhalb von 9 m erhalten einen Kompetenzbonus von +2 auf Würfe auf die Zauberstufe, um magische Effekte zu bannen und Zauberresistenz zu überwinden. Es kostet Anstrengung, den Auftritt aufrechtzuerhalten: Der Träger muss jede Runde eine Bewegungsaktion aufwenden und einen neuen Fertigkeitswurf für Auftreten ablegen, wobei mit jeder Runde der SG um +1 steigt, welche das Instrument gespielt wird. Die Magie endet, wenn der Spielende freiwillig aufhört oder ihm ein Fertigkeitswurf für Auftreten misslingt. Die Flöte kann dann erst nach Ablauf 1 Stunde wieder benutzt werden.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Magie bannen",
+      "erschaffungskosten_gm": 6000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "3 Pfd."
     },
     {
@@ -3667,10 +3667,10 @@
       "preis_gm": 24000.0,
       "zs": 10,
       "aura": "Durchschnittliche Verzauberung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieses goldgefasste Trinkhorn ist mit kunstvollen Schnitzereien von Schlachtszenen geschmückt. Ein vollaufgeladenes Trinkhorn besitzt 3 Ladungen, es lädt sich jeden Tag wieder voll auf. Solange wenigstens eine Ladung übrig ist, kann sein Besitzer ihm befehlen, sich mit Met oder einem ähnlichen alkoholischem Getränk zu füllen. Während eine Kreatur aus dem Horn trinkt, kann sie eine oder mehrere Ladungen verbrauchen, um die folgenden Effekte zu erlangen: 1 Ladung: Der Trinkende erhält für 1 Minute 1W8 temporäre Trefferpunkte (wie durch den Zauber Beistand). 2 Ladungen: Der Trinkende erhält 1W8+5 temporäre TP und wird für 5 Minuten vergrößert wie durch den Zauber Person vergrößern. 3 Ladungen: Der Trinkende erhält 1W8+10 temporäre TP und wird für 10 Minuten vergrößert, ferner erhält er die Vorteile von Heldenmut, solange er vergrößert ist. Um die Vorteile zu erlangen, muss eine Kreatur einen tiefen Zug aus dem Horn nehmen. 1 Ladung zu nutzen entspricht dem Trinken eines Zaubertrankes – dies benötigt eine Standard-Aktion und provoziert einen Gelegenheitsangriff (manche Fähigkeiten können den Zeitaufwand aber reduzieren). Für 2 Ladungen muss der Trinkende eine Volle Aktion aufwenden, dies provoziert immer Gelegenheitsangriffe. Für 3 Ladungen muss der Trinkende 2 Volle Aktionen mit Trinken aufwenden.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Beistand, Heldenmut, Person vergrößern",
+      "erschaffungskosten_gm": 12000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "2 Pfd."
     },
     {
@@ -4738,10 +4738,10 @@
       "preis_gm": 20000.0,
       "zs": 7,
       "aura": "Durchschnittliche Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser waldgrüne Umhang verleiht seinem Träger einen Kompetenzbonus von +5 auf Fertigkeitswürfe für Diplomatie und Motiv erkennen. Ferner kann der Träger einmal am Tag den Umhang vor einem Wurf für Diplomatie oder Motiv erkennen nutzen, um zweimal zu würfeln und das bessere Ergebnis zu behalten. Außerdem kann er mittels Diplomatie die Einstellung einer Kreatur um bis zu drei Stufen verändern statt nur um zwei. Sollte ihm allerdings ein Wurf für Diplomatie um 5 oder mehr misslingen, verschlechtert sich die Einstellung der Zielkreatur um zwei Stufen statt nur um eine.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Person bezaubern, der Erschaffer muss über 5 Fertigkeitsränge in Diplomatie und Motiv erkennen verfügen",
+      "erschaffungskosten_gm": 10000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -5377,10 +5377,10 @@
       "preis_gm": 15000.0,
       "zs": 5,
       "aura": "Schwache Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Diese geschmeidigen Handschuhe verleihen dem Träger einen Bonus von +4 auf seine KMV gegen Entwaffnen, Gegenstand zerschmettern und Effekten, die ihn den Griff an seiner Waffe verlieren lassen würden (z.B. Schmieren). Der Träger lässt seine Waffen nicht fallen, wenn er Panisch oder Betäubt ist. Sollte er über das Klassenmerkmal Waffentraining mit seiner benutzten Waffe verfügen, steigt sein Waffentrainingsbonus um +2.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Mächtige Magische Waffe",
+      "erschaffungskosten_gm": 7500.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "–"
     },
     {
@@ -5469,10 +5469,10 @@
       "preis_gm": 13000.0,
       "zs": 6,
       "aura": "Schwache Hervorrufung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser Kristall hat die Form eines länglichen, groben Prismas. Spricht man das richtige Befehlswort aus, kann der Edelstein drei Arten von Licht ausstrahlen: Das eine Befehlswort bringt den Edelstein dazu, das Licht einer abdeckbaren Laterne auszustrahlen. Dies verbraucht keine Ladungen, das Licht scheint, bis es mit dem Befehlswort wieder deaktiviert wird. Das zweite Befehlswort bringt den Edelstein dazu, einen hellen Strahl mit einem Durchmesser von 0,30 m und einer Längevon 15 m auszusenden. Dieser Strahl kann Kreaturen mit einem Berührungsangriff auf Entfernung treffen. Getroffene Kreaturen sind für 1W4 Runden Blind, außer es gelingt ihnen ein Zähigkeitswurf gegen SG 14. Diese Art des Einsatzes verbraucht 1 Ladung. Das dritte Befehlswort erzeugt einen grellen Lichtblitz, der einen Kegel von 9 m ausfüllt. Dieses Licht währt nur einen kurzen Augenblick, aber jede Kreatur im Wirkungsbereich, muss einen Zähigkeitswurf gegen SG 14 bestehen, um nicht für 1W4 Runden Blind zu werden. Diese Anwendung verbraucht 5 Ladungen. Ein neu erschaffener Edelstein des Hellen Scheins hat 50 Ladungen. Wenn alle diese Ladungen aufgebraucht sind, wird der Edelstein zu einem nicht-magischen Gegenstand mit stumpfen Facetten, welche von feinen Rissen durchzogen sind.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Tageslicht",
+      "erschaffungskosten_gm": 6500.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "–"
     },
     {
@@ -5736,10 +5736,10 @@
       "preis_gm": 30000.0,
       "zs": 11,
       "aura": "Durchschnittliche Bannmagie",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser einfache Stirnreif aus Kaltem Eisen ist völlig schmucklos und fühlt sich stets etwas kühl an. Er schützt Seele und Identität seines Trägers gegen Magie. Der Träger ist immun gegen Effekte, welche seine Seele zum Ziel haben (z.B. Seelenfalle) oder die durch Unauffindbarkeit getäuscht werden (im letzteren Fall kann ein Zauberkundiger auch nicht versuchen, eventuelle Zauberresistenz zu überwinden). Sollte der Träger getötet werden, kann er nicht mittels Magie ins Leben zurückgeholt werden, solange er den Stirnreif trägt (außer durch Wunder, Wunsch oder göttliche Intervention).",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Seelenfalle, Unauffindbarkeit",
+      "erschaffungskosten_gm": 15000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -5773,10 +5773,10 @@
       "preis_gm": 2000.0,
       "zs": 3,
       "aura": "Schwache Illusion",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Wenn dieser 25 cm lange Eisennagel eingehämmert wird, erzeugt er eine Illusion mit 4,50 m Höhe und Durchmesser um sich herum. Dabei kann es sich um folgendes handeln: ein kleiner, zum Gelände passender Hügel, ein Haufen gewöhnlicher Kisten oder Fässer, ein Geröllhaufen oder ein kleines Gebäude wie eine Hütte oder ein Zelt. Größe und andere Parameter des Aussehens werden beim Platzieren des Nagels ausgewählt. Wenn man mit der Illusion interagiert, kann man einen Willenswurf gegen SG 12 ablegen, um sie anzuzweifeln Das Einhämmern oder Entfernen des Nagels ist eine Volle Aktion; er kann beliebig genutzt werden und seine Effekte dauern an, bis er entfernt wird.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Stilles Trugbild",
+      "erschaffungskosten_gm": 1000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "2 Pfd."
     },
     {
@@ -6037,10 +6037,10 @@
       "preis_gm": 250.0,
       "zs": 2,
       "aura": "Schwache Erkenntnismagie",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Wenn man dieses Elixier einnimmt, kann man kleinste Details genau wahrnehmen und erhält für 1 Stunde einen Kompetenzbonus von +10 auf Fertigkeitswürfe für Wahrnehmung.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Wahrer Blick",
+      "erschaffungskosten_gm": 125.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "–"
     },
     {
@@ -6458,10 +6458,10 @@
       "preis_gm": 30000.0,
       "zs": 5,
       "aura": "Schwache Hervorrufung",
-      "beschreibung": "",
+      "beschreibung": "Dieser Gegenstand funktioniert wie eine normale Laterne, enthüllt aber auch, wenn sie entzündet ist, unsichtbare Kreaturen und Gegenstände innerhalb von 7,50 m, wie der Zauber Unsichtbarkeit aufheben.",
       "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "erschaffungskosten_gm": 15000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "2 Pfd."
     },
     {
@@ -6717,10 +6717,10 @@
       "preis_gm": 40000.0,
       "zs": 5,
       "aura": "Schwache Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser kleine Talisman besteht aus Zähnen, Fingern, Ohren und anderen grotesken Trophäen, die frischen Leichen abgenommen wurden. Jeder Talisman ist von unglaublicher Feindschaft gegenüber einer Kreaturenart erfüllt; diese wird von der Liste der Erzfeinde des Waldläufers bei Erschaffung des Gegenstandes ausgewählt. Einmal am Tag kann der Talisman diese Feindschaft einem Charakter mit dem Klassenmerkmal Erzfeind verleihen und einen der Erzfeinde des Charakters für 24 Stunden durch den Erzfeind des Fetisches ersetzen. Der Charakter muss zum Aktivieren des Fetisches diesen 10 Minuten lang wortlos halten, ehe er einen seiner Erzfeinde gegen den Erzfeind des Gegenstandes austauschen kann. Ein Waldläufer mit einem Erzfeindbonus von +6 gegen Orks könnte einen Erzfeindfetisch (Drachen) benutzen und den Bonus gegen Orks für 24 Stunden verlieren. Alternativ kann der Träger den Fetisch einmal am Tag als Schnelle Aktion aktivieren; die Effekte halten dann nur 10 Minuten lang an und verleihen dem Träger nur die Hälfte des Erzfeindbonus (der Waldläufer im obigen Beispiel würde für 10 Minuten den Bonus gegen Orks verlieren und einen Erzfeindbonus von +3 gegen Drachen erhalten).",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Zum Feind erklärenEXP , Erschaffer muss das Klassenmerkmal Erzfeind besitzen",
+      "erschaffungskosten_gm": 20000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -7817,10 +7817,10 @@
       "preis_gm": 20000.0,
       "zs": 6,
       "aura": "Durchschnittliche Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Die dunklen Linsen dieser Brille bestehen aus so dünn geschliffenen Obsidianscheiben, dass man hindurchsehen kann. Sie verleihen dem Träger Dunkelsicht 36 m und einen Kompetenzbonus von +4 auf Fertigkeitswürfe für Wahrnehmung und für Überlebenskunst beim Spurenlesen, wenn er sich unterirdisch aufhält.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Bund mit dem GeländeABR II , Dunkelsicht",
+      "erschaffungskosten_gm": 10000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "—"
     },
     {
@@ -8037,10 +8037,10 @@
       "preis_gm": 26000.0,
       "zs": 7,
       "aura": "Durchschnittliche Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser aus dunkelbraunem oder schwarzem Tuch gefertigte Umhang verleiht einen Kompetenzbonus von +5 auf Fertigkeitswürfe für Heimlichkeit. Der Träger kann zudem mit dem Kopf nach unten wie eine Fledermaus von der Decke hängen. Indem und solange er den Saum des Umhangs festhält, kann er Fliegen wirken (inklusive eines Bonus von +7 auf Fertigkeitswürfe für Fliegen). Ferner kann er sich in eine gewöhnliche Fledermaus mit entsprechender Flugfähigkeit verwandeln (wie Bestiengestalt III), dabei sind alle von ihm mitgeführten Gegenstände Teil der Verwandlung. Er kann allerdings nur bei Dunkelheit, d.h. nachts oder unterirdisch, fliegen. Die Flugfähigkeit hält für bis zu 7 Minuten an, danach ruht diese Magie für denselben Zeitraum, den sie zuvor genutzt wurde.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Bestiengestalt III, Fliegen",
+      "erschaffungskosten_gm": 13000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -8211,10 +8211,10 @@
       "preis_gm": 55000.0,
       "zs": 13,
       "aura": "Starke Beschwörung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser Metallwürfel ist klein, doch aktiviert man ihn mit Hilfe eines Befehlsworts, wächst er zu einem Turm mit einer Kantenlänge von 6 m und einer Höhe von 9 m an. An den Seiten befinden sich Schießscharten und der Wehrgang ist mit Zinnen versehen. Die Wände des Turms bestehen aus Metall und ragen 3 m weit in den Boden, so dass der Turm einen festen Stand hat und nicht umkippen kann. Die Feste hat eine kleine Tür, die sich nur auf den Befehl ihres Besitzers hin öffnet – selbst mit dem Zauber Klopfen lässt sich diese Tür nicht öffnen. Die Wände aus Adamant haben 100 TP und eine Härte 20. Der Turm kann nicht repariert werden, außer man setzt Wunder oder Wunsch ein – diese beiden Zauber stellen jeweils 50 TP wieder her. Der Turm wächst innerhalb 1 Runde und die Tür befindet sich auf der Seite, welche dem Besitzer zugewandt ist. Die Tür öffnet und schließt sich auf Kommando. Personen und Kreaturen, die sich in der Nähe aufhalten (mit Ausnahme des Besitzers), müssen vorsichtig sein, damit sie nicht von dem plötzlich emporschießenden Turm erwischt werden. Jeder, dem dies passiert, erleidet 10W10 Schadenspunkte (Reflex SG 19, halbiert). Die Feste kann deaktiviert werden, indem man ein Befehlswort ausspricht, welches sich von dem Aktivierungsbefehlswort unterscheidet. Der Turm kann nur deaktiviert werden, wenn er leer ist.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Des Magiers Herrliches Herrenhaus",
+      "erschaffungskosten_gm": 27500.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -8705,10 +8705,10 @@
       "preis_gm": 10000.0,
       "zs": 5,
       "aura": "Schwache Verwandlung",
-      "beschreibung": "",
+      "beschreibung": "Die Außenseite dieses Holzzylinders ist mit heiligen oder unheiligen Mantras beschriftet. Der Zylinder rotiert um eine dekorative Messingspindel. Wenn der Träger sie beim Meditieren oder Ruhen in der Hand hält, kann er seinen Ki-Vorrat auf das Rad einstimmen. Seine Ki-Schläge zählen dann als Gut, bzw. Böse in Abhängigkeit davon, ob das Rad heilige oder unheilige Mantras trägt, und nicht als Rechtschaffen hinsichtlich der Überwindung von Schadensreduzierung. Dies hält an, bis der Träger das nächste Mal ruht oder meditiert, um Ki-Punkte zurückzuerlangen. Eine Kreatur kann stets nur auf eine Gebetsmühle eingestimmt sein und umgekehrt. Nur Kreaturen, welche rechtschaffen eingestimmte Ki-Schläge ausführen können, können auch eine solche Gebetsmühle benutzen.",
       "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "erschaffungskosten_gm": 5000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "3 Pfd."
     },
     {
@@ -8794,10 +8794,10 @@
       "preis_gm": 7000.0,
       "zs": 3,
       "aura": "Schwache Erkenntnismagie",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Auf Befehl hin kann der Träger dieser Gebetsrolle dreimal am Tag den Gesundheitszustand und die allgemeine Verfassung eines Verbündeten innerhalb von 9 m bestimmen. Dieser Effekt funktioniert wie Zustand. Sollte der Träger die Klassenmerkmale Energie fokussieren oder Hand auflegen besitzen, kann er als Schnelle Aktion die Effekte dieses Klassenmerkmals auf diesen Verbündeten anwenden, solange er nicht weiter als 9 m entfernt ist; dies beendet den Zustand-Effekt.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Zustand",
+      "erschaffungskosten_gm": 3500.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -9907,10 +9907,10 @@
       "preis_gm": 8000.0,
       "zs": 5,
       "aura": "Schwache (Variierend)",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Von den Gliedern dieses Armreifens hängt winziger Goldschmuck herab. Neben 1W4+4 nicht-magischen Glücksbringern befindet sich darunter auch jeweils eine Ausfertigung der folgenden magischen Glücksbringer; diese können mit einem Befehlswort jeweils einmal aktiviert werden und lösen sich nach Benutzung in dunkle Rauchwölkchen auf, welche schnell verwehen: Friedenstaube: Wird dieser Glücksbringer in Form einer Taube abgelöst, beruhigt er die Gemüter in einem 6 m-Explosionsradius um den Träger, als wäre Gefühle besänftigen (Willen SG 13) gewirkt worden. Eine Kreatur im Kampfrausch erleidet einen Malus von -2 bei diesem Rettungswurf. Pro verbrauchtem Glücksbringer sinkt der Wert des Armreifs um 1.580 GM. Ist der letzte Glücksbringer verbraucht, bleibt ein nicht-magischer Armreif im Wert von 100 GM zurück, egal wie viele nicht-magische Glücksbringer vorhanden sind. Gesunder Apfel: Wenn dieser Glücksbringer abgelöst wird, verwandelt er sich in einen Apfel. Wird der Apfel als Standard-Aktion gegessen (dies provoziert Gelegenheitsangriffe), heilt er 2W8 TP. Leidet die Kreatur, welche den Apfel verspeist, unter Giften oder Krankheiten, erhält sie gegen jedes Leiden einen neuen Rettungswurf. Ein erfolgreicher Rettungswurf beendet ein Leiden augenblicklich. Glücksstern: Wenn dieser Glücksbringer aktiviert wird, setzt er Glück in einem Explosionsradius von 6 m um den Träger herum frei. Der Träger und seine Verbündeten innerhalb dieses Bereichs erhalten einen Glücksbonus von +2 auf Attributs-, Angriffs-, Rettungs- und Fertigkeitswürfe für 1 Runde. Liebendes Herz: Wenn der Träger diesen Glücksbringer ablöst, kann er bis zum Ende seines nächsten Zuges Person bezaubern (Willen SG 11) als zauberähnliche Fähigkeit einsetzen. Ritterschwert: Wenn dieser Glücksbringer abgelöst wird, verwandelt er sich in einen Schweren Holzschild [Meisterarbeit] und ein Langschwert [Meisterarbeit]; diese Gegenstände können entweder am Boden oder in Händen der Kreatur erscheinen, welche den Glücksbringer aktiviert hat, so dass sie sofort benutzt werden können. Nach 1 Stunde verwehen diese Gegenstände.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Gebet, Gefühle besänftigen, Mittelschwere Wunden heilen, Person bezaubern, SchattenwaffeABR",
+      "erschaffungskosten_gm": 4000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "–"
     },
     {
@@ -10455,10 +10455,10 @@
       "preis_gm": 110000.0,
       "zs": 17,
       "aura": "Starke Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Wenn der Träger diesen Gürtel um die Hüfte trägt, erhält er einen Verbesserungsbonus von +6 auf Geschicklichkeit. Behandle dies als einen temporären Attributsbonus für die ersten 24 Stunden, in denen der Gegenstand getragen wird. Ferner kann der Träger körperlos werden; in diesem Zustand erhält er keinen Ablenkungsbonus auf seine RK aufgrund seines Charismas, allerdings wird sein natürlicher Rüstungsbonus in einen Ablenkungsbonus umgewandelt. Der Träger kann bis zu 10 Runden am Tag körperlos bleiben, diese Runden müssen nicht zusammenhängend sein.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Ätherform, Katzenhafte Anmut",
+      "erschaffungskosten_gm": 55000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "–"
     },
     {
@@ -11097,10 +11097,10 @@
       "preis_gm": 4000.0,
       "zs": 5,
       "aura": "Schwache Erkenntnismagie",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Diese beschlagenen Lederhandschuhe sind mit zahlreichen Metallstreifen verstärkt, die der Träger nach Belieben aus- und einfahren kann. Auf diese Weise wird jede Fingerspitze zu einem anpassbaren Werkzeug für die Untersuchung und das Entschärfen von Fallen. Diese Handschuhe verleihen ihrem Träger einen Kompetenzbonus von +5 auf alle Fertigkeitswürfe für Mechanismus ausschalten, um Fallen zu entschärfen. Ferner verleihen sie ihrem Träger einen Glückbonus von +1 auf alle Rettungswürfe gegen Fallen.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Fallen finden",
+      "erschaffungskosten_gm": 2000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -11978,10 +11978,10 @@
       "preis_gm": 6000.0,
       "zs": 5,
       "aura": "Schwache Verzauberung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Der Klang dieses ausgehöhlten Tierhorns ruft nahe Kreaturen zur Schlacht. Wenn das Horn geblasen wird, gelten alle Kreaturen innerhalb von 18 m, die noch nicht im Kampf gehandelt haben, nicht länger als auf dem Falschen Fuß angetroffen. Das Horn wirkt nicht gegen andere Zustände, Bedingungen oder Fähigkeiten, die eine Kreatur als auf dem falschen Fuß befindlich behandeln. Ein Barbar, der in dieses Horn stößt, kann 2 Runden an Kampfrausch aufwänden, um für den Rest des Kampfes so handeln zu können, als verfüge er über die Kampfrauschkraft Aberglaube.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Wut",
+      "erschaffungskosten_gm": 3000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "2 Pfd."
     },
     {
@@ -12103,10 +12103,10 @@
       "preis_gm": 27000.0,
       "zs": 5,
       "aura": "Schwache Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Wenn ein Pferd diese Hufeisen trägt, geben sie mit jedem Schritt ein Nebelwölkchen ab. Auf Befehl des Reiters hin werden er und das Reittier von den Effekten des Zaubers Gasförmige Gestalt betroffen. Sollten Reiter und Ross aus irgendeinem Grund getrennt werden, endet der Effekt für beide. Die Hufeisen können pro Tag für 10 Minuten benutzt werden. Die Zeit muss nicht durchgehend sein, wird aber in Einheiten zu jeweils 1 Minute abgerechnet. Alle vier Hufeisen müssen von demselben Tier getragen werden.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Gasförmige Gestalt",
+      "erschaffungskosten_gm": 13500.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "12 Pfd."
     },
     {
@@ -12409,10 +12409,10 @@
       "preis_gm": 8100.0,
       "zs": 6,
       "aura": "Durchschnittliche Illusion",
-      "beschreibung": "",
+      "beschreibung": "Dieses Kartenset findet sich meist in einem Kästchen aus Elfenbein oder Holz oder in einem Lederbeutel. Ein volles Deck besteht aus 34 Karten. Immer wenn eine Karte gezogen und auf den Boden geworfen wird, wird ein Mächtiges Trugbild einer Kreatur erzeugt. Dieses Trugbild währt solange, bis es gebannt wird. Die illusionäre Kreatur kann sich nicht mehr als 9 m von dem Punkt entfernen, an welchem die Karte auf dem Boden gelandet ist. Ansonsten kann sie sich aber bewegen und handeln, als sei sie real. Sie gehorcht dem Charakter, der die Karte gezogen hat. Wenn die Illusion gebannt wird, wird die Karte leer und kann nicht wiederverwendet werden. Wenn die Karte aufgehoben wird, wird die Illusion automatisch und augenblicklich gebannt. Die Karten, die in einem Deck enthalten sind und die Illusionen, die sie erzeugen, werden in der folgenden Tabelle aufgelistet; benutze eine der ersten beiden Spalten, um ein volles Deck zu simulieren, indem du entweder normale Spielkarten oder Tarotkarten benutzt: SPIELKARTE TAROTKARTE KREATUR Herz Ass IV. Der Herrscher Roter Drache Herz König Ritter der Schwerter Menschlicher Kämpfer und vier Wächter Herz Dame Königin der Stäbe Menschliche Magierin Herz Bube König der Stäbe Menschlicher Druide Herz Zehn VII. Der Wagen Wolkenriese Herz Neun Page der Stäbe Ettin Herz Acht Ass der Kelche Grottenschrat Herz Zwei Fünf Stäbe Goblin SPIELKARTE TAROTKARTE KREATUR Pik Ass III. Die Herrscherin Glabrezu (Dämon) Pik König Zwei Kelche Elfischer Magier mit weiblichem Lehrling Pik Dame Königin der Schwerter Halb-elfische Waldläuferin Pik Bube XIV. Die Mäßigung Harpyie Pik Zehn Sieben Stäbe Halb-orkischer männlicher Barbar Pik Neun Vier Münzen Oger-Magus Pik Acht Ass der Münzen Gnoll Pik Zwei Sechs Münzen Kobold SPIELKARTE TAROTKARTE KREATUR Karo Ass II. Die Hohepriesterin Leichnam Karo König Drei Stäbe Drei menschliche Kleriker Karo Dame Vier Kelche Medusa Karo Bube Ritter der Münzen Zwergischer Paladin Karo Zehn Sieben Schwerter Frostriese Karo Neun Drei Schwerter Troll Karo Acht Ass der Schwerter Hobgoblin Karo Zwei Fünf Kelche Goblin SPIELKARTE TAROTKARTE KREATUR Kreuz Ass VIII. Die Kraft Eisengolem Kreuz König Page der Münzen Drei Halbling- Schurken Kreuz Dame Zehn Münzen Pixies Kreuz Bube Neun Münzen Halb-elfische Bardin Kreuz Zehn Neun Stäbe Hügelriese Kreuz Neun König der Schwerter Oger Kreuz Acht Ass der Stäbe Ork Kreuz Zwei Fünf Kelche Kobold SPIELKARTE TAROTKARTE KREATUR Joker Zwei Münzen Illusion vom Besitzer des Decks Joker Zwei Stäbe Illusion vom Besitzer (mit Markenzeichen) (umgekehrtes Geschlecht) Ein zufällig erstellter Satz Illusionskarten ist normalerweise komplett (11-100 auf einem W%). Es kann aber auch sein, dass 1W20 der Karten fehlen (01-10). Wenn Karten fehlen, reduziere den Preis um die entsprechende Menge.",
       "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "erschaffungskosten_gm": 4050.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "½ Pfd."
     },
     {
@@ -13528,10 +13528,10 @@
       "preis_gm": 18000.0,
       "zs": 10,
       "aura": "Durchschnittliche Erkenntnismagie",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Diese elegante, silberne Krone ist mit einem einzelnen Katzenauge-Edelstein besetzt. Wenn der Edelstein an der Krone befestigt ist, erhält der Träger Dunkelsicht 18 m. Besitzt er bereits Dunkelsicht, steigt deren Reichweite um +18m. Der Edelstein kann entfernt werden. Man kann ihn in Räume hineinrollen, in Löcher oder durch Fenster werfen und einer Kreatur unterschieben. Der Träger der Krone kann einmal am Tag Hellsehen/Hellhören mit dem Katzenauge als Sensor anwenden. Wenn er durch den Sensor blickt, erhält er Dunkelsicht. Sollte der Stein von einer Kreatur mitgeführt werden, benutzt der Träger der Krone die Sinne dieser Kreatur stattdessen als Sensor. Die Kreatur muss dazu weder vom Einsatzzweck, noch Existenz des Edelsteins wissen und kann ihn sogar in einem Behältnis transportieren. Wird der Edelstein zerstört (Härte 8, 5 TP), unterbricht dies die Verbindung. Ein neues Katzenauge von wenigstens 100 GM Wert kann an die Krone angepasst und in einem 24stündigen Prozess eingestimmt werden.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Dunkelsicht, Hellhören/Hellsehen, Erschaffer muss dem Katzenvolk angehören",
+      "erschaffungskosten_gm": 9000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -14445,10 +14445,10 @@
       "preis_gm": 2000.0,
       "zs": 1,
       "aura": "Schwache Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser Gürtel besteht aus vielen Stücken gegerbten Leders, welche mit dicken Metallbeschlägen zusammengehalten werden. Auf Befehl seines Trägers hin kann sich der Gürtel in eine Hieb- und/ oder Stichwaffe [Meisterarbeit] nach Wahl des Trägers verwandeln. Solange der Träger die Waffe hält, kann er sie mit einem Befehl wieder in den Gürtel zurückverwandeln. Ferner kann der Gürtel wie ein Hieb- und Stichwaffe verzaubert werden, er gilt als Meisterarbeit.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Magische Waffe",
+      "erschaffungskosten_gm": 1000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "3 Pfd."
     },
     {
@@ -14730,10 +14730,10 @@
       "preis_gm": 5000.0,
       "zs": 7,
       "aura": "Durchschnittliche Beschwörung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "In den Taschen dieser einfachen blauen Robe scheinen sich immer genug der Dinge zu befinden, die der Träger zum Wirken eines Zaubers benötigt. Die Robe funktioniert wie ein Zauberkomponentenbeutel und liefert die Komponenten oder Foki, welche der Träger benötigt. Die Robe kann sogar Komponenten oder Foki mit einem bestimmten Preis produzieren, täglich kann sie aber nur insgesamt Gegenstände im Wert von 50 GM hervorbringen. Die Materialien können nur zum Zaubern verbraucht werden und verschwinden, sollte der Träger sie aus der Hand geben, bzw. wenn der Zauber gewirkt wird, der sie benötigt.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Niedere Erschaffung",
+      "erschaffungskosten_gm": 2500.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -15125,10 +15125,10 @@
       "preis_gm": 12000.0,
       "zs": 10,
       "aura": "Durchschnittliche Beschwörung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieses grob geschnittene, glitzernde Prisma hängt in der Regel an einer Stoffkordel, welche religiöse Symbole trägt. Eine Person mit dem Klassenmerkmal Handauflegen kann eine Anwendung dieser Energie in den Kristall übertragen. Der Kristall lagert die Energie ein, bis er sie auf das Befehlswort hin freisetzt. Dann wird der Träger zum Ziel des Handauflegen-Effektes, als wäre er von der Person berührt worden, die den Kristall aufgeladen hat. Der Kristall kann eine einzelne Ladung Handauflegen tragen. Ist er aufgeladen, glüht er in einem perlweißen Licht. Der Träger des Kristalls kann diesem als Standard-Aktion befehlen, seine Ladung freizusetzen. Er wird dann behandelt, als hätte ihn die Person direkt berührt, welche den Kristall aufgeladen hat: Er wird zum Ziel des Handauflegen-Effektes inklusive eventueller Gnaden.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Leichte Wunden heilen, Erschaffer muss ein Paladin sein",
+      "erschaffungskosten_gm": 6000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -16861,10 +16861,10 @@
       "preis_gm": 1500.0,
       "zs": 5,
       "aura": "Schwache Illusion",
-      "beschreibung": "",
+      "beschreibung": "Dieses Lesezeichen verändert das Buch, in dem es steckt, derart, dass es wie ein völlig anderes Buch erscheint, selbst wenn man es gewissenhaft liest. Um was für ein Buch es sich handelt, wird bei Erschaffung des Lesezeichens festgelegt; meistens handelt es sich um ein langweiliges oder weitverbreitetes Buch, z.B. einen religiösen Text oder einen Gesetzestext. Das Lesezeichen schützt sich und das Buch zudem mit Unauffindbarkeit.",
       "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "erschaffungskosten_gm": 750.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "–"
     },
     {
@@ -17519,10 +17519,10 @@
       "preis_gm": 6000.0,
       "zs": 3,
       "aura": "Schwache Beschwörung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Diese dünnen Lederhandschuhe sind von empfindlichen Stahldrähten durchzogen. Der Träger kann dreimal am Tag als Standard-Aktion versuchen, ein Kampfmanöver Entwaffnen gegen ein bis zu 9 m entferntes Ziel auszuführen. Der Zielgegenstand muss hauptsächlich aus Metall bestehen. Gelingt das Kampfmanöver, wird das Ziel entwaffnet und der Gegenstand fällt im Feld des Ziels zu Boden. Pro 5 Punkte, um die der SG übertroffen wird, landet der Gegenstand 1 Feld näher zum Träger hin. Sollte der Gegenstand auf diese Weise im Feld des Trägers landen, kann er versuchen, es mit einem GE-Wurf gegen SG 10 zu fangen, ansonsten landet es in seinem Feld auf dem Boden. Der Träger muss eine Hand frei haben, um diese Eigenschaft nutzen zu können. Sollte das Kampfmanöver misslingen, wird der Träger selbst nicht entwaffnet.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Telekinese",
+      "erschaffungskosten_gm": 3000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "–"
     },
     {
@@ -17611,10 +17611,10 @@
       "preis_gm": 7200.0,
       "zs": 9,
       "aura": "Durchschnittliche Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser Umhang scheint aus Leder gefertigt. Wenn der Träger allerdings Salzwasser betritt, klebt er an ihm fest und verleiht ihm ein mantarochenähnliches Äußeres (wie Bestiengestalt II, aber auf Mantarochen beschränkt). Er erhält einen natürlichen Rüstungsbonus von +3, kann unter Wasser atmen und erlangt eine Bewegungsrate: Schwimmen 18 m wie ein richtiger Mantarochen. Ferner kann er mit einem Schwanzstachel angreifen neben allen anderen Angriffen, über die er verfügt. Dieser Angriff erfolgt mit seinem höchsten Nahkampfangriffsbonus und verursacht 1W6 Schadenspunkte. Wenn der Träger dies wünscht, kann er die Arme aus dem Umhang lösen, ohne dabei an Bewegung unter Wasser einzubüßen.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Bestiengestalt II, Wasser atmen",
+      "erschaffungskosten_gm": 3600.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -17775,10 +17775,10 @@
       "preis_gm": 10000.0,
       "zs": 5,
       "aura": "Schwache Erkenntnismagie",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Diese augenlose, pergamentfarbene Maske ist von Textfragmenten und Buchstaben bedeckt, welche das in ihr verborgene Wissen andeuten. Die Maske verleiht ihrem Träger einen Kompetenzbonus von +10 auf alle Fertigkeitswürfe für Wissensfertigkeiten; der Träger ist aber blind, während er die Maske trägt. Er muss sie 10 Minuten lang tragen, ehe er den Bonus erhält.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Hellhören/Hellsehen",
+      "erschaffungskosten_gm": 5000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -18576,10 +18576,10 @@
       "preis_gm": 10000.0,
       "zs": 6,
       "aura": "Durchschnittliche Hervorrufung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Diese kleine Truhe besteht aus versteinertem Holz und wird in der Regel versiegelt und mit Ketten gesichert aufgefunden. Wenn die Siegel gebrochen werden und die Truhe geöffnet wird, findet man in ihr den Migrus – eine ausgetrocknete, haarlose Katze mit einem humanoiden Gesicht. Nach einigen Momenten belebt sich der Migrus und beginnt sich zu putzen, während sein Gesicht die Züge desjenigen annimmt, der die Truhe geöffnet hat. Der Migrus betrachtet die jeweils letzte Kreatur, die ihn aus der Truhe befreit, als seinen Herrn. Er bewegt sich seltsam zuckend und gehorcht einfachen verbalen Befehlen seines Herrn. Dabei nimmt er Anweisungen wortwörtlich und löst Probleme auf brutale Weise; zudem sammelt er Trophäen. Sollte der Migrus getötet werden, verwest er auf übelste Weise über Nacht zu einem glänzenden, stinkenden Schmierfleck. Zum nächsten Sonnenaufgang formt er sich in der Truhe neu – sollte die Truhe vorher geöffnet werden, kann man den teilweise wiederhergestellten Migrus sehen, wie er die Überreste seines letzten Leibes verschlingt. Der Migrus hat die Spielwerte eines Katzenvertrauten (MHB, S. 273), gehört aber der Kreaturenart Konstrukt an. Er kehrt stets nach besten Kräften zu seinem Meister zurück und kann nicht mit normalen Mitteln dauerhaft zerstört werden. Sollte die Truhe aber zerstört werden (Härte 5, 10 TP), zerstört dies auch den Migrus, egal wo er sich gerade befindet.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Stein zu Fleisch oder Wiedergeburt",
+      "erschaffungskosten_gm": 5000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "20 Pfd."
     },
     {
@@ -19066,13 +19066,14 @@
       "seite": 219,
       "kategorie": "Wundersamer Gegenstand",
       "ausruestungsplatz": "Füße",
-      "preis_gm": null,
-      "zs": null,
-      "aura": "",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Indexeintrag – Details noch nicht geprüft"
+      "preis_gm": 9000.0,
+      "zs": 7,
+      "aura": "Durchschnittliche Beschwörung und Verwandlung",
+      "beschreibung": "Diese Hufeisen bestehen aus geschwärztem Stahl und tragen normalerweise infernale Symbole oder wenig subtile, furchtbare Bilder verängstigter und gequälter dunkler Rösser. In der Regel riechen sie leicht nach Schwefel, als wären sie in einer Schmiede in der Hölle hergestellt worden. Der Reiter des Reittiers, das diese Hufeisen trägt, kann auf Befehl hin die übernatürliche Fähigkeit Rauch (MHB, S. 192) erhalten. Die Hufeisen können jeden Tag für bis zu 10 Runden benutzt werden, diese Runden müssen nicht aufeinander folgend sein. Wenn diese Kraft aktiviert ist, brennen Augen, Hufe, Mähne und Schweif des Reittiers und seine Hufe verursachen zusätzliche 1W4 Punkte Feuerschaden. Alle vier Hufeisen müssen von demselben Tier getragen werden.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Brennende Hände, Stinkende Wolke, Verhüllender Nebel",
+      "erschaffungskosten_gm": 4500.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
+      "gewicht": "12 Pfd."
     },
     {
       "id": "ak-0628",
@@ -19083,13 +19084,14 @@
       "seite": 219,
       "kategorie": "Wundersamer Gegenstand",
       "ausruestungsplatz": "Füße",
-      "preis_gm": null,
-      "zs": null,
-      "aura": "",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Indexeintrag – Details noch nicht geprüft"
+      "preis_gm": 8500.0,
+      "zs": 6,
+      "aura": "Durchschnittliche Hervorrufung und Verwandlung",
+      "beschreibung": "Diese tintenschwarzen Lederstiefel mit ihren blutroten Mähnen aus infernalischem Pferdehaar werden von bösen Kriegern sehr geschätzt. Bei einigen wurde echtes Nachtmahrhaar benutzt, so dass sie ab und an wie diese finsteren Pferde von knisternden Flammen umgeben sind. Wenn der Träger rennt oder einen Sturmangriff ausführt, steigt von den Stiefeln Rauch auf, der ihm Tarnung (20% Chance, ihn zu verfehlen) verleiht, sollte er bei seiner Bewegung Gelegenheitsangriffe provozieren. Zweitens kann der Träger die Stiefel dreimal am Tag Rauch erschaffen lassen, so dass er bis ans Ende seines Zuges Tarnung erhält. Drittens kann der Träger einmal am Tag, wenn er eine Kreatur mit einem Nahkampfangriff trifft, den Stiefeln befehlen, sich zu entzünden; in diesem Fall nehmen alle Kreaturen in einem 1,50 m-Radius 2W6 Punkte Feuerschaden (Reflex SG 13, halbiert).",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Brennende Hände, Feuerwerk",
+      "erschaffungskosten_gm": 3750.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
+      "gewicht": "3 Pfd."
     },
     {
       "id": "ak-0629",
@@ -19139,10 +19141,10 @@
       "preis_gm": 6600.0,
       "zs": 11,
       "aura": "Durchschnittliche Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Diese glänzende, edelsteinähnliche Schuppe wird zumeist auf der Stirn zwischen den Augenbrauen getragen, kann aber auch an einer beliebigen Stelle des Körpers fixiert werden, indem eine Kreatur sie gegen ihre Haut presst und das Befehlswort ausspricht. Im Anschluss verleiht die Schuppe der Kreatur die Eigenschaften einer bestimmten Nagaart, welche bei Erschaffung der Schuppe festgelegt wird. Die Haut des Trägers wird schuppig, die Augen geschlitzt und reptilienartig, die Zunge wird gespalten und der Hals verlängert und verformt sich, bis er der Kappe einer Kobra ähnelt. Der Träger erhält einen Bonus von +4 auf seine natürliche Rüstungsklasse, Dunkelsicht 18 m und einen giftigen Biss (1W4 Schadenspunkte bei einem mittelgroßen Träger, 1W3 bei einem kleinen Träger; Biss – Verwundung; Rettungswurf Zähigkeit, SG 19; Frequenz 1/Runde für 6 Runden; Effekt variiert nach Art der Schuppe, s.u.; Heilung 1 Rettungswurf). Jede Schuppe verleiht dem Träger zudem Zugang zu einer besonderen Fähigkeit: Düsternaga: Der Träger erhält einen Bonus von +8 auf Rettungswürfe gegen Gedankenlesen und einen Bonus von +2 gegen Bezauberungseffekte. Gifteffekt: 1 Runde Schlaf. Geisternaga: Der Träger kann einmal pro Minute versuchen, eine Kreatur innerhalb von 9 m Entfernung zu bezaubern (wie Person bezaubern; Willen SG 19, keine Wirkung). Gifteffekt: 1W4 KO-Schaden. Königsnaga: Der Träger kann einmal am Tag versuchen, eine Kreatur innerhalb von 9 m Blind oder Taub zu machen (wie Blindheit/ Taubheit verursachen; Willen SG 19, keine Wirkung). Gifteffekt: 1W6 Blutungsschaden. Mondnaga: Der Träger kann einmal am Tag als Standard-Aktion versuchen, Kreaturen innerhalb von 9 m zu faszinieren (wie Hypnose; Willen SG 19, keine Wirkung). Gifteffekt: 1W3 KO- und 1 WE-Schaden. Wassernaga: Der Träger erhält eine Bewegungsrate: Schwimmen in Höhe seiner Bewegungsrate: Land, er kann ferner Luft oder Wasser atmen. Gifteffekt: 1 KO-Schaden. Wächternaga: Der Träger kann als Standard-Aktion Gift 9 m weit spucken; dies ist ein Berührungsangriff im Fernkampf und in seiner Reichweite auf diese 9 m beschränkt. Getroffene Gegner müssen Rettungswürfe gegen den Gifteffekt ablegen. Gifteffekt: 1W2 KO-Schaden. Die Effekte der Schuppe halten 11 Minuten lang an oder bis der Träger als Standard-Aktion seine normale Gestalt wieder annimmt. Die Schuppe kann zweimal benutzt werden, ehe sie ihren Glanz verliert und nicht-magisch wird.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Monstergestalt IVABR",
+      "erschaffungskosten_gm": 3300.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "–"
     },
     {
@@ -19538,10 +19540,10 @@
       "preis_gm": 50000.0,
       "zs": 13,
       "aura": "Starke Beschwörung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieses magische Instrument gibt es in vier Varianten. Jedes erscheint ein normales, zerkratztes altes Jagdoder Signalhorn zu sein, bis jemand das Befehlswort ausspricht und in das Horn bläst. Daraufhin beschwört das Horn eine Anzahl menschlicher Barbaren, die für jenen kämpfen, der sie herbeigerufen hat. Jedes Horn kann innerhalb von 7 Tagen einmal benutzt werden. Würfle einen W% und schau auf der unten stehenden Tabelle nach, welche Art von Horn gefunden wurde. Die Art des Horns bestimmt, welche Art von Barbaren beschworen wird und welche Voraussetzungen erfüllt werden müssen, um das Horn zu benutzen. Ein Charakter, der ein Odinshorn einsetzt und nicht die entsprechenden Voraussetzungen erfüllt, wird von den Barbaren angegriffen, die er beschworen hat. Die beschworenen Barbaren sind Konstrukte, keine echten Lebewesen (auch wenn sie diesen Anschein erwecken). Sie erscheinen mit der Startausrüstung von Barbaren. Sie greifen jeden an, welcher vom Besitzer des Horns bestimmt wurde, und kämpfen, bis entweder sie oder ihre Gegner tot sind oder 1 Stunde vergangen ist, falls letzteres früher eintritt.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Monster herbeizaubern VI",
+      "erschaffungskosten_gm": 25000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "2 Pfd."
     },
     {
@@ -19759,10 +19761,10 @@
       "preis_gm": 12000.0,
       "zs": 6,
       "aura": "Durchschnittliche Verzauberung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Mittels eines Fertigkeitswurfs für Auftreten (Blasinstrumente) gegen SG 15 kann der Träger diese Panflöte nutzen, um eine wundersame Melodie zu erzeugen, die Kreaturen innerhalb von 9 m sind fasziniert, solange er weiterspielt. Den betroffenen Kreaturen steht ein Willenswurf gegen SG 14 gegen diesen Effekt zu (keine Wirkung). Dies ist ein geistesbeeinflussender, schallbasierender Zwangseffekt. Der Träger selbst ist gegen den Klang der Flöte immun. Wenn er zu spielen aufhört, fügt selbst das leiseste Geräusch jenen, die von der Musik fasziniert waren, schwere Schmerzen zu. Außer eine Kreatur befindet sich in einem völlig geräuschlosen Bereich, erleidet sie 1W4 Schadenspunkte pro Runde, wenn sie am Zug ist, und sie leidet unter Empfindlichkeit gegen Schall, bis diese Zeit abläuft. Im Anschluss ist die Kreatur erschüttert, sofern sie sich nicht in einem völlig geräuschlosen Bereich aufhält. Diese Hypersensibilität gegenüber Lärm ist ein Flucheffekt.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Geräuschexplosion, Erschaffer muss über das Klassenmerkmal Bardenauftritt verfügen",
+      "erschaffungskosten_gm": 6000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "3 Pfd."
     },
     {
@@ -20124,10 +20126,10 @@
       "preis_gm": 6000.0,
       "zs": 3,
       "aura": "Schwache Erkenntnismagie",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Die heiligen Steine, Sternenmuster und weisen Schriften der Ahnen auf dieser Brustplatte erhöhen die Erfolgschance des Trägers bei den Zaubern Kontakt zu anderen Ebenen, Vorahnung und Weissagung. Wenn der Träger einen dieser Zauber wirkt, addiert er +1W6 zum W%-Wurf. Wirkt der Träger Heiliges Gespräch oder Einswerden mit der Natur, so kann er eine zusätzliche Frage stellen oder er erlangt eine zusätzliche Information.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Göttliche Führung, Weissagung",
+      "erschaffungskosten_gm": 3000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -20813,10 +20815,10 @@
       "preis_gm": 1800.0,
       "zs": 5,
       "aura": "Schwache Beschwörung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Hierbei scheint es sich einfach nur um sehr feinen und leichten Metallstaub zu handeln. Wirft man eine Handvoll des Pulvers in die Luft, bedeckt es Gegenstände innerhalb eines Radius von 3 m, so dass diese sichtbar werden, wenn sie eigentlich unsichtbar sind. Außerdem hebt das Pulver auch die Effekte von Verschwimmen und Standort vortäuschen auf. In dieser Hinsicht funktioniert es wie der Zauber Feenfeuer. Ferner enthüllt das Pulver auch die wahre Natur von Trugbildern, Spiegelbildern und anderen Abbildern. Eine Kreatur, die von dem Pulver bedeckt ist, erhält einen Malus von – 30 auf Fertigkeitswürfe für Heimlichkeit. Der Effekt des Pulvers währt 5 Minuten lang. Pulver des Auftauchens wird normalerweise in kleinen Seidenpäckchen oder hohlen Knochenröhren aufbewahrt.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Glitzerstaub",
+      "erschaffungskosten_gm": 900.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "–"
     },
     {
@@ -21706,10 +21708,10 @@
       "preis_gm": 20000.0,
       "zs": 11,
       "aura": "Starker Bannzauber und Hervorrufung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser Ring ist zierlich und wurde aus solidem Stahl geschmiedet. Er hat die Form einer Schlange, die in ihren eigenen Schwanz beißt. Er wurde magisch aufgeladen, um die Geheimnisse der arkanen Herrschaft für seinen Träger zu enthüllen. Der Ring erlaubt einem Träger mit einem Arkanen Vorrat bis zu 4 Punkte aus seinem Arkanen Vorrat in dem Ring zu speichern (dies ist eine Schnelle Aktion), bis sie benötigt werden. Ein Träger kann die in dem Ring gespeicherten Arkanen Vorratspunkte ausgeben, als ob es seine eigenen wären, oder er kann sie auf eine der folgenden Weisen ausgeben. ● Der Träger kann mit Hilfe einer freien Aktion 1 in dem Ring gespeicherten Arkanen Vorratspunkt ausgeben, um für eine Runde einen Bonus von +2 auf Konzentrationswürfe zu erhalten. ● Der Träger kann mit Hilfe einer Standard-Aktion 1 in dem Ring gespeicherten Arkanen Vorratspunkt ausgeben, um das Arkana Vorratsschlag (ABR Magie, S.12) auszuführen. Um den Effekt zu bestimmen, wird die die Kampfmagusstufe des Trägers zurate gezogen. ● Der Träger kann mit Hilfe einer augenblicklichen Aktion bis zu 4 in dem Ring gespeicherte Arkane Vorratspunkte ausgeben, um das Arkana Reflexion zu nutzen (ABR Magie, S. 12).",
+      "erschaffungsvoraussetzungen": "Ring schmieden, Zauber zurückwerfen, Zauberkräfte verleihen",
+      "erschaffungskosten_gm": 10000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "—"
     },
     {
@@ -22083,10 +22085,10 @@
       "preis_gm": 11000.0,
       "zs": 1,
       "aura": "Durchschnittliche Verwandlung und Erkenntniszauber",
-      "beschreibung": "",
+      "beschreibung": "Dieser oftmals am kleinen Finger getragene Ring verleiht seinem Träger einen Kompetenzbonus von +4 auf Fertigkeitswürfe für Motiv erkennen und Wissen (Lokales). Zudem kann der Träger einmal pro Tag auf Befehl den Ring nutzen, um entweder Gegenstand aufspüren oder Kreatur aufspüren (nach Wahl des Trägers) zu wirken. Des Weiteren kann der Träger auf Befehl und beliebig oft unverzüglich die nächstliegende Taverne, Kneipe oder einen vergleichbaren Ort finden (von ihm aus gesehen), solange sich diese Niederlassung in einer Siedlung befindet, welche die Größe eines Dorfes oder größer (SLHB, S. 199) besitzt und sich innerhalb von 30 km vom Träger entfernt befindet.",
       "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "erschaffungskosten_gm": 5500.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "—"
     },
     {
@@ -22208,10 +22210,10 @@
       "preis_gm": 10000.0,
       "zs": 5,
       "aura": "Schwache Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser Ring besteht zur Hälfte aus Onyx und zur Hälfte aus klarem, weißen Kristall. Sie wurden magisch miteinander verschmolzen und auf die Stärke von Stahl gehärtet. Der Ring erlaubt einem Träger mit Ki-Vorrat bis zu 2 Ki-Punkte als Schnelle Aktion in dem Ring zu speichern. Diese Punkte bleiben in dem Ring, bis sie verbraucht werden. Der Träger kann diese Ki-Punkte normal nutzen oder die folgenden Vorteile erlangen, wenn er Ki-Punkte in dem Ring gespeichert hat. Solange mindestens 1 Ki-Punkt in dem Ring gespeichert ist, erhält der Träger einen Bonus von +2 auf seine KMV gegen Ringkampf, Versetzen und Zu-Fall-bringen. Solange mindestens 2 Ki-Punkte in dem Ring gespeichert sind, reduziert der Träger die Anzahl an Ki-Punkten, die er für einen Ninjatrick oder eine Ki Fähigkeit benötigt werden, um 1 (Minimum 1 Ki-Punkt).",
+      "erschaffungsvoraussetzungen": "Ring schmieden, Ki-Raub, der Erschaffer muss in der Lage sein, Ki zu nutzen",
+      "erschaffungskosten_gm": 3420.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "—"
     },
     {
@@ -22334,10 +22336,10 @@
       "preis_gm": 12000.0,
       "zs": 11,
       "aura": "Durchschnittliche Illusion",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser Ring ist auf den ersten Blick nur ein breiter Ring aus spiegelähnlichem Metall. Wann immer der Träger dieses Ringes die Aktion Rückzug ausführt oder den Zustand Hilflos erhält (einschließlich des Zustandes Bewusstlos), macht der Ring diesen augenblicklich für 3 Runden unsichtbar. Zudem erschafft er vier illusionäre Duplikate, die entweder in entgegengesetzte Richtungen fortrennen oder andere plausible Aktionen ausführen, welche die Aufmerksamkeit des Feindes vom Träger ablenken könnten. Die Duplikate bleiben für 3 Runden bestehen, ehe sie verschwinden. Allerdings hören sie sofort auf zu existieren, wenn sie von einem Angriff getroffen werden (RK 10) und können angezweifelt werden (Willen, SG 19). Verbündete des Trägers kennen immer dessen wahren Aufenthaltsort und können uneingeschränkt Hilfe oder Beistand leisten.",
+      "erschaffungsvoraussetzungen": "Ring schmieden, Ablenkung",
+      "erschaffungskosten_gm": 6000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "—"
     },
     {
@@ -22478,10 +22480,10 @@
       "preis_gm": 50000.0,
       "zs": 10,
       "aura": "Durchschnittlicher Bannzauber",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Diese seltsamen Ringe sind nur paarweise erhältlich, denn ein einzelner Ring des Freundesschutzes ist ohne sein Gegenstück nutzlos. Jeder der beiden Ringträger kann seinem Ring befehlen, Anderen schützen zu wirken – der Ringträger des Gegenstückes ist dann stets der Empfänger des Zaubers. Dieser Effekt unterliegt keinen Reichweitenbegrenzungen.",
+      "erschaffungsvoraussetzungen": "Ring schmieden, Anderen schützen",
+      "erschaffungskosten_gm": 25000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "—"
     },
     {
@@ -22568,10 +22570,10 @@
       "preis_gm": 45000.0,
       "zs": 9,
       "aura": "Durchschnittliche Beschwörung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Wenn der Körper oder der Geist des Trägers Ziel eines schädlichen Effektes wird, welcher einen Rettungswurf gestattet, um ihm ganz oder teilweise zu widerstehen, und er bei seinem Rettungswurf scheitert, kann er mit einer augenblicklichen Aktion den Eintritt dieses Effektes um 1 Minute verzögern, ehe der Effekt zu wirken beginnt. Dabei zerfällt einer der neun Granate des Ringes zu Staub. Nach Ablauf der Minute kann der Träger den Effekt mit einer augenblicklichen Aktion weiterhin verzögern, dadurch wird aber ein weiterer Granat zerstört. Durch das Zermalmen eines weiteren Granats wirkt der Effekt des Ringes weiter und der Zyklus wiederholt sich für eine zusätzliche Minute. Der verzögerte, schädliche Effekt tritt ein, wenn der Träger bewusstlos wird, der Ring entfernt wird oder 1 Minute, nachdem die Macht des Ringes aktiviert wurde. Die Runden, um welche der Effekt verzögert wird, zählen nicht gegen die Wirkungsdauer des Effektes (so hält ein Fluch mit einer Wirkungsdauer von 5 Runden auch seine vollen 5 Runden an, egal wie lange das Eintreten des Effektes verzögert wurde). Effekte, die schädliche Effekte negieren oder den Träger vor ihm schützen, funktionieren normal, während der Effekt verzögert wird. Der Preis des Ringes wird um 5.000 GM pro zerstörten Granat reduziert.",
+      "erschaffungsvoraussetzungen": "Ring schmieden, Heilung, Zeitstopp",
+      "erschaffungskosten_gm": 22500.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "—"
     },
     {
@@ -22830,10 +22832,10 @@
       "preis_gm": 75000.0,
       "zs": 14,
       "aura": "Starke (variiert)",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieses normal wirkende Gewand ist auf eine von drei Gesinnungsarten eingestimmt. Es kann weiß (01-45 auf W%, gute Gesinnung), grau (46-75, weder gute noch böse Gesinnung) oder schwarz (76-100, böse Gesinnung). Den meisten Trägern verleiht die Robe keine Kräfte oder Effekte, sofern die Gesinnung von Träger und Robe nicht übereinstimmen (s.u.). Nur ein arkaner Zauberkundiger kann die Kräfte dieses Gegenstandes nach dem Anlegen in vollem Umfang nutzen. Dabei handelt es sich um: • Rüstungsbonus +5 auf RK • Zauberresistenz 18 • Resistenzbonus+4aufalleRettungswürfe • Verbesserungsbonus +2 auf Würfe auf die Zauberstufe zum Überwinden von Zauberresistenz Sollte ein böser Zauberkundiger eine weiße Robe anlegen (oder ein guter Zauberkundiger eine schwarze Robe), erhält er augenblicklich drei permanente negative Stufen. Legt ein guter oder böser Zauberkundiger eine graue Robe an (oder ein neutraler Charakter eine weiße oder schwarze Robe), erhält er zwei permanente negative Stufen. Diese negativen Stufen bleiben solange, wie die Robe getragen wird, und können auf keine Weise entfernt werden (auch nicht mittels Genesung). Wenn Träger und Robe getrennt werden, werden auch die negativen Stufen sofort entfernt.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Antimagisches Feld, Magierrüstung oder Schild des Glaubens, Erschaffer muss dieselbe Gesinnung besitzen wie die Robe",
+      "erschaffungskosten_gm": 37500.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -22920,10 +22922,10 @@
       "preis_gm": 11500.0,
       "zs": 7,
       "aura": "Durchschnittliche Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser einzelne Metallhandschuh wirkt verrostet und beschädigt, ist aber in Wirklichkeit ein machtvoller Gegenstand: Einmal am Tag kann der Träger mit ihm auf einen Gegenstand einwirken, als würde er Rostgriff einsetzen. Zudem schützt er seinen Träger und dessen Ausrüstung vor normalem und magischem Rost, die Angriffe eines Rostmonsters eingeschlossen.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Rostgriff",
+      "erschaffungskosten_gm": 5750.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "2 Pfd."
     },
     {
@@ -23678,10 +23680,10 @@
       "preis_gm": 10000.0,
       "zs": 3,
       "aura": "Schwache Bannmagie",
-      "beschreibung": "",
+      "beschreibung": "Dieses 0,15 m durchmessende, aus Porzellan gefertigte Siegel trägt auf der einen Seite zahlreiche Schlüssellöcher, während die andere einen Blitzstrahl über einer offenen Hand zeigt. Mit der Schlüssellochseite kann man Türen, Kisten und andere Portale verschließen und mit einem Alarm sichern, indem der Träger es gegen einen verschließbaren Gegenstand hält und das Befehlswort spricht. Sollte die Schlüssellochseite den Zielgegenstand berühren, werden darauf Alarm (mental) und Arkanes Schloss gewirkt. Wird die Blitzseite dagegen benutzt und 10 Minuten lang gegen den Gegenstand gehalten, wird Feuerfalle darauf gewirkt. Der Träger des Siegels kann per Befehlswort die Effekte des Siegels auf einem Gegenstand für 1 Minute unterdrücken. Diese Eigenschaft kann beliebig oft genutzt werden, funktioniert aber nur bei Effekten, welche mit dem Siegel erschaffen wurden. Ferner kann es nur auf maximal drei Gegenstände zugleich einwirken, wird es bei einem vierten Gegenstand benutzt, hebt dies den ältesten Effekt auf.",
       "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "erschaffungskosten_gm": 5000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -24299,10 +24301,10 @@
       "preis_gm": 20000.0,
       "zs": 5,
       "aura": "Schwache Illusion und Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser dicke, burgunderrote Umhang besitzt einen Saum aus Mithralplatten. Er ist so geschnitten, dass er bequem über schwerer Rüstung getragen werden kann. Als Volle Aktion kann der Träger auf der Stelle herumwirbeln und jeder Kreatur innerhalb von 1,50 m Entfernung Schaden zufügen. Er verwendet dabei gegenüber jeder Kreatur seinen höchsten GAB und verursacht bei einem Treffer 2W6 Schadenspunkte. Der Umhang kann wie eine Nahkampfwaffe magisch verbessert werden; der Preis des Umhangs steigt entsprechend des Preises der magischen Waffeneigenschaft.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Klingenbarriere",
+      "erschaffungskosten_gm": 10000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -24427,10 +24429,10 @@
       "preis_gm": 20000.0,
       "zs": 7,
       "aura": "Durchschnittliche Hervorrufung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieses gewundene Widderhorn kann wie ein normales Horn geblasen werden. Wenn das Befehlswort gesprochen und das Instrument dann gespielt wird, verursacht das Instrument 5W6 Punkte Schallschaden bei allen Kreaturen in einem 12 m Kegel. Außerdem werden diese Kreaturen 2W6 Runden lang taub (Zähigkeit SG 16, halbiert den Schaden und hebt die Taubheit auf). Kristalline Gegenstände und Kreaturen erleiden 7W6 Punkte Schallschaden; sie erhalten nur dann einen Rettungswurf, wenn sie von jemandem getragen werden (dann Zähigkeit SG 16, keine Wirkung). Wird die magische Eigenschaft des Schmetterhorns mehr als einmal am Tag benutzt, besteht bei jeder zusätzlichen Anwendung eine kumulative Chance von 20 %, dass es explodiert und bei demjenigen, der es bläst, 10W6 Punkte Schallschaden verursacht.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Brüllen",
+      "erschaffungskosten_gm": 10000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -24806,10 +24808,10 @@
       "preis_gm": 14350.0,
       "zs": 7,
       "aura": "Durchschnittliche Nekromantie",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Diese schwarzen, eisernen Schulterpanzer tragen unterschiedlich lange, kantige Dornen. Sie fungieren als Rüstungsstacheln +2 und verursachen bei einem erfolgreichen Kampfmanöver: Ringen 1W2 Punkte Blutungsschaden. Sollten sie zusammen mit normalen Rüstungsstacheln getragen werden, steigt der Schaden der Rüstungsstacheln auf 1W6 (klein) oder 1W8 (mittelgroß) und der höhere Verbesserungsbonus von Schulterstacheln oder Schulterpanzer kommt auf den Angriffund Schadenswurf zum Tragen.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Magische Waffen und Rüstungen herstellen, Ausbluten",
+      "erschaffungskosten_gm": 7175.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "8 Pfd."
     },
     {
@@ -25411,10 +25413,10 @@
       "preis_gm": 5000.0,
       "zs": 5,
       "aura": "Durchschnittliche",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Diese gut gearbeitete Scheide aus rotem Leder ist mit goldenem Draht verziert. Sie passt zu jeder Klingenwaffe und schützt ihren Träger vor Blutungsschaden. Wenn der Träger einen Blutungseffekt erleidet, stoppt die Waffenscheide ihn automatisch. Dies wirkt nur bei Blutungseffekten, welche einen SG von 15 oder weniger beim Wurf auf die Zauberstufe oder für Heilkunde haben.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Leichte Wunden heilen",
+      "erschaffungskosten_gm": 2500.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "2 Pfd."
     },
     {
@@ -25763,10 +25765,10 @@
       "preis_gm": 30000.0,
       "zs": 16,
       "aura": "Starke Nekromantie",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser mandelförmige Sternenrubin wirkt auf den ersten Blick wie ein teurer, masochistischer Schmuckgegenstand. Er sitzt auf einer goldenen Schnalle, an deren einer Seite mehrere lange Dornen angebracht sind. Ein Seelengebundenes Auge wird von kaum jemandem freiwillig getragen. Diese Gegenstände werden von machtvollen Kreaturen hergestellt, die andere Kreaturen als Beobachter einsetzen wollen. Ein Seelengebundenes Auge muss an einer dazu bereiten oder hilflosen Kreatur befestigt werden, indem die dornenbesetzte Seite gegen die Stirn der Kreatur gedrückt wird; daraufhin verankert sich der Edelstein schnell und schmerzhaft in der Stirn des Opfers und bildet sofort eine Verbindung zwischen dem Träger und der Kreatur aus, welche den Gegenstand platziert hat (im Folgenden der „Meister“). Ein implantiertes Seelengebundenes Auge gestattet es dem Meister, die Welt rund um den Träger wahrzunehmen, als würde er dessen Sinne benutzen. Es ermöglicht zudem eine telepathische Kommunikation zwischen dem Träger und dem Meister. Diese Eigenschaften funktionieren nicht über die Grenzen von Ebenen hinweg. Der Träger muss den telepathischen Befehlen des Meisters nicht gehorchen, allerdings kann der Meister das Seelengebundene Auge zur Übertragung von Brennende SchmerzenEXP , Einflüsterung, Erinnerung verändern und Monster festhalten mit dem Träger als Ziel unabhängig von der Entfernung nutzen. Dem Opfer stehen jedoch die üblichen Rettungswürfe und Zauberresistenz gegen diese Zauber zu. Einmal platziert funktioniert ein Seelengebundenes Auge wie ein verfluchter Gegenstand und kann nur entfernt werden, wenn es zuerst zum Ziel eines Effektes wie Fluch brechen oder Verzauberung brechen wird. Nach dem Entfernen fällt es auseinander zu Bruchstücken.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Ausspähung",
+      "erschaffungskosten_gm": 15000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "–"
     },
     {
@@ -26300,10 +26302,10 @@
       "preis_gm": 6000.0,
       "zs": 5,
       "aura": "Schwache Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Diese einfache, schüsselförmige Glocke besteht entweder aus Kaltem Eisen oder aus Silber. Sie wird mittels eines Lederhammers gespielt, der gegen den Rand geschlagen wird und so einen Klingelton erzeugt. Spielt man die Glocke während der Rast oder der Meditation, kann man sein Ki auf die Glocke einstimmen. Auf diese Weise zählen die Ki-Schläge des Spielenden als Kaltes Eisen, bzw. als Silber in Abhängigkeit von dem Material, aus dem die Glocke besteht, hinsichtlich des Überwindens von Schadensreduzierung. Dieser Effekt hält an, bis der Träger das nächste Mal rastet oder meditiert, um Ki-Punkte zurückzuerlangen. Eine Kreatur kann stets nur auf eine Glocke eingestimmt sein und umgekehrt. Nur Kreaturen, deren Ki-Schläge normalerweise als magische Waffen zählen, können diesen Gegenstand benutzen.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Vielseitige Waffe",
+      "erschaffungskosten_gm": 3000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "3 Pfd."
     },
     {
@@ -26772,13 +26774,14 @@
       "seite": 266,
       "kategorie": "Wundersamer Gegenstand",
       "ausruestungsplatz": "Schultern",
-      "preis_gm": null,
-      "zs": null,
-      "aura": "",
-      "beschreibung": "",
+      "preis_gm": 14000.0,
+      "zs": 6,
+      "aura": "Durchschnittliche Beschwörung und Verwandlung",
+      "beschreibung": "Dieser rot-violette Seidenumhang trägt kaum zu erkennende, feine spinnennetzartige Muster. Er verleiht dem Träger die Fähigkeit zu klettern, als stünde er unter Spinnenklettern. Ferner ist er immun gegen Spinnennetz und kann auch von anderen Spinnennetzen nicht festgehalten werden. In Spinnennetzen kann er sich mit seiner halben Bewegungsrate fortbewegen. Einmal am Tag kann der Träger selbst Spinnennetz wirken. Er erhält zudem einen Glücksbonus von +2 auf alle Zähigkeitswürfe gegen Spinnengift.",
       "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Indexeintrag – Details noch nicht geprüft"
+      "erschaffungskosten_gm": 7000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
+      "gewicht": "1 Pfd."
     },
     {
       "id": "ak-0865",
@@ -27076,10 +27079,10 @@
       "preis_gm": 4500.0,
       "zs": 11,
       "aura": "Durchschnittliche Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser Staub ist mit der Essenz der Zerstörung aufgeladen. Eine Fingerspitze davon löscht Energieeffekte aus. Sollte der Staub gegen einen Energieeffekt geworfen oder darüber gestreut werden, wirkt er wie Magie bannen; sollte der Effekt gegen Magie bannen immun sein, wirkt der Staub wie Auflösung. Der Staub kann ohne Angriffswurf auf einen angrenzenden Energieeffekt gestreut oder maximal 3 m weit geworfen werden. Eine einzelne Anwendung wirkt gegen einen Energieeffekt, ein Behälter enthält in der Regel drei Anwendungen.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Auflösung",
+      "erschaffungskosten_gm": 2250.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "–"
     },
     {
@@ -28747,10 +28750,10 @@
       "preis_gm": 2400.0,
       "zs": 5,
       "aura": "Schwache Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Diese Stiefel machen ungastliches Gelände für jeden Waldläufer, der sie trägt, zum perfekten Jagdrevier, dass sogar seine Fußabdrücke hinter ihm verschwinden. Jedes Paar dieser bequemen Stiefel ist auf eine bestimmte Geländeart eingestimmt entsprechend dem Waldläuferklassenmerkmal Bevorzugtes Gelände (Dschungel, Ebene usw.). Ein Waldläufer kann die Geländeart, auf die seine Stiefel eingestimmt sind, als Bevorzugtes Gelände behandeln, so dass er einen Bonus von +2 auf diverse Würfe erhält. Sollte er dieses Bevorzugte Gelände bereits besitzen, steigt sein Bonus dort um +2.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Spurloser Schritt, Erschaffer muss ein Waldläufer sein",
+      "erschaffungskosten_gm": 1200.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -28874,10 +28877,10 @@
       "preis_gm": 6400.0,
       "zs": 1,
       "aura": "Schwache Verzauberung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieses weiße Band trägt oft Stickereien oder Malereien mit kalligraphischen Zeichen oder Piktogrammen, die Sonnenexplosionen und ähnliches zeigen und dem Träger helfen sollen, seine Entschlossenheit zu überleben und zu siegen aufrecht zu erhalten. Der Träger erhält einen Moralbonus von +2 auf Stabilisierungswürfe und Rettungswürfe gegen andauernde Effekte, die wiederholte Rettungswürfe verlangen, wie Krankheiten, Gifte oder Zwangeffekte wie Person beherrschen oder Person festhalten. Sollte der Träger ein Samurai sein, erhält er einen Bonus von +2 auf seine effektive Stufe hinsichtlich des Klassenmerkmals Entschlossenheit.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Heldenmut, Stabilisieren",
+      "erschaffungskosten_gm": 3200.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -28958,13 +28961,14 @@
       "seite": 273,
       "kategorie": "Wundersamer Gegenstand",
       "ausruestungsplatz": "Stirn",
-      "preis_gm": null,
-      "zs": null,
-      "aura": "",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Indexeintrag – Details noch nicht geprüft"
+      "preis_gm": 5100.0,
+      "zs": 8,
+      "aura": "Durchschnittliche Erkenntnismagie und Verwandlung",
+      "beschreibung": "Dieses schwarze Lederband ist mit zwei kleinen, bernsteinfarbenen Edelsteinen besetzt, die auf der Stirn des Trägers ruhen. Der Reif verleiht einen Verbesserungsbonus von +2 auf Intelligenz. Behandle dies als einen temporären Attributsbonus für die ersten 24 Stunden, in denen der Gegenstand getragen wird. Es verleiht zudem Fertigkeitsränge wie ein Stirnreif der Enormen Intelligenz, wobei diese Ränge stets einer Wissensfertigkeit zugeordnet sind. Der Träger kann den Reif dreimal am Tag als Schnelle Aktion nutzen, damit dieser die Fähigkeiten und Schwächen einer Kreatur in seiner Sichtlinie enthüllt. Der Reif gibt diese Informationen an den Verstand des Trägers weiter, als hätte dieser einen Fertigkeitswurf für Wissen abgelegt und eine natürliche 5 gewürfelt; auf diese 5 addiert der Träger die üblichen Boni. Zu Beginn seines nächsten Zuges erhält der Träger weitere Informationen, als hätte er eine natürliche 10 gewürfelt. Zu Beginn des dann folgenden Zuges erhält er die letzten Informationen, als hätte er eine natürliche 15 gewürfelt.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Wissen über den FeindABR",
+      "erschaffungskosten_gm": 2550.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
+      "gewicht": "1 Pfd."
     },
     {
       "id": "ak-0975",
@@ -28978,10 +28982,10 @@
       "preis_gm": 7700.0,
       "zs": 5,
       "aura": "Schwache Hervorrufung und Verzauberung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieses vielfarbige Band mit knotigen Quasten bringt seinem Träger Glück: Der Träger erhält einen Glücksbonus von +1 auf Rettungswürfe. Jeder Effekt, der einen Glücksbonus verleiht (z.B. Gebet oder Göttliche Gunst) oder ausdrücklich sein Glück verbessert (z.B. die Hexerei Glück oder die Domänenfähigkeit Glückspilz der Domäne des Glücks) hält 1 Runde länger an als normal. Eigenschaften ohne zeitliche Begrenzung (z.B. ein Glücksstein) sind hiervon nicht betroffen.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Gebet oder Schlechtes OmenEXP",
+      "erschaffungskosten_gm": 3850.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -29493,10 +29497,10 @@
       "preis_gm": 10000.0,
       "zs": 11,
       "aura": "Durchschnittliche Beschwörung und Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieses sehr kleine Stundenglas ist mit blutrotem Sand gefüllt. Der Sand rieselt nur in eine Richtung, wird die Sanduhr gedreht, aktiviert dies ihre Magie: Für begrenzte Zeit erhält eine Zielkreatur innerhalb von 9 m Entfernung Bewegungsfreiheit und die folgenden Zustände werden unterbrochen: Benommen, Betäubt, Blind, Entkräftet, Erschöpft, Geblendet, Krank, Kränkelnd, Schwachsinnig, Taub, Übelkeit, Vergiftet, Verwirrt, Wahnsinnig. Diese Effekte werden nur unterbrochen und nicht gebannt. Wird das Stundenglas deaktiviert oder läuft die Wirkungsdauer seines Effektes aus, laufen die Effekte fort, ohne an Dauer verloren zu haben. Der Effekt des Stundenglases kann als Schnelle Aktion beendet werden. Es kann für insgesamt 5 Runden Dauer benutzt werden, diese Zeit muss nicht zusammenhängend sein. Nach 5 Runden Einsatz verliert der Gegenstand seine Magie.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Bewegungsfreiheit, Heilung",
+      "erschaffungskosten_gm": 5000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "–"
     },
     {
@@ -30050,10 +30054,10 @@
       "preis_gm": 24000.0,
       "zs": 5,
       "aura": "Schwache Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Der Träger dieses Helms kann unter Wasser sehen, sofern er die kleinen Linsen in den Seitenfächern des Helms vor seine Augen zieht. Auf diese Weise kann er fünfmal weiter sehen, als es einem Menschen unter Wasser bei den herrschenden Lichtbedingungen sonst möglich wäre; seine Sicht wird aber weiterhin durch Algen und andere Hindernisse blockiert. Wenn das Befehlswort ausgesprochen wird, verleiht der Helm seinem Träger eine Bewegungsrate: Schwimmen 9 m und erzeugt eine Luftblase um seinen Kopf, die besteht, bis das Befehlswort erneut ausgesprochen wird, so dass der Träger normal atmen kann.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Wasser atmen",
+      "erschaffungskosten_gm": 12000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "3 Pfd."
     },
     {
@@ -30724,10 +30728,10 @@
       "preis_gm": 20000.0,
       "zs": 12,
       "aura": "Starke Beschwörung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Ein Tragbares Loch ist kreisförmig und aus den Spinnfäden einer Ätherspinne gefertigt, die mit Ätherfäden und Sternenlicht verwoben sind. Öffnet man es vollständig, hat das Loch einen Durchmesser von 1,80 m. Man kann es jedoch so zusammenfalten, dass es nur noch so groß wie ein Taschentuch ist. Breitet man das Loch auf einer Oberfläche aus, erzeugt es einen außerdimensionalen Raum, der 3 m tief ist. Man kann das Loch sowohl von Außen als auch von Innen zusammenfalten, indem man es einfach an den Rändern nimmt und faltet. Der Eingang verschwindet auf jeden Fall, alles aber, was sich in dem Loch befindet, bleibt bestehen. Die einzige Luft in dem Loch ist die, die in es hineindringt, wenn das Loch offen steht. Es ist ausreichend Luft enthalten, um eine mittelgroße Kreatur oder zwei kleine Kreaturen 10 Minuten lang zu versorgen. Der Stoff, aus dem das Loch gemacht ist, wird nicht schwerer, auch wenn sich etwas in dem Loch befindet. Jedes Tragbare Loch öffnet sich in seinen eigenen außerdimensionalen Raum. Legt man einen Nimmervollen Beutel in ein Tragbares Loch, entsteht ein Riss zur Astralebene. Sowohl der Beutel als auch das Loch werden von diesem Riss verschluckt und verschwinden für immer. Wird hingegen ein Tragbares Loch in einen Nimmervollen Beutel gelegt, öffnet sich ein Tor auf die Astralebene. Das Loch, der Beutel und alle Kreaturen, die sich innerhalb eines Radius von 3 m befinden, werden durch das Tor gezogen. Das Tragbare Loch und der Nimmervolle Beutel werden dabei zerstört.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Ebenenwechsel",
+      "erschaffungskosten_gm": 10000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "–"
     },
     {
@@ -31377,10 +31381,10 @@
       "preis_gm": 2500.0,
       "zs": 1,
       "aura": "Schwache Aura, basierend auf der jeweiligen Schule",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Von diesem Umhang gibt es acht Varianten, eine für jede Schule der Magie. Der Umhang verleiht seinem Träger die Fähigkeit, ihm zu befehlen, eine gewisse Anzahl an Zaubern auf ZS 1 zu wirken – welche Zauber, das ist von der Schule abhängig, mit der der Umhang assoziiert ist. Der Träger kann ferner dem Umhang beliebig oft befehlen, Zaubertrick zu wirken. Bannmagie: beliebig oft – Resistenz; 1/Tag – Elementen trotzen, Schild Beschwörung: beliebig oft – Säurespritzer; 1/Tag – Magierrüstung, Unauffälliger Diener Erkenntnis: beliebig oft –Magie entdecken; 1/Tag – Geheimtüren entdecken, Zielsicherer Schlag Hervorrufung: beliebig oft – Licht; 1/Tag – Magisches Geschoß, Schwebende Scheibe Illusion: beliebig oft – Geisterhaftes Geräusch; 1/Tag – Sprühende Farben, Stilles Trugbild Nekromantie: beliebig oft – Erschöpfende Berührung; 1/Tag – Furcht auslösen, Schwächestrahl Verwandlung: beliebig oft – Magierhand; 1/Tag – Person vergrößern, Rascher Rückzug Verzauberung: beliebig oft – Benommenheit; 1/Tag – Person bezaubern, Schlaf",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Zaubertrick und jene Zauber, deren Nutzung der Umhang ermöglicht; der Erschaffer muss das Talent Zauberfokus für die entsprechende Schule der Magie besitzen",
+      "erschaffungskosten_gm": 1125.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -31926,10 +31930,10 @@
       "preis_gm": 8000.0,
       "zs": 7,
       "aura": "Durchschnittliche Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Diese Unterarmpanzer verändern ihr Aussehen abhängig davon, wer sie trägt. Sollte der Träger ein Ritter sein, zeigen sie das Symbol seines Ordens, ansonsten erscheinen sie als gewöhnliches Paar stählerner Unterarmschienen. Ein Ritter erhält einen Bonus von +2 auf seine effektive Ritterstufe hinsichtlich seines Klassenmerkmals Herausforderung. Ferner kann er einmal am Tag als Schnelle Aktion den Bereich vergrößern, in dem er Gemeinschaftstalente nutzen kann, sofern er das Klassenmerkmal Taktiker besitzt: Er kann bis zum Ende seines nächsten Zuges allen Verbündeten innerhalb von 18 m, die ihn sehen können, ein Gemeinschaftstalent verleihen.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Heldenmut",
+      "erschaffungskosten_gm": 4000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "3 Pfd."
     },
     {
@@ -32065,10 +32069,10 @@
       "preis_gm": 18000.0,
       "zs": 5,
       "aura": "Durchschnittliche Nekromantie",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Diese blassen, elegant wirkenden Lederhandschuhe haben an den Fingern blutrote Nähte, die besorgniserregend an blutverkrustete Fingernägel erinnern. Der Träger kann dreimal am Tag Vampirgriff und Ausbluten einsetzen. Sollte er Vampirgriff einsetzen und die Ladung halten, verpufft die Ladung bei Ablegen der Handschuhe. Obwohl Vampirgriff eigentlich ein Berührungsangriff ist, kann der Träger diese Eigenschaft als Berührungsangriff im Fernkampf einsetzen mit 9 m Reichweite, sofern das Ziel im Sterben liegt oder einem Blutungseffekt unterliegt. Misslingt der Berührungsangriff im Fernkampf, kann der Träger die Ladung halten. Sollte der Träger selbst an einem Blutungseffekt leiden, kann er eine Anwendung von Vampirgriff nutzen, um den Blutungseffekt zu beenden.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Ausbluten, Vampirgriff",
+      "erschaffungskosten_gm": 9000.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "–"
     },
     {
@@ -33931,10 +33935,10 @@
       "preis_gm": 78600.0,
       "zs": 7,
       "aura": "Durchschnittliche Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser schwere Umhang besteht aus blau geschupptem Leder. Der spitz laufende Saum hängt dicht über dem Boden. Der Umhang verleiht dem Träger einen Resistenzbonus von +4 auf Willenswürfe, einen ständigen Federfall-Effekt und die Fähigkeit, einmal am Tag zu Fliegen. Als Schnelle Aktion kann er den Saum zu einem Stachel ausformen und so einen natürlichen Stachelangriff erhalten. Dieser Stachel verursacht 1W6 Schadenspunkte plus Vergiften (wie der Zauber, SG 16). Der Stachel kann als Freie Aktion zurückverwandelt werden.",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Federfall, Fliegen, Resistenz, Vergiften, Erschaffer muss mindestens Zauberstufe 12 besitzen",
+      "erschaffungskosten_gm": 39300.0,
+      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
