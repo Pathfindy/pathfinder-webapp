@@ -20,11 +20,25 @@
     // Geringste Herstellungsstufe nach Preisformel, bei Gleichstand Grad und ZS.
     return opts.sort((a,b)=>(a.grad||.5)*a.zs-(b.grad||.5)*b.zs||a.grad-b.grad||a.zs-b.zs||NUR_KLASSEN.indexOf(a.klasse)-NUR_KLASSEN.indexOf(b.klasse))[0]||null;
   }
-  function reichweite(z,zs){
-    const r=String(z?.reichweite??'').trim();
-    const m=r.replace(/\s+/g,'').replace(/,/g,'.').match(/^(\d+(?:\.\d+)?)m\+(\d+(?:\.\d+)?)m\/(\d*)St$/i);
-    if(m){const wert=Number(m[1])+Number(m[2])*Math.floor(zs/Number(m[3]||1));return `${wert.toLocaleString('de-DE',{maximumFractionDigits:2})} m (bei ZS ${zs})`;}
-    return anzeige(r);
+  const fmt=n=>n.toLocaleString('de-DE',{maximumFractionDigits:3});
+  function distanz(raw,zs,bereich=false){
+    const r=anzeige(raw), s=r.replace(/^(?:Nah|Mittel|Weit|Lang)\s*\((.*)\)$/i,'$1').replace(/Stufen?/gi,'St');
+    const m=s.match(/^\s*(Radius|Rad|Kegel|Linie|Würfel|Quadrat|Kugel)?\s*(\d+(?:[,.]\d+)?)\s*(km|m)\s*(?:\+\s*(\d+(?:[,.]\d+)?)\s*m\s*)?(?:\/\s*(\d*)\s*St)?\s*$/i);
+    if(!m || (m[4]&&!s.includes('/')))return r;
+    const num=x=>Number(x.replace(',','.'));
+    let n=num(m[2])*(m[3].toLowerCase()==='km'?1000:1);
+    if(s.includes('/')){const f=Math.floor(zs/Number(m[5]||1));n=m[4]?n+num(m[4])*f:n*f;}
+    const prefix=m[1]?m[1].replace(/^Rad$/i,'Radius')+' ':'';
+    return `${prefix}${fmt(n)} m (${fmt(n/1.5)} ${n===1.5?'Feld':'Felder'})`;
+  }
+  function dauer55(raw,zs){
+    const r=anzeige(raw);if(/^(sofort|augenblicklich)$/i.test(r))return 'Augenblicklich';
+    const s=r.replace(/Stufen?/gi,'St').replace(/Runden?/gi,'Rd').replace(/Minuten?|Min\./gi,'min').replace(/Stunden?|Std\.?/gi,'h').replace(/Tage?/gi,'Tag').replace(/Sekunden?/gi,'s');
+    const m=s.match(/^\s*(\d+(?:[,.]\d+)?)\s*(Rd|min|h|Tag|s)\s*(?:\+\s*(\d+)\s*\2\s*)?(?:\/\s*(\d*)\s*St)?\s*(\(A\)|oder bis (?:zur Entladung|entladen))?\s*$/i);
+    if(!m || (m[3]&&!s.includes('/')))return r;
+    let n=Number(m[1].replace(',','.'));if(s.includes('/')){const f=Math.floor(zs/Number(m[4]||1));n=m[3]?n+Number(m[3])*f:n*f;}
+    const u=m[2].toLowerCase(), units={rd:['Runde','Runden',1],min:['Minute','Minuten',10],h:['Stunde','Stunden',600],tag:['Tag','Tage',14400],s:['Sekunde','Sekunden',1/6]}[u];
+    return `${fmt(n)} ${units[n===1?0:1]}${u==='rd'?'':` (${fmt(n*units[2])} Runden)`}${m[5]?' '+m[5]:''}`;
   }
   const RW={R:'Reflex',W:'Wille',Z:'Zähigkeit'};
   function rettungswurf(z){
@@ -44,14 +58,14 @@
     if(!/^(Reflex|Willen?|Wille|Zähigkeit|Ja\b|R(?:\s|$)|W(?:\s|$)|Z(?:\s|$))/i.test(r)||/\bSG\s*\d/i.test(r))return r;
     return `${r} (SG ${10+Number(grad)+Math.floor(Number(grad)/2)})`;
   }
-  function daten(z,zs,grad){
+  function daten(z,zs,grad,art){
     const d=window.PF_ZG45?.dauer?.(z?.dauer,zs);
     const dauer=anzeige(z?.dauer);
     const werk=[
       ['Schule',SCHULEN[z?.schule]||anzeige(z?.schule)],['Zauberzeit',ZEIT[z?.zeitaufwand]||anzeige(z?.zeitaufwand)],
-      ['Komponenten',anzeige(z?.komponenten)],['Reichweite',reichweite(z,zs)],
-      ['Wirkungsbereich',anzeige(z?.wirkungsbereich)],['Ziel',anzeige(z?.ziel)],
-      ['Wirkungsdauer',d?`${d} (ZS ${zs})`:dauer],
+      ['Komponenten',anzeige(z?.komponenten)],['Reichweite',art==='Trank'?'Trinken':distanz(z?.reichweite,zs)],
+      ['Wirkungsbereich',distanz(z?.wirkungsbereich,zs,true)],['Ziel',art==='Trank'?'Selbst':anzeige(z?.ziel)],
+      ['Wirkungsdauer',dauer55(z?.dauer,zs)],
       ['Rettungswurf',mitSG(rettungswurf(z),grad)],['Zauberresistenz',zauberresistenz(z,zs)]
     ];
     return {angaben:werk,zauberBeschreibung:String(z?.beschreibung||'')};
@@ -71,5 +85,5 @@
     return `Magischen Gegenstand benutzen: SG ${wand?20:20+zs}`;
 
   }
-  window.PF_ZG52=Object.freeze({minimal,daten,nutzung,kurz,mitSG});
+  window.PF_ZG52=Object.freeze({minimal,daten,nutzung,kurz,mitSG,distanz,dauer55});
 })();
