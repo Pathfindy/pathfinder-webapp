@@ -215,3 +215,5 @@ nav #btnCharaktere{order:1}nav #btnCharakterwerte{order:2}nav #btnLeben{order:3}
 #ausruestungPergament625 .ausr-zauberstab48 small{display:block;margin:.5rem 0;line-height:1.35;}
 #ausruestungPergament625 .ausr-zauberstab48>button{width:100%;min-height:44px;margin:.4rem 0;}
 #ausrInventar630 input.ausr-ladungen48{width:54px!important;max-width:65px!important;min-width:54px!important;box-sizing:border-box;text-align:center;min-height:44px;font-size:16px;}
+
+.ausr-nutzung53 { font-size:.88em; color:#684b29; border-left:2px solid #a68a58; padding:.3em .65em; margin:.6em 0; background:rgba(166,138,88,.10); }
