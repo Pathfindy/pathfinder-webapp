@@ -148,6 +148,7 @@
     const preis=Math.round((grund+komponentenGM)*100)/100;
     const kosten=Math.round((grund/2+komponentenGM)*100)/100;
     const werte=wirkungen(z,zs);
+    const info=window.PF_ZG52?.daten(z,zs);
     const beschreibung=werte.map(([k,v])=>k+': '+v).join(' · ');
     const titel=(art==='Öl'?'Öl':'Trank')+': '+z.name;
     return {
@@ -158,8 +159,10 @@
       aura:'',quelle:z.regelwerk?String(z.regelwerk):'Zauberdatenbank',eigen:true,
       erschaffungsvoraussetzungen:'Trank brauen (ZS mindestens 3); '+z.name+' ('+klasse+', Grad '+o.grad+')',
       beschreibung:beschreibung||'Keine automatisch berechenbaren Zahlenwerte vorhanden.',
+      zauberKurzInfo52:info||null,
       dynamischerTrank45:{schema:1,zauberId:String(z.id||''),zauberName:z.name,
         art,klasse,grad:o.grad,zs,komponentenGM,werte,
+        zauberBeschreibung:String(z.beschreibung||''),
         hinweis:werte.some(([k])=>k==='Wirkung')?'':'Weitere Zauberwirkungen sind nicht automatisch aufgelöst.'}
     };
   }

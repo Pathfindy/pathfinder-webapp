@@ -44,6 +44,7 @@
     const vollpreis = runde(grund+zusatz);
     const vollkosten = runde(grund/2+zusatz);
     const werte=window.PF_ZG46.wirkungen(z,zs);
+    const info=window.PF_ZG52?.daten(z,zs);
     const beschreibung=werte.map(([k,v])=>k+': '+v).join(' · ') || 'Keine automatisch berechenbaren Zahlenwerte vorhanden.';
     const g={
       id:'zauberstab48-'+String(z.id||norm(z.name))+'-'+klasse+'-'+zs,
@@ -53,7 +54,7 @@
       einzelgewicht_pfd:0,gewicht:'0 Pfd.',zs,
       aura:'',quelle:z.regelwerk?String(z.regelwerk):'Zauberdatenbank',eigen:true,
       erschaffungsvoraussetzungen:'Zauberstab herstellen (ZS mindestens 5); '+z.name+' ('+klasse+', Grad '+o.grad+', '+o.art+'); nur mit 50 Ladungen erschaffbar',
-      beschreibung,
+      beschreibung,zauberKurzInfo52:info||null,
       dynamischerZauberstab48:{schema:1,zauberId:String(z.id||''),zauberName:z.name,
         art:o.art,klasse,grad:o.grad,zs,komponentenGM,werte,
         zauberBeschreibung:String(z.beschreibung||''),

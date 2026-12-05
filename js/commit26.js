@@ -91,11 +91,22 @@
     {id:"rk-koerperlos",label:"Berührung gegen Körperlose",modus:"koerperlos"}
   ];
 
+  function maxGeAusRuestung52(charakter){
+    const werte=(Array.isArray(charakter?.ausruestung)?charakter.ausruestung:[])
+      .filter(e=>e?.angelegt===true&&e?.gegenstand&&
+        (e.belegtePlaetze||[]).includes('Rüstung')&&
+        /^(Gewöhnliche|Magische) Rüstung$/.test(e.gegenstand.kategorie||''))
+      .map(e=>String(e.gegenstand.ruestungswerte?.['Max. GE-Bonus']??'').trim())
+      .filter(s=>/^[+]?\d+$/.test(s)).map(Number);
+    return werte.length?Math.min(...werte):null;
+  }
   function maxGeRk47(charakter){
+    if(!charakter)return null;
+    const automatisch=maxGeAusRuestung52(charakter);
+    if(automatisch!==null)return automatisch;
     const wert=charakter?.kampfwerte?.maxGeRk;
     return wert===null || wert==="" || typeof wert==="undefined"
-      ?null
-      :Math.max(0,ganzeZahl(wert));
+      ?null:Math.max(0,ganzeZahl(wert));
   }
 
   function begrenzterGeMod47(charakter,aufFalschemFuss=false){
@@ -491,6 +502,7 @@
           maxGeInput.addEventListener("change",()=>{
             const charakter=aktiverCharakter();
             if(!charakter) return;
+            if(maxGeAusRuestung52(charakter)!==null){aktualisiereAnsicht();return;}
             const roh=maxGeInput.value.trim();
             charakter.kampfwerte.maxGeRk=roh===""?null:Math.max(0,ganzeZahl(roh));
             maxGeInput.value=charakter.kampfwerte.maxGeRk===null
@@ -899,7 +911,9 @@
 
     const maxGeInput47=document.querySelector("[data-max-ge-rk47]");
     if(maxGeInput47){
-      maxGeInput47.disabled=!charakter;
+      const vonRuestung=maxGeAusRuestung52(charakter);
+      maxGeInput47.disabled=!charakter||vonRuestung!==null;
+      maxGeInput47.title=vonRuestung!==null?'Automatisch aus der getragenen Rüstung (max. GE +'+vonRuestung+'). Nach Ablegen wieder manuell einstellbar.':'Leer = keine Begrenzung. Negative GE-Modifikatoren bleiben bestehen.';
       maxGeInput47.value=!charakter || maxGeRk47(charakter)===null
         ?""
         :String(maxGeRk47(charakter));

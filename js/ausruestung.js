@@ -117,7 +117,7 @@
     const api=window.PF_ZG45;
     if(!api)return;
     const d=dialog(),el=d.querySelector('#ausruestungPergamentText625');
-    el.replaceChildren(text('h2',bestehend?'Trank / Öl bearbeiten':'Trank / Öl erschaffen'),text('p','Zauber suchen und die Herstellungsklasse auswählen.'));
+    el.replaceChildren(text('h2',bestehend?'Trank / Öl bearbeiten':'Trank / Öl erschaffen'),text('p','Zauber suchen; die günstigste mögliche Herstellung mit Magier/Hexenmeister, Kleriker oder Druide wird automatisch gewählt.'));
     const info=text('p','Zauberdaten werden geladen …','ausr-hinweis');el.append(info);
     if(!d.open)d.showModal();
     let daten;
@@ -132,7 +132,7 @@
     };
     const suche=feld('Zauber suchen','input');suche.placeholder='Deutscher oder englischer Name';
     const zauberWahl=feld('Zauber');
-    const klasseWahl=feld('Klasse und Zaubergrad');
+    const klasseWahl=feld('Automatische Mindestklasse / Grad');klasseWahl.parentElement.hidden=true;
     const zsWahl=feld('Zauberstufe des Gegenstandes (ZS)');
     const komponente=feld('Zusätzliche verbrauchte Materialkomponenten (GM)','input');
     komponente.type='number';komponente.min='0';komponente.step='0.01';komponente.value='0';
@@ -171,10 +171,11 @@
         const data=g.dynamischerTrank45;
         ausgabe.replaceChildren(text('h3',g.name));
         const dl=document.createElement('dl');
-        for(const [k,v] of [['Grad',data.grad],['ZS',g.zs],['Preis',formatGm638(g.preis_gm)+' GM'],
+        for(const [k,v] of [['Herstellung',data.klasse+' · Grad '+data.grad],['Grad',data.grad],['ZS',g.zs],['Preis',formatGm638(g.preis_gm)+' GM'],
           ['Erschaf. Kosten',formatGm638(g.erschaffungskosten_gm)+' GM'],...data.werte])
           dl.append(text('dt',k),text('dd',v));
         ausgabe.append(dl);
+        zauberwerteVorschau52(ausgabe,z,zs,g);
         if(data.hinweis)ausgabe.append(text('small',data.hinweis,'ausr-hinweis'));
         speichern.disabled=false;
       }catch(err){speichern.disabled=true;ausgabe.replaceChildren(text('p',err.message,'ausr-konfig-meldung'));}
@@ -187,15 +188,17 @@
       ergebnis();
     };
     const setKlasse=(ausgang=null,zs=null)=>{
-      const z=aktive(),opts=z?api.optionen(z):[];
-      auswahl(klasseWahl,opts.map(o=>[o.klasse+'::'+o.grad,o.klasse+' (Grad '+o.grad+', min. ZS '+o.zs+')']),ausgang||'');
+      const z=aktive(),alt=z?api.optionen(z):[],auto=window.PF_ZG52?.minimal(z,api);
+      const ausAlt=alt.find(o=>o.klasse+'::'+o.grad===ausgang);
+      const o=(initial&&ausAlt)?ausAlt:auto,opts=o?[o]:[];
+      auswahl(klasseWahl,opts.map(v=>[v.klasse+'::'+v.grad,v.klasse+' (Grad '+v.grad+', min. ZS '+v.zs+')']));
       if(!opts.length)klasseWahl.replaceChildren();
       setZs(zs);
     };
     const setZauber=(ausgang=null)=>{
       const term=norm(suche.value.trim());
       const matches=term?daten.filter(z=>
-        (norm(z.name)+' '+norm(z.name_en)).includes(term)&&api.eignung(z).ok
+        (norm(z.name)+' '+norm(z.name_en)).includes(term)&&api.eignung(z).ok&&!!window.PF_ZG52?.minimal(z,api)
       ).slice(0,100):[];
       // Ein bereits konfigurierter Zauber bleibt auch bei leerer Suche sichtbar.
       if(ausgang&&!matches.some(z=>String(z.id)===ausgang)&&byId.has(ausgang))matches.unshift(byId.get(ausgang));
@@ -216,11 +219,28 @@
     }else setZauber();
   }
 
+  function zauberwerteVorschau52(el,z,zs,gegenstand=null){
+    if(!z || !window.PF_ZG52)return;
+    const info=window.PF_ZG52.daten(z,zs);
+    el.append(text('h4','Zauber – Kurzbeschreibung'),text('p',info.kurz,'zauber-pergament-beschreibung-600'));
+    const details=document.createElement('details');details.className='ausr-schrift-beschreibung47';
+    const dl=document.createElement('dl');
+    for(const [k,v] of info.angaben)dl.append(text('dt',k),text('dd',v));
+    details.append(text('summary','Zauberwerte / weitere Angaben'),dl);el.append(details);
+    if(gegenstand?.dynamischeSchriftrolle46||gegenstand?.dynamischerZauberstab48){
+      const hint=window.PF_ZG52.nutzung(aktiverCharakter(),gegenstand,z);
+      if(hint)el.append(text('p',hint,'ausr-hinweis'));
+    }
+    const volle=document.createElement('details');volle.className='ausr-schrift-beschreibung47';
+    volle.append(text('summary','Vollständige Zauberbeschreibung'),text('p',z.beschreibung||'Noch nicht erfasst.','zauber-pergament-beschreibung-600'));
+    el.append(volle);
+  }
+
   // v0.61.46 – Schriftrollen: ein Zauber pro Eintrag; gleiche Varianten sind stapelbar.
   async function schriftrolleKonfigurieren(c,bestehend=null){
     const api=window.PF_ZG46;if(!api)return;
     const d=dialog(),el=d.querySelector('#ausruestungPergamentText625');
-    el.replaceChildren(text('h2',bestehend?'Schriftrolle bearbeiten':'Schriftrolle erschaffen'),text('p','Zauber, Herstellungsklasse und Gegenstands-ZS auswählen.'));
+    el.replaceChildren(text('h2',bestehend?'Schriftrolle bearbeiten':'Schriftrolle erschaffen'),text('p','Zauber suchen; minimale Herstellungsstufe wird automatisch bestimmt. Höhere Gegenstands-ZS bleiben auswählbar.'));
     const status=text('p','Zauberdaten werden geladen …','ausr-hinweis');el.append(status);
     if(!d.open)d.showModal();
     let daten;try{daten=await api.load();}catch(err){status.textContent=err.message;return;}
@@ -232,7 +252,7 @@
       l.append(i);wrap.append(l);return i;
     };
     const suche=feld('Zauber suchen','input');suche.placeholder='Deutscher oder englischer Name';
-    const zauber=feld('Zauber'),klasse=feld('Herstellungsklasse / Schriftrollenart'),zs=feld('Zauberstufe der Schriftrolle (ZS)');
+    const zauber=feld('Zauber'),klasse=feld('Automatische Mindestklasse / Grad'),zs=feld('Zauberstufe der Schriftrolle (ZS)');klasse.parentElement.hidden=true;
     const material=feld('Verbrauchte teure Materialkomponenten (GM)','input');material.type='number';material.min='0';material.step='0.01';material.value='0';
     const anzahl=feld('Anzahl der Schriftrollen','input');anzahl.type='number';anzahl.min='1';anzahl.max='9999';anzahl.step='1';anzahl.value='1';
     const vorschau=document.createElement('div');vorschau.className='ausr-schrift-vorschau46';wrap.append(vorschau);
@@ -269,10 +289,10 @@
         const x=g.dynamischeSchriftrolle46;
         vorschau.replaceChildren(text('h3',g.name));
         const dl=document.createElement('dl');
-        for(const [k,v] of [['Art',x.art],['Grad',x.grad],['ZS',g.zs],['Einzelpreis',formatGm638(g.preis_gm)+' GM'],
+        for(const [k,v] of [['Herstellung',x.klasse+' · Grad '+x.grad],['Art',x.art],['Grad',x.grad],['ZS',g.zs],['Einzelpreis',formatGm638(g.preis_gm)+' GM'],
           ['Erschaf. Kosten je Stück',formatGm638(g.erschaffungskosten_gm)+' GM'],['Gesamtpreis',formatGm638(g.preis_gm*menge)+' GM'],...x.werte])
           dl.append(text('dt',k),text('dd',v));
-        vorschau.append(dl);if(x.hinweis)vorschau.append(text('small',x.hinweis,'ausr-hinweis'));
+        vorschau.append(dl);zauberwerteVorschau52(vorschau,z,Number(zs.value),g);if(x.hinweis)vorschau.append(text('small',x.hinweis,'ausr-hinweis'));
         speichern.disabled=false;
       }catch(err){speichern.disabled=true;vorschau.replaceChildren(text('p',err.message,'ausr-konfig-meldung'));}
     };
@@ -282,12 +302,15 @@
     };
     const klasseAktualisieren=(wert=null,stufe=null)=>{
       const z=aktive(),opts=z?api.optionen(z):[];
-      wahl(klasse,opts.map(o=>[o.klasse+'::'+o.grad,o.klasse+' · '+o.art+' · Grad '+o.grad+' · min. ZS '+o.zs]),wert||'');
+      const auto=window.PF_ZG52?.minimal(z,api);
+      const alt=opts.find(o=>o.klasse+'::'+o.grad===wert);
+      const ausgewaehlt=(initial&&alt)?alt:auto;
+      wahl(klasse,ausgewaehlt?[[ausgewaehlt.klasse+'::'+ausgewaehlt.grad,ausgewaehlt.klasse+' · '+ausgewaehlt.art+' · Grad '+ausgewaehlt.grad]]:[]);
       zsAktualisieren(stufe);
     };
     const sucheAktualisieren=(wert=null)=>{
       const begriff=norm(suche.value.trim());
-      const found=begriff?daten.filter(z=>(norm(z.name)+' '+norm(z.name_en)).includes(begriff)&&api.optionen(z).length).slice(0,100):[];
+      const found=begriff?daten.filter(z=>(norm(z.name)+' '+norm(z.name_en)).includes(begriff)&&!!window.PF_ZG52?.minimal(z,api)).slice(0,100):[];
       if(wert&&!found.some(z=>String(z.id)===wert)&&zauberById.has(wert))found.unshift(zauberById.get(wert));
       wahl(zauber,found.map(z=>[String(z.id),z.name+(z.name_en?' / '+z.name_en:'')]),wert||'');
       if(!found.length)zauber.replaceChildren(new Option(begriff?'Kein verfügbarer Zauber gefunden':'Bitte Suchbegriff eingeben',''));
@@ -307,7 +330,7 @@
     const api=window.PF_ZG48;if(!api)return;
     const d=dialog(),el=d.querySelector('#ausruestungPergamentText625');
     el.replaceChildren(text('h2',bestehend?'Zauberstab bearbeiten':'Zauberstab erschaffen / erwerben'),
-      text('p','Zauber, Herstellungsklasse, Zauberstufe und vorhandene Ladungen auswählen.'));
+      text('p','Zauber suchen; minimale Herstellungsstufe wird automatisch bestimmt. Höhere ZS und Ladungen bleiben wählbar.'));
     const status=text('p','Zauberdaten werden geladen …','ausr-hinweis');el.append(status);
     if(!d.open)d.showModal();
     let daten;try{daten=await api.load();}catch(err){status.textContent=err.message;return;}
@@ -319,7 +342,7 @@
       l.append(i);wrap.append(l);return i;
     };
     const suche=feld('Zauber suchen','input');suche.placeholder='Deutscher oder englischer Name';
-    const zauber=feld('Zauber'),klasse=feld('Herstellungsklasse'),zs=feld('Zauberstufe des Zauberstabes (ZS)');
+    const zauber=feld('Zauber'),klasse=feld('Automatische Mindestklasse / Grad'),zs=feld('Zauberstufe des Zauberstabes (ZS)');klasse.parentElement.hidden=true;
     const material=feld('Verbrauchte teure Materialkomponenten je Ladung (GM)','input');
     material.type='number';material.min='0';material.step='0.01';material.value='0';
     const ladungen=feld(bestehend?'Verbleibende Ladungen (0–50)':'Verbleibende Ladungen bei Erwerb / Fund (1–50)','input');
@@ -358,12 +381,13 @@
         const db=g.dynamischerZauberstab48;
         vorschau.replaceChildren(text('h3',g.name));
         const dl=document.createElement('dl');
-        for(const [k,v] of [['Art',db.art],['Grad',db.grad],['ZS',g.zs],['Ladungen',db.ladungen+' / 50'],
+        for(const [k,v] of [['Herstellung',db.klasse+' · Grad '+db.grad],['Art',db.art],['Grad',db.grad],['ZS',g.zs],['Ladungen',db.ladungen+' / 50'],
           ['Kaufwert (verbleibende Ladungen)',formatGm638(g.preis_gm)+' GM'],
           ['Vollpreis (50 Ladungen)',formatGm638(db.vollpreisGM)+' GM'],
           ['Erschaf. Kosten (nur 50 Ladungen)',formatGm638(db.vollErschaffungskostenGM)+' GM'],
           ...db.werte])dl.append(text('dt',k),text('dd',v));
         vorschau.append(dl);
+        zauberwerteVorschau52(vorschau,z,Number(zs.value),g);
         if(db.hinweis)vorschau.append(text('small',db.hinweis,'ausr-hinweis'));
         speichern.disabled=false;
       }catch(err){speichern.disabled=true;vorschau.replaceChildren(text('p',err.message,'ausr-konfig-meldung'));}
@@ -374,12 +398,15 @@
     };
     const klasseAktualisieren=(wert=null,stufe=null)=>{
       const z=aktive(),opts=z?api.optionen(z):[];
-      wahl(klasse,opts.map(o=>[o.klasse+'::'+o.grad,o.klasse+' · '+o.art+' · Grad '+o.grad+' · min. ZS '+o.zs]),wert||'');
+      const auto=window.PF_ZG52?.minimal(z,api);
+      const alt=opts.find(o=>o.klasse+'::'+o.grad===wert);
+      const ausgewaehlt=(initial&&alt)?alt:auto;
+      wahl(klasse,ausgewaehlt?[[ausgewaehlt.klasse+'::'+ausgewaehlt.grad,ausgewaehlt.klasse+' · '+ausgewaehlt.art+' · Grad '+ausgewaehlt.grad]]:[]);
       zsAktualisieren(stufe);
     };
     const sucheAktualisieren=(wert=null)=>{
       const begriff=norm(suche.value.trim());
-      const found=begriff?daten.filter(z=>(norm(z.name)+' '+norm(z.name_en)).includes(begriff)&&api.optionen(z).length).slice(0,100):[];
+      const found=begriff?daten.filter(z=>(norm(z.name)+' '+norm(z.name_en)).includes(begriff)&&!!window.PF_ZG52?.minimal(z,api)).slice(0,100):[];
       if(wert&&!found.some(z=>String(z.id)===wert)&&byId.has(wert))found.unshift(byId.get(wert));
       wahl(zauber,found.map(z=>[String(z.id),z.name+(z.name_en?' / '+z.name_en:'')]),wert||'');
       if(!found.length)zauber.replaceChildren(new Option(begriff?'Kein verfügbarer Zauber gefunden':'Bitte Suchbegriff eingeben',''));
@@ -431,6 +458,7 @@
         const dl=document.createElement('dl');dl.append(text('dt','Berechnete ZS'),text('dd',zs));
         for(const [k,v] of werte)dl.append(text('dt',k),text('dd',v));
         ausgabe.replaceChildren(dl);
+        if(zauber)zauberwerteVorschau52(ausgabe,zauber,zs,e.gegenstand);
         if(!werte.some(([k])=>!['Dauer','Reichweite'].includes(k)))ausgabe.append(text('small','Weitere Zauberwirkungen sind nicht automatisch aufgelöst.','ausr-hinweis'));
       };
       const speichern=()=>{
@@ -841,6 +869,33 @@
     }).catch(()=>{inhalt.textContent='Zauberbeschreibung konnte nicht geladen werden.';});
   }
 
+  function zauberDetails52(el,x){
+    const db=x.dynamischerTrank45||x.dynamischeSchriftrolle46||x.dynamischerZauberstab48;
+    if(!db||!window.PF_ZG52)return;
+    const marker=document.createElement('div');el.append(marker);
+    const rendern=z=>{
+      if(!marker.isConnected)return;
+      marker.replaceChildren();
+      const info=z?window.PF_ZG52.daten(z,Number(db.zs||x.zs)||1):x.zauberKurzInfo52;
+      if(info){
+        marker.append(text('h3','Zauber – Kurzbeschreibung'),text('p',info.kurz||'–','zauber-pergament-beschreibung-600'));
+        const dl=document.createElement('dl');
+        for(const [k,v] of info.angaben||[])dl.append(text('dt',k),text('dd',v));
+        marker.append(text('h3','Zauberangaben'),dl);
+      }
+      if(x.dynamischeSchriftrolle46||x.dynamischerZauberstab48){
+        const t=window.PF_ZG52.nutzung(aktiverCharakter(),x,z);
+        if(t)marker.append(text('p','Hinweis – Magischen Gegenstand benutzen: '+t,'ausr-hinweis'));
+      }
+    };
+    // Bei früher angefertigten Gegenständen ergänzt das Zauberlexikon die Angaben.
+    rendern(null);
+    window.PF_ZG46.load().then(daten=>{
+      const z=daten.find(v=>db.zauberId&&String(v.id)===String(db.zauberId))||daten.find(v=>v.name===db.zauberName);
+      if(z)rendern(z);
+    }).catch(()=>{});
+  }
+
   function zeigeGegenstand(x, hinzufuegen = true, inventarEintrag = null) {
     const d = dialog();
     const el = d.querySelector('#ausruestungPergamentText625');
@@ -918,7 +973,9 @@
     el.append(text('h3', 'Beschreibung'));
     el.append(text('p', x.beschreibung || 'Noch nicht erfasst.', 'zauber-pergament-beschreibung-600'));
     if(x.dynamischeSchriftrolle46) schriftBeschreibung47(el,x.dynamischeSchriftrolle46);
+    if(x.dynamischerTrank45) schriftBeschreibung47(el,x.dynamischerTrank45);
     if(x.dynamischerZauberstab48) schriftBeschreibung47(el,x.dynamischerZauberstab48);
+    zauberDetails52(el,x);
     if (x.pruefstatus) el.append(text('p', x.pruefstatus, 'ausr-pruefung'));
     el.append(text('h3','Boni und Modifikatoren'));
     const boni=gegenstandsBoni(x);

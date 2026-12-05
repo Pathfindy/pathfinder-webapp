@@ -81,6 +81,7 @@
     const grund=(o.grad||.5)*zs*25;
     const preis=runde(grund+komponentenGM),kosten=runde(grund/2+komponentenGM);
     const werte=wirkungen(z,zs);
+    const info=window.PF_ZG52?.daten(z,zs);
     const beschreibung=werte.map(([k,v])=>k+': '+v).join(' · ')||'Keine automatisch berechenbaren Zahlenwerte vorhanden.';
     return {
       id:'schriftrolle46-'+String(z.id||norm(z.name))+'-'+klasse+'-'+zs,
@@ -89,7 +90,7 @@
       einzelgewicht_pfd:0,gewicht:'0 Pfd.',zs,
       aura:'',quelle:z.regelwerk?String(z.regelwerk):'Zauberdatenbank',eigen:true,
       erschaffungsvoraussetzungen:'Schriftrolle anfertigen (ZS mindestens 1); '+z.name+' ('+klasse+', Grad '+o.grad+', '+o.art+')',
-      beschreibung,
+      beschreibung,zauberKurzInfo52:info||null,
       dynamischeSchriftrolle46:{schema:1,zauberId:String(z.id||''),zauberName:z.name,
         art:o.art,klasse,grad:o.grad,zs,komponentenGM,werte,zauberBeschreibung:String(z.beschreibung||''),
         hinweis:werte.some(([k])=>!['Dauer','Reichweite'].includes(k))?'':'Weitere Zauberwirkungen sind nicht automatisch aufgelöst.'}
