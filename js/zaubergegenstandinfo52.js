@@ -49,7 +49,7 @@
       ['Wirkungsdauer',d?`${d} (ZS ${zs})`:dauer],
       ['Rettungswurf',rettungswurf(z)],['Zauberresistenz',zauberresistenz(z,zs)]
     ];
-    return {kurz:kurz(z),angaben:werk,zauberBeschreibung:String(z?.beschreibung||'')};
+    return {angaben:werk,zauberBeschreibung:String(z?.beschreibung||'')};
   }
   const gleicheKlasse=(a,b)=>norm(a)===norm(b)||({'druiden':'druide','hexen':'hexe','barden':'barde'})[norm(a)]===norm(b);
   function nutzung(c,gegenstand,z){
@@ -58,19 +58,13 @@
     if(!scroll&&!wand)return '';
     const eig=scroll?gegenstand.dynamischeSchriftrolle46:gegenstand.dynamischerZauberstab48;
     const zs=Number(eig.zs||gegenstand.zs)||1,grad=Number(eig.grad)||0;
-    const klasseneintraege=(Array.isArray(c?.klassen)?c.klassen:[]).filter(k=>Number(k.stufe)>0);
+    if(!c||!z)return '';
+    const klasseneintraege=(Array.isArray(c.klassen)?c.klassen:[]).filter(k=>Number(k.stufe)>0);
     const verf=window.PF_ZG46?.optionen?.(z)||[];
     const passend=klasseneintraege.some(k=>verf.some(o=>gleicheKlasse(o.klasse,k.name)&&(!scroll||o.art===eig.art)));
-    if(wand){
-      const status=!c?'':passend?'Zauber steht auf einer deiner Klassenlisten; ohne Fertigkeitswurf nutzbar, sobald die Klasse über Zauberwirken verfügt. ':'Zauber nicht auf einer vorhandenen Klassenliste: '; 
-      return `${status}SG 20 auf Magischen Gegenstand benutzen, falls die Zauberauslösung nicht über die eigene Klassenzauberliste erlaubt ist.`;
-    }
-    let t=(!c?'':passend?'Passende Klassenzauberliste vorhanden; Attribut und ZS dennoch prüfen. ':'Keine passende arkane/göttliche Klassenzauberliste gefunden. ')+
-      `Schriftrolle mit Magischen Gegenstand benutzen aktivieren: SG ${20+zs} (20 + ZS ${zs}), falls die reguläre Benutzung nicht möglich ist. `+
-      `Schriftrolle entziffern: Zauberkunde SG ${20+grad} oder Magischen Gegenstand benutzen SG ${25+grad} (alternativ Magie lesen). `+
-      `Erforderliches Zauberattribut: mindestens ${10+grad}; fehlt es, kann ein zusätzlicher Wurf auf Magischen Gegenstand benutzen (SG ${25+grad}) erforderlich sein.`;
-    if(passend)t+=` Bei niedrigerer eigener ZS: ZS-Wurf gegen SG ${zs+1} erforderlich.`;
-    return t;
+    if(passend)return '';
+    return `Magischen Gegenstand benutzen: SG ${wand?20:20+zs}`;
+
   }
   window.PF_ZG52=Object.freeze({minimal,daten,nutzung,kurz});
 })();

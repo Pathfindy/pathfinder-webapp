@@ -172,11 +172,11 @@
         ausgabe.replaceChildren(text('h3',g.name));
         const dl=document.createElement('dl');
         for(const [k,v] of [['Herstellung',data.klasse+' · Grad '+data.grad],['Grad',data.grad],['ZS',g.zs],['Preis',formatGm638(g.preis_gm)+' GM'],
-          ['Erschaf. Kosten',formatGm638(g.erschaffungskosten_gm)+' GM'],...data.werte])
+          ['Erschaf. Kosten',formatGm638(g.erschaffungskosten_gm)+' GM']])
           dl.append(text('dt',k),text('dd',v));
         ausgabe.append(dl);
         zauberwerteVorschau52(ausgabe,z,zs,g);
-        if(data.hinweis)ausgabe.append(text('small',data.hinweis,'ausr-hinweis'));
+
         speichern.disabled=false;
       }catch(err){speichern.disabled=true;ausgabe.replaceChildren(text('p',err.message,'ausr-konfig-meldung'));}
     };
@@ -219,21 +219,21 @@
     }else setZauber();
   }
 
-  function zauberwerteVorschau52(el,z,zs,gegenstand=null){
-    if(!z || !window.PF_ZG52)return;
-    const info=window.PF_ZG52.daten(z,zs);
-    el.append(text('h4','Zauber – Kurzbeschreibung'),text('p',info.kurz,'zauber-pergament-beschreibung-600'));
-    const details=document.createElement('details');details.className='ausr-schrift-beschreibung47';
+  function zauberangaben53(el,info,werte=[]){
     const dl=document.createElement('dl');
-    for(const [k,v] of info.angaben)dl.append(text('dt',k),text('dd',v));
-    details.append(text('summary','Zauberwerte / weitere Angaben'),dl);el.append(details);
-    if(gegenstand?.dynamischeSchriftrolle46||gegenstand?.dynamischerZauberstab48){
-      const hint=window.PF_ZG52.nutzung(aktiverCharakter(),gegenstand,z);
-      if(hint)el.append(text('p',hint,'ausr-hinweis'));
-    }
-    const volle=document.createElement('details');volle.className='ausr-schrift-beschreibung47';
-    volle.append(text('summary','Vollständige Zauberbeschreibung'),text('p',z.beschreibung||'Noch nicht erfasst.','zauber-pergament-beschreibung-600'));
-    el.append(volle);
+    const angaben=new Map(info?.angaben||[]);
+    for(const [k,v] of werte)angaben.set(k==='Dauer'?'Wirkungsdauer':k,v);
+    for(const [k,v] of angaben)dl.append(text('dt',k),text('dd',v));
+    el.append(dl);
+  }
+  function zauberwerteVorschau52(el,z,zs,gegenstand=null,werte=null){
+    if(!z || !window.PF_ZG52)return;
+    const db=gegenstand?.dynamischerTrank45||gegenstand?.dynamischeSchriftrolle46||gegenstand?.dynamischerZauberstab48;
+    el.append(text('h3','Beschreibung'));
+    zauberangaben53(el,window.PF_ZG52.daten(z,zs),werte||db?.werte||[]);
+    schriftBeschreibung47(el,{zauberBeschreibung:z.beschreibung,zauberId:String(z.id||''),zauberName:z.name});
+    const hint=window.PF_ZG52.nutzung(aktiverCharakter(),gegenstand,z);
+    if(hint)el.append(text('p',hint,'ausr-nutzung53'));
   }
 
   // v0.61.46 – Schriftrollen: ein Zauber pro Eintrag; gleiche Varianten sind stapelbar.
@@ -290,9 +290,9 @@
         vorschau.replaceChildren(text('h3',g.name));
         const dl=document.createElement('dl');
         for(const [k,v] of [['Herstellung',x.klasse+' · Grad '+x.grad],['Art',x.art],['Grad',x.grad],['ZS',g.zs],['Einzelpreis',formatGm638(g.preis_gm)+' GM'],
-          ['Erschaf. Kosten je Stück',formatGm638(g.erschaffungskosten_gm)+' GM'],['Gesamtpreis',formatGm638(g.preis_gm*menge)+' GM'],...x.werte])
+          ['Erschaf. Kosten je Stück',formatGm638(g.erschaffungskosten_gm)+' GM'],['Gesamtpreis',formatGm638(g.preis_gm*menge)+' GM']])
           dl.append(text('dt',k),text('dd',v));
-        vorschau.append(dl);zauberwerteVorschau52(vorschau,z,Number(zs.value),g);if(x.hinweis)vorschau.append(text('small',x.hinweis,'ausr-hinweis'));
+        vorschau.append(dl);zauberwerteVorschau52(vorschau,z,Number(zs.value),g);
         speichern.disabled=false;
       }catch(err){speichern.disabled=true;vorschau.replaceChildren(text('p',err.message,'ausr-konfig-meldung'));}
     };
@@ -384,11 +384,10 @@
         for(const [k,v] of [['Herstellung',db.klasse+' · Grad '+db.grad],['Art',db.art],['Grad',db.grad],['ZS',g.zs],['Ladungen',db.ladungen+' / 50'],
           ['Kaufwert (verbleibende Ladungen)',formatGm638(g.preis_gm)+' GM'],
           ['Vollpreis (50 Ladungen)',formatGm638(db.vollpreisGM)+' GM'],
-          ['Erschaf. Kosten (nur 50 Ladungen)',formatGm638(db.vollErschaffungskostenGM)+' GM'],
-          ...db.werte])dl.append(text('dt',k),text('dd',v));
+          ['Erschaf. Kosten (nur 50 Ladungen)',formatGm638(db.vollErschaffungskostenGM)+' GM']])dl.append(text('dt',k),text('dd',v));
         vorschau.append(dl);
         zauberwerteVorschau52(vorschau,z,Number(zs.value),g);
-        if(db.hinweis)vorschau.append(text('small',db.hinweis,'ausr-hinweis'));
+
         speichern.disabled=false;
       }catch(err){speichern.disabled=true;vorschau.replaceChildren(text('p',err.message,'ausr-konfig-meldung'));}
     };
@@ -436,7 +435,6 @@
         (await api.load()).find(z=>z.name===db.zauberName);
       if(!d.open)return;
       status.remove();
-      schriftBeschreibung47(el,db);
       const box=document.createElement('div');box.className='ausr-schrift-einsatz46';el.append(box);
       const modus=(e.schriftrolleBerechnung46?.modus==='anwender')?'anwender':'gegenstand';
       const label=text('label','Wirkungsberechnung:','ausr-eigen-feld'),select=document.createElement('select');
@@ -456,9 +454,9 @@
         if(zs===null){ausgabe.replaceChildren(text('p','Keine passende Zauberklasse mit nutzbarer Zauberstufe vorhanden.','ausr-hinweis'));return;}
         const werte=select.value==='gegenstand'?db.werte:(zauber?api.wirkungen(zauber,zs):[]);
         const dl=document.createElement('dl');dl.append(text('dt','Berechnete ZS'),text('dd',zs));
-        for(const [k,v] of werte)dl.append(text('dt',k),text('dd',v));
         ausgabe.replaceChildren(dl);
-        if(zauber)zauberwerteVorschau52(ausgabe,zauber,zs,e.gegenstand);
+        if(zauber)zauberwerteVorschau52(ausgabe,zauber,zs,e.gegenstand,werte);
+        else zauberangaben53(ausgabe,null,werte);
         if(!werte.some(([k])=>!['Dauer','Reichweite'].includes(k)))ausgabe.append(text('small','Weitere Zauberwirkungen sind nicht automatisch aufgelöst.','ausr-hinweis'));
       };
       const speichern=()=>{
@@ -872,27 +870,18 @@
   function zauberDetails52(el,x){
     const db=x.dynamischerTrank45||x.dynamischeSchriftrolle46||x.dynamischerZauberstab48;
     if(!db||!window.PF_ZG52)return;
-    const marker=document.createElement('div');el.append(marker);
+    const marker=document.createElement('div'),hinweis=document.createElement('div');el.append(marker);
+    schriftBeschreibung47(el,db);el.append(hinweis);
     const rendern=z=>{
-      if(!marker.isConnected)return;
-      marker.replaceChildren();
-      const info=z?window.PF_ZG52.daten(z,Number(db.zs||x.zs)||1):x.zauberKurzInfo52;
-      if(info){
-        marker.append(text('h3','Zauber – Kurzbeschreibung'),text('p',info.kurz||'–','zauber-pergament-beschreibung-600'));
-        const dl=document.createElement('dl');
-        for(const [k,v] of info.angaben||[])dl.append(text('dt',k),text('dd',v));
-        marker.append(text('h3','Zauberangaben'),dl);
-      }
-      if(x.dynamischeSchriftrolle46||x.dynamischerZauberstab48){
-        const t=window.PF_ZG52.nutzung(aktiverCharakter(),x,z);
-        if(t)marker.append(text('p','Hinweis – Magischen Gegenstand benutzen: '+t,'ausr-hinweis'));
-      }
+      marker.replaceChildren();hinweis.replaceChildren();
+      zauberangaben53(marker,z?window.PF_ZG52.daten(z,Number(db.zs||x.zs)||1):x.zauberKurzInfo52,db.werte||[]);
+      const t=window.PF_ZG52.nutzung(aktiverCharakter(),x,z);
+      if(t)hinweis.append(text('p',t,'ausr-nutzung53'));
     };
-    // Bei früher angefertigten Gegenständen ergänzt das Zauberlexikon die Angaben.
     rendern(null);
     window.PF_ZG46.load().then(daten=>{
       const z=daten.find(v=>db.zauberId&&String(v.id)===String(db.zauberId))||daten.find(v=>v.name===db.zauberName);
-      if(z)rendern(z);
+      if(z&&marker.isConnected)rendern(z);
     }).catch(()=>{});
   }
 
@@ -971,11 +960,8 @@
       } // Basis-Gegenstände mit auswählbaren Bonusstufen nicht unkonfiguriert hinzufügen.
     }
     el.append(text('h3', 'Beschreibung'));
-    el.append(text('p', x.beschreibung || 'Noch nicht erfasst.', 'zauber-pergament-beschreibung-600'));
-    if(x.dynamischeSchriftrolle46) schriftBeschreibung47(el,x.dynamischeSchriftrolle46);
-    if(x.dynamischerTrank45) schriftBeschreibung47(el,x.dynamischerTrank45);
-    if(x.dynamischerZauberstab48) schriftBeschreibung47(el,x.dynamischerZauberstab48);
-    zauberDetails52(el,x);
+    if(x.dynamischeSchriftrolle46||x.dynamischerTrank45||x.dynamischerZauberstab48)zauberDetails52(el,x);
+    else el.append(text('p', x.beschreibung || 'Noch nicht erfasst.', 'zauber-pergament-beschreibung-600'));
     if (x.pruefstatus) el.append(text('p', x.pruefstatus, 'ausr-pruefung'));
     el.append(text('h3','Boni und Modifikatoren'));
     const boni=gegenstandsBoni(x);
