@@ -55,16 +55,10 @@
     try{return await versuch;}catch(e){versuch=null;throw e;}
   }
   function minZS(klasse, grad) {
-    const typ=TYP[klasse], n=START[typ]?.[grad];
-    if(n===undefined)return null;
-    return typ==='vier'?n-3:n;
+    return window.PF_ZG46.minZS(klasse,grad);
   }
   function optionen(z) {
-    return Object.entries(z.klassen||{}).map(([key,value])=>{
-      const klasse=ALIASE[key]||key, grad=Number(value), zs=minZS(klasse,grad);
-      return {klasse,grad,zs};
-    }).filter(o=>Number.isInteger(o.grad)&&o.grad>=0&&o.grad<=3&&o.zs!==null&&o.zs>=1)
-      .sort((a,b)=>(a.grad||.5)*a.zs-(b.grad||.5)*b.zs||a.zs-b.zs||a.klasse.localeCompare(b.klasse,'de'));
+    return window.PF_ZG46.optionen(z).filter(o=>o.grad<=3);
   }
   function zielart(z) {
     const ziel=norm(z.ziel), rw=norm(z.reichweite);

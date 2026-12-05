@@ -9,7 +9,7 @@
   const runde = n => Math.round((n + Number.EPSILON) * 100) / 100;
   const fmt = n => Number(n).toLocaleString('de-DE',{maximumFractionDigits:2});
   const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('de');
-  const hilfe = 'Zauberstäbe enthalten genau einen Zauber bis Grad 4. Neu erschaffene Stäbe haben immer 50 Ladungen. Beim Kauf/Fund sind 1–50 verbleibende Ladungen möglich. Kostspielige verbrauchte Materialkomponenten je Anwendung bitte manuell erfassen.';
+  const hilfe = 'Zauberstäbe enthalten genau einen Zauber bis Grad 4. Neu erschaffene Stäbe haben immer 50 Ladungen. Beim Kauf/Fund sind 1–50 verbleibende Ladungen möglich. Bekannte Materialkosten werden vorgeschlagen; unklare Kosten bitte prüfen und manuell ergänzen.';
   const load = () => window.PF_ZG46.load();
   const optionen = z => window.PF_ZG46.optionen(z).filter(o => o.grad <= 4);
   function validiereLadungen(wert, min=0) {

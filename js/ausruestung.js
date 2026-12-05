@@ -113,11 +113,23 @@
   // 0.61.45: Dynamische Tränke und Öle; bewusst ohne automatische
   // Effekte, Abstreichen oder Zeitverwaltung. Jeder Gegenstand speichert
   // seine vollständig berechneten Werte als Teil des Charakterinventars.
+  function materialFeld58(feld){
+    const label=text('label','Materialkosten-Variante','ausr-eigen-feld'),wahl=document.createElement('select'),info=text('small','','ausr-hinweis');
+    label.append(wahl);feld.parentElement.after(label,info);label.hidden=true;
+    wahl.addEventListener('change',()=>{feld.value=wahl.value;feld.dispatchEvent(new Event('input'));});
+    let vorher;
+    return (z,initial)=>{const id=z?.id||z?.name;if(id===vorher)return;vorher=id;
+      const m=window.PF_ZG52.material58(z);info.textContent=z?m.hinweis:'';
+      wahl.replaceChildren(...m.werte.map(v=>new Option(formatGm638(v)+' GM',String(v))));label.hidden=m.werte.length<2;
+      feld.value=String(initial&&String(z?.id)===String(initial.zauberId)?initial.komponentenGM||0:m.werte[0]||0);
+      if(m.werte.includes(Number(feld.value)))wahl.value=feld.value;
+    };
+  }
   async function trankKonfigurieren(c, bestehend=null) {
     const api=window.PF_ZG45;
     if(!api)return;
     const d=dialog(),el=d.querySelector('#ausruestungPergamentText625');
-    el.replaceChildren(text('h2',bestehend?'Trank / Öl bearbeiten':'Trank / Öl erschaffen'),text('p','Zauber suchen; die günstigste mögliche Herstellung mit Magier/Hexenmeister, Kleriker oder Druide wird automatisch gewählt.'));
+    el.replaceChildren(text('h2',bestehend?'Trank / Öl bearbeiten':'Trank / Öl erschaffen'),text('p','Zauber suchen; die günstigste mögliche Herstellung aus allen zulässigen Zauberklassen wird automatisch gewählt.'));
     const info=text('p','Zauberdaten werden geladen …','ausr-hinweis');el.append(info);
     if(!d.open)d.showModal();
     let daten;
@@ -137,7 +149,7 @@
     const komponente=feld('Zusätzliche verbrauchte Materialkomponenten (GM)','input');
     komponente.type='number';komponente.min='0';komponente.step='0.01';komponente.value='0';
     const ausgabe=document.createElement('div');ausgabe.className='ausr-trank-vorschau45';wrap.append(ausgabe);
-    const hinweis=text('small','Zusätzliche Materialkosten werden nicht zuverlässig in der Zauberdatenbank erfasst. Falls der Zauber teure verbrauchte Komponenten hat, deren Kosten oben eintragen. Foki werden nicht verbraucht.','ausr-hinweis');wrap.append(hinweis);
+    const hinweis=text('small','Bekannte Materialkosten werden vorgeschlagen. Unklare Kosten bitte anhand des Zaubertexts prüfen. Foki werden nicht verbraucht.','ausr-hinweis');wrap.append(hinweis);
     const sicher=text('small','Nur Ziel, Zauberzeit und Grunddaten werden automatisch geprüft. Sonderfälle bitte mit der Zauberbeschreibung abgleichen. Der Gegenstand wirkt noch nicht automatisch auf Charakterwerte oder Zeit.','ausr-hinweis');wrap.append(sicher);
     const speichern=aktion(bestehend?'Änderung speichern':'Zur Ausrüstung hinzufügen',()=>{
       const z=byId.get(zauberWahl.value),o=klasseWahl.value.split('::');
@@ -156,6 +168,7 @@
     // Nicht sofort den gesamten Zauberkatalog als 1.280 Optionen darstellen.
     const byId=new Map(daten.map((z,i)=>[String(z.id||'user-'+i),z]));
     const initial=bestehend?.gegenstand?.dynamischerTrank45;
+    const materialSetzen=materialFeld58(komponente);
     const artFuer=z=>api.eignung(z).art;
     const aktive=()=>byId.get(zauberWahl.value);
     const auswahl=(select,eintraege,wert='')=>{
@@ -171,7 +184,7 @@
         const data=g.dynamischerTrank45;
         ausgabe.replaceChildren(text('h3',g.name));
         const dl=document.createElement('dl');
-        for(const [k,v] of [['Herstellung',data.klasse+' · Grad '+data.grad],['Grad',data.grad],['ZS',g.zs],['Preis',formatGm638(g.preis_gm)+' GM'],
+        for(const [k,v] of [['Herstellung',data.klasse+' · Grad '+data.grad],['Grad',data.grad],['ZS',g.zs],['Grundpreis',formatGm638(g.preis_gm-data.komponentenGM)+' GM'],['Materialkosten',formatGm638(data.komponentenGM)+' GM'],['Preis',formatGm638(g.preis_gm)+' GM'],
           ['Erschaf. Kosten',formatGm638(g.erschaffungskosten_gm)+' GM']])
           dl.append(text('dt',k),text('dd',v));
         ausgabe.append(dl);
@@ -188,7 +201,7 @@
       ergebnis();
     };
     const setKlasse=(ausgang=null,zs=null)=>{
-      const z=aktive(),alt=z?api.optionen(z):[],auto=window.PF_ZG52?.minimal(z,api);
+      const z=aktive();materialSetzen(z,initial);const alt=z?api.optionen(z):[],auto=window.PF_ZG52?.minimal(z,api);
       const ausAlt=alt.find(o=>o.klasse+'::'+o.grad===ausgang);
       const o=(initial&&ausAlt)?ausAlt:auto,opts=o?[o]:[];
       auswahl(klasseWahl,opts.map(v=>[v.klasse+'::'+v.grad,v.klasse+' (Grad '+v.grad+', min. ZS '+v.zs+')']));
@@ -261,6 +274,7 @@
     wrap.append(text('small','Die Zauberstufe und Zauberwirkungen folgen standardmäßig der Schriftrolle. Eine abweichende Hausregel kann anschließend im Gegenstand aktiviert werden. Die Nutzbarkeit durch den Charakter ist regelabhängig und wird nicht automatisch erzwungen.','ausr-hinweis'));
     const zauberById=new Map(daten.map((z,i)=>[String(z.id||'user-'+i),z]));
     const initial=bestehend?.gegenstand?.dynamischeSchriftrolle46;
+    const materialSetzen=materialFeld58(material);
     const aktive=()=>zauberById.get(zauber.value);
     const wahl=(sel,eintraege,wert='')=>{
       sel.replaceChildren(...eintraege.map(([v,label])=>new Option(label,v)));
@@ -290,7 +304,7 @@
         const x=g.dynamischeSchriftrolle46;
         vorschau.replaceChildren(text('h3',g.name));
         const dl=document.createElement('dl');
-        for(const [k,v] of [['Herstellung',x.klasse+' · Grad '+x.grad],['Art',x.art],['Grad',x.grad],['ZS',g.zs],['Einzelpreis',formatGm638(g.preis_gm)+' GM'],
+        for(const [k,v] of [['Herstellung',x.klasse+' · Grad '+x.grad],['Art',x.art],['Grad',x.grad],['ZS',g.zs],['Grundpreis',formatGm638(g.preis_gm-x.komponentenGM)+' GM'],['Materialkosten',formatGm638(x.komponentenGM)+' GM'],['Einzelpreis',formatGm638(g.preis_gm)+' GM'],
           ['Erschaf. Kosten je Stück',formatGm638(g.erschaffungskosten_gm)+' GM'],['Gesamtpreis',formatGm638(g.preis_gm*menge)+' GM']])
           dl.append(text('dt',k),text('dd',v));
         vorschau.append(dl);zauberwerteVorschau52(vorschau,z,Number(zs.value),g);
@@ -302,7 +316,7 @@
       wahl(zs,Array.from({length:31-min},(_,i)=>[String(min+i),'ZS '+(min+i)]),String(wert??min));aktualisiere();
     };
     const klasseAktualisieren=(wert=null,stufe=null)=>{
-      const z=aktive(),opts=z?api.optionen(z):[];
+      const z=aktive();materialSetzen(z,initial);const opts=z?api.optionen(z):[];
       const auto=window.PF_ZG52?.minimal(z,api);
       const alt=opts.find(o=>o.klasse+'::'+o.grad===wert);
       const ausgewaehlt=(initial&&alt)?alt:auto;
@@ -352,6 +366,7 @@
     const vorschau=document.createElement('div');vorschau.className='ausr-zauberstab-vorschau48';wrap.append(vorschau);
     const byId=new Map(daten.map((z,i)=>[String(z.id||'user-'+i),z]));
     const initial=bestehend?.gegenstand?.dynamischerZauberstab48;
+    const materialSetzen=materialFeld58(material);
     const aktive=()=>byId.get(zauber.value);
     const wahl=(sel,eintraege,wert='')=>{
       sel.replaceChildren(...eintraege.map(([v,label])=>new Option(label,v)));
@@ -384,7 +399,7 @@
         const dl=document.createElement('dl');
         for(const [k,v] of [['Herstellung',db.klasse+' · Grad '+db.grad],['Art',db.art],['Grad',db.grad],['ZS',g.zs],['Ladungen',db.ladungen+' / 50'],
           ['Kaufwert (verbleibende Ladungen)',formatGm638(g.preis_gm)+' GM'],
-          ['Vollpreis (50 Ladungen)',formatGm638(db.vollpreisGM)+' GM'],
+          ['Grundpreis (50 Ladungen)',formatGm638(db.vollpreisGM-50*db.komponentenGM)+' GM'],['Materialkosten (50 Ladungen)',formatGm638(50*db.komponentenGM)+' GM'],['Vollpreis (50 Ladungen)',formatGm638(db.vollpreisGM)+' GM'],
           ['Erschaf. Kosten (nur 50 Ladungen)',formatGm638(db.vollErschaffungskostenGM)+' GM']])dl.append(text('dt',k),text('dd',v));
         vorschau.append(dl);
         zauberwerteVorschau52(vorschau,z,Number(zs.value),g);
@@ -397,7 +412,7 @@
       wahl(zs,Array.from({length:31-min},(_,i)=>[String(min+i),'ZS '+(min+i)]),String(wert??min));aktualisiere();
     };
     const klasseAktualisieren=(wert=null,stufe=null)=>{
-      const z=aktive(),opts=z?api.optionen(z):[];
+      const z=aktive();materialSetzen(z,initial);const opts=z?api.optionen(z):[];
       const auto=window.PF_ZG52?.minimal(z,api);
       const alt=opts.find(o=>o.klasse+'::'+o.grad===wert);
       const ausgewaehlt=(initial&&alt)?alt:auto;

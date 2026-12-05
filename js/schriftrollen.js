@@ -9,15 +9,15 @@
     voll:[1,1,3,5,7,9,11,13,15,17],
     spontan9:[1,1,4,6,8,10,12,14,16,18],
     sechs:[1,1,4,7,10,13,16],
-    vier:[null,4,7,10,13]
+    vier:[null,4,7,10,13], blut:[null,4,7,10,13], arkanist:[1,1,4,6,8,10,12,14,16,18], pakt:[1,1,4,7,10,13,16]
   };
   const KLASSEN={
-    Antipaladin:['vier','göttlich'],Arkanist:['voll','arkan'],Barde:['sechs','arkan'],
-    Blutwüter:['vier','arkan'],Druide:['voll','göttlich'],Hexe:['voll','arkan'],
+    Antipaladin:['vier','göttlich'],Arkanist:['arkanist','arkan'],Barde:['sechs','arkan'],
+    Blutwüter:['blut','arkan'],Druide:['voll','göttlich'],Hexe:['voll','arkan'],
     Hexenmeister:['spontan9','arkan'],Inquisitor:['sechs','göttlich'],Jäger:['sechs','göttlich'],
     Kampfmagus:['sechs','arkan'],Kleriker:['voll','göttlich'],Kriegspriester:['sechs','göttlich'],
     Magier:['voll','arkan'],Mystiker:['spontan9','göttlich'],Paladin:['vier','göttlich'],
-    Paktmagier:['sechs','arkan'],Schamane:['voll','göttlich'],Skalde:['sechs','arkan'],
+    Paktmagier:['pakt','arkan'],Schamane:['voll','göttlich'],Skalde:['sechs','arkan'],
     Waldläufer:['vier','göttlich']
     // Alchemist/Ermittler: Extrakte sind keine üblichen Schriftrollenzauber.
   };
@@ -25,7 +25,7 @@
   const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('de');
   const runde=n=>Math.round((n+Number.EPSILON)*100)/100;
   const format=n=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:2});
-  const hilfe='Zusätzliche teure verbrauchte Materialkomponenten müssen bei Bedarf manuell erfasst werden. Foki werden nicht aufgebraucht.';
+  const hilfe='Bekannte Materialkosten werden vorgeschlagen; unklare Kosten bitte manuell ergänzen. Foki werden nicht aufgebraucht.';
   async function load(){return window.PF_ZG45.load();}
   function minZS(klasse,grad){
     const konfig=KLASSEN[klasse];if(!konfig||!Number.isInteger(grad)||grad<0||grad>9)return null;
@@ -33,7 +33,7 @@
   }
   function optionen(z){
     return Object.entries(z?.klassen||{}).map(([klasse0,grad0])=>{
-      const klasse=ALIASE[klasse0]||klasse0,grad=Number(grad0),zs=minZS(klasse,grad),art=KLASSEN[klasse]?.[1];
+      const klasse=ALIASE[klasse0]||klasse0,grad=grad0===null||grad0===''?NaN:Number(grad0),zs=minZS(klasse,grad),art=KLASSEN[klasse]?.[1];
       return {klasse,grad,zs,art};
     }).filter(o=>Number.isInteger(o.grad)&&o.grad>=0&&o.grad<=9&&o.zs!==null&&o.zs>=1)
       .sort((a,b)=>(a.grad||.5)*a.zs-(b.grad||.5)*b.zs||a.zs-b.zs||a.klasse.localeCompare(b.klasse,'de'));

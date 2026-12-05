@@ -3,7 +3,6 @@
  */
 (() => {
   'use strict';
-  const NUR_KLASSEN=['Magier','Hexenmeister','Kleriker','Druide'];
   const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('de');
   const leer=s=>s===null||s===undefined||!String(s).trim()||/^(?:-|–|—)$/u.test(String(s).trim());
   const anzeige=s=>leer(s)?'–':String(s).trim();
@@ -16,9 +15,21 @@
     return (ende>120?l.slice(0,ende):l)+' …';
   }
   function minimal(z,api){
-    const opts=(api?.optionen?.(z)||[]).filter(o=>NUR_KLASSEN.includes(o.klasse));
+    const opts=(api?.optionen?.(z)||[]);
     // Geringste Herstellungsstufe nach Preisformel, bei Gleichstand Grad und ZS.
-    return opts.sort((a,b)=>(a.grad||.5)*a.zs-(b.grad||.5)*b.zs||a.grad-b.grad||a.zs-b.zs||NUR_KLASSEN.indexOf(a.klasse)-NUR_KLASSEN.indexOf(b.klasse))[0]||null;
+    return opts.sort((a,b)=>(a.grad||.5)*a.zs-(b.grad||.5)*b.zs||a.grad-b.grad||a.zs-b.zs||a.klasse.localeCompare(b.klasse,'de'))[0]||null;
+  }
+  function material58(z){
+    const n=norm(z?.name).trim();
+    const fest={'schwacherer verbundeter aus den ebenen':500,'steinhaut':250,'weissagung':25,'unauffindbarkeit':50,'illusionsschrift':50,'glyphe der abwehr':200};
+    if(n==='genesung')return {werte:[100,1000],hinweis:'100 GM: normale Genesung; 1.000 GM: auch permanente negative Stufe.'};
+    if(n==='eidolongenesung')return {werte:[100,1000],hinweis:'Anwendungsvariante anhand Zaubertext wählen.'};
+    if(Object.hasOwn(fest,n))return {werte:[fest[n]],hinweis:'Materialkosten aus Regelangaben.'};
+    const k=String(z?.komponenten||'');
+    const m=k.match(/(?:^|,\s*)M\s*\(([^)]*)\)/i);
+    if(m){const hits=[...m[1].matchAll(/(\d[\d.]*)(?:,(\d+))?\s*GM\b/gi)];
+      if(hits.length===1&&!/\b(?:pro|je|oder|plus|siehe)\b/i.test(m[1]))return {werte:[Number(hits[0][1].replace(/\./g,''))+Number('0.'+(hits[0][2]||'0'))],hinweis:'Aus Komponentenangabe übernommen.'};}
+    return {werte:[],hinweis:'Materialkosten nicht eindeutig ermittelt; Zaubertext prüfen und ggf. manuell eintragen.'};
   }
   const fmt=n=>n.toLocaleString('de-DE',{maximumFractionDigits:3});
   function distanz(raw,zs,bereich=false){
@@ -85,5 +96,5 @@
     return `Magischen Gegenstand benutzen: SG ${wand?20:20+zs}`;
 
   }
-  window.PF_ZG52=Object.freeze({minimal,daten,nutzung,kurz,mitSG,distanz,dauer55});
+  window.PF_ZG52=Object.freeze({material58,minimal,daten,nutzung,kurz,mitSG,distanz,dauer55});
 })();
