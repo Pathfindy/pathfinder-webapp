@@ -44,7 +44,7 @@
     const vollpreis = runde(grund+zusatz);
     const vollkosten = runde(grund/2+zusatz);
     const werte=window.PF_ZG46.wirkungen(z,zs);
-    const info=window.PF_ZG52?.daten(z,zs);
+    const info=window.PF_ZG52?.daten(z,zs,o.grad);
     const beschreibung=werte.map(([k,v])=>k+': '+v).join(' · ') || 'Keine automatisch berechenbaren Zahlenwerte vorhanden.';
     const g={
       id:'zauberstab48-'+String(z.id||norm(z.name))+'-'+klasse+'-'+zs,

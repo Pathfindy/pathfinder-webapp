@@ -148,7 +148,7 @@
     const preis=Math.round((grund+komponentenGM)*100)/100;
     const kosten=Math.round((grund/2+komponentenGM)*100)/100;
     const werte=wirkungen(z,zs);
-    const info=window.PF_ZG52?.daten(z,zs);
+    const info=window.PF_ZG52?.daten(z,zs,o.grad);
     const beschreibung=werte.map(([k,v])=>k+': '+v).join(' · ');
     const titel=(art==='Öl'?'Öl':'Trank')+': '+z.name;
     return {

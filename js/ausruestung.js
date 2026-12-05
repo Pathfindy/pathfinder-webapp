@@ -219,10 +219,11 @@
     }else setZauber();
   }
 
-  function zauberangaben53(el,info,werte=[]){
+  function zauberangaben53(el,info,werte=[],grad=null){
     const dl=document.createElement('dl');
     const angaben=new Map(info?.angaben||[]);
     for(const [k,v] of werte)angaben.set(k==='Dauer'?'Wirkungsdauer':k,v);
+    if(angaben.has('Rettungswurf'))angaben.set('Rettungswurf',window.PF_ZG52.mitSG(angaben.get('Rettungswurf'),grad));
     for(const [k,v] of angaben)dl.append(text('dt',k),text('dd',v));
     el.append(dl);
   }
@@ -230,7 +231,7 @@
     if(!z || !window.PF_ZG52)return;
     const db=gegenstand?.dynamischerTrank45||gegenstand?.dynamischeSchriftrolle46||gegenstand?.dynamischerZauberstab48;
     el.append(text('h3','Beschreibung'));
-    zauberangaben53(el,window.PF_ZG52.daten(z,zs),werte||db?.werte||[]);
+    zauberangaben53(el,window.PF_ZG52.daten(z,zs,db?.grad),werte||db?.werte||[],db?.grad);
     schriftBeschreibung47(el,{zauberBeschreibung:z.beschreibung,zauberId:String(z.id||''),zauberName:z.name});
     const hint=window.PF_ZG52.nutzung(aktiverCharakter(),gegenstand,z);
     if(hint)el.append(text('p',hint,'ausr-nutzung53'));
@@ -874,7 +875,7 @@
     schriftBeschreibung47(el,db);el.append(hinweis);
     const rendern=z=>{
       marker.replaceChildren();hinweis.replaceChildren();
-      zauberangaben53(marker,z?window.PF_ZG52.daten(z,Number(db.zs||x.zs)||1):x.zauberKurzInfo52,db.werte||[]);
+      zauberangaben53(marker,z?window.PF_ZG52.daten(z,Number(db.zs||x.zs)||1,db.grad):x.zauberKurzInfo52,db.werte||[],db.grad);
       const t=window.PF_ZG52.nutzung(aktiverCharakter(),x,z);
       if(t)hinweis.append(text('p',t,'ausr-nutzung53'));
     };
@@ -1332,7 +1333,7 @@
     root.innerHTML = '<p class="ausr-hinweis">Ausrüstungsdaten werden geladen …</p>';
     ladeversuch = (async () => {
       try {
-        const antwort = await fetch('data/ausruestung.json?v=61.49');
+        const antwort = await fetch('data/ausruestung.json?v=61.54');
         if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
         const daten = await antwort.json();
         if (!Array.isArray(daten.gegenstaende)) throw new Error('Ungültiges Datenformat');

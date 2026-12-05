@@ -81,7 +81,7 @@
     const grund=(o.grad||.5)*zs*25;
     const preis=runde(grund+komponentenGM),kosten=runde(grund/2+komponentenGM);
     const werte=wirkungen(z,zs);
-    const info=window.PF_ZG52?.daten(z,zs);
+    const info=window.PF_ZG52?.daten(z,zs,o.grad);
     const beschreibung=werte.map(([k,v])=>k+': '+v).join(' · ')||'Keine automatisch berechenbaren Zahlenwerte vorhanden.';
     return {
       id:'schriftrolle46-'+String(z.id||norm(z.name))+'-'+klasse+'-'+zs,

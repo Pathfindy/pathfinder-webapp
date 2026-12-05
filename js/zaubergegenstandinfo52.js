@@ -28,7 +28,7 @@
   }
   const RW={R:'Reflex',W:'Wille',Z:'Zähigkeit'};
   function rettungswurf(z){
-    const r=anzeige(z?.rettungswurf);if(r.length===1 && RW[r.toUpperCase()])return RW[r.toUpperCase()]+' (Wirkung siehe Zaubertext)';
+    const r=anzeige(z?.rettungswurf);if(z?.name==='Feuerball'&&/^R(?: ½)?$/.test(r))return 'Reflex, halbiert';if(r.length===1 && RW[r.toUpperCase()])return RW[r.toUpperCase()]+' (Wirkung siehe Zaubertext)';
     return r;
   }
   function zauberresistenz(z,zs){
@@ -39,7 +39,12 @@
   }
   const SCHULEN={Er:'Erkenntnismagie',Hv:'Hervorrufung',Vw:'Verwandlung',Be:'Beschwörung',Vz:'Verzauberung',Ba:'Bannmagie',Ne:'Nekromantie',Il:'Illusion',All:'Universale Magie'};
   const ZEIT={A:'1 Standard-Aktion',SA:'1 Schnelle Aktion',AA:'1 Augenblickliche Aktion'};
-  function daten(z,zs){
+  function mitSG(r,grad){
+    if(grad===null||grad===undefined||!Number.isInteger(Number(grad))||Number(grad)<0||Number(grad)>9)return r;
+    if(!/^(Reflex|Willen?|Wille|Zähigkeit|Ja\b|R(?:\s|$)|W(?:\s|$)|Z(?:\s|$))/i.test(r)||/\bSG\s*\d/i.test(r))return r;
+    return `${r} (SG ${10+Number(grad)+Math.floor(Number(grad)/2)})`;
+  }
+  function daten(z,zs,grad){
     const d=window.PF_ZG45?.dauer?.(z?.dauer,zs);
     const dauer=anzeige(z?.dauer);
     const werk=[
@@ -47,7 +52,7 @@
       ['Komponenten',anzeige(z?.komponenten)],['Reichweite',reichweite(z,zs)],
       ['Wirkungsbereich',anzeige(z?.wirkungsbereich)],['Ziel',anzeige(z?.ziel)],
       ['Wirkungsdauer',d?`${d} (ZS ${zs})`:dauer],
-      ['Rettungswurf',rettungswurf(z)],['Zauberresistenz',zauberresistenz(z,zs)]
+      ['Rettungswurf',mitSG(rettungswurf(z),grad)],['Zauberresistenz',zauberresistenz(z,zs)]
     ];
     return {angaben:werk,zauberBeschreibung:String(z?.beschreibung||'')};
   }
@@ -66,5 +71,5 @@
     return `Magischen Gegenstand benutzen: SG ${wand?20:20+zs}`;
 
   }
-  window.PF_ZG52=Object.freeze({minimal,daten,nutzung,kurz});
+  window.PF_ZG52=Object.freeze({minimal,daten,nutzung,kurz,mitSG});
 })();
