@@ -1,8 +1,8 @@
 {
-  "version": "0.61.51",
-  "stand": "2026-12-04",
+  "version": "0.61.54",
+  "stand": "2026-12-05",
   "quelle": "Ausrüstungskompendium, 2. Auflage",
-  "hinweis": "V0.61.29: Kapitel 1-2 ergänzt (gewöhnliche Waffen, Rüstungen, Reiseausrüstung, Werkzeuge, Dienstleistungen, Alchemie etc.). PDF-Extraktion und Tabellenerfassung nicht einzeln geprüft; englische Namen und Seiten bleiben überwiegend offen. Bestehende Datensätze unverändert übernommen. V0.61.49: Ionensteine und ausgewählte Ringvarianten ergänzt (ARK S. 168–175, 299). V0.61.50: Acht Ringvarianten und ausgewählte Ring- und Ionensteindetails ergänzt; übrige Einzelprüfung offen. V0.61.51: konservativer ARK-Titel-/Seitenabgleich für Ringe und wundersame Gegenstände; nur fehlende Felder ergänzt, Einzelprüfung offen.",
+  "hinweis": "V0.61.29: Kapitel 1-2 ergänzt (gewöhnliche Waffen, Rüstungen, Reiseausrüstung, Werkzeuge, Dienstleistungen, Alchemie etc.). PDF-Extraktion und Tabellenerfassung nicht einzeln geprüft; englische Namen und Seiten bleiben überwiegend offen. Bestehende Datensätze unverändert übernommen. V0.61.49: Ionensteine und ausgewählte Ringvarianten ergänzt (ARK S. 168–175, 299). V0.61.50: Acht Ringvarianten und ausgewählte Ring- und Ionensteindetails ergänzt; übrige Einzelprüfung offen. V0.61.51: konservativer ARK-Titel-/Seitenabgleich für Ringe und wundersame Gegenstände; nur fehlende Felder ergänzt, Einzelprüfung offen. V0.61.54: Drei gezielte Korrekturen anhand ARK S. 80, 106, 230.",
   "gegenstaende": [
     {
       "id": "ark29-0193",
@@ -255,10 +255,10 @@
       "preis_original": "3 GM",
       "zs": null,
       "aura": "",
-      "beschreibung": "Diese sehr kleinen und Pflanzen fressenden Primaten sind in vielen verschiedenen Lebensräumen heimisch, aber bevorzugt in warmen Wäldern und Dschungeln. Sie können Gegenstände von weniger als 1 Pfd. greifen und tragen. Gelegentlich werden sie als Vertraute eingesetzt. Nähere Informationen über Affen findest du im Monsterhandbuch. Diese großen, fliegenden Raubtiere werden gelegentlich zur Jagd eingesetzt, kosten aber so viel wie Reittiere. Nähere Informationen über diese Kreaturen findest du im Monsterhandbuch III.",
+      "beschreibung": "Diese sehr kleinen und Pflanzen fressenden Primaten sind in vielen verschiedenen Lebensräumen heimisch, aber bevorzugt in warmen Wäldern und Dschungeln. Sie können Gegenstände von weniger als 1 Pfd. greifen und tragen. Gelegentlich werden sie als Vertraute eingesetzt. Nähere Informationen über Affen findest du im Monsterhandbuch.",
       "erschaffungsvoraussetzungen": "",
       "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatisch aus dem deutschen Ausrüstungskompendium erfasst – Einzelprüfung offen",
+      "pruefstatus": "Beschreibung anhand ARK S. 80 abgegrenzt; übrige Felder nicht einzeln geprüft",
       "gewicht": "5 Pfd."
     },
     {
@@ -543,10 +543,10 @@
       "preis_original": "20 GM",
       "zs": null,
       "aura": "",
-      "beschreibung": "Die beiden sirupartigen Komponenten des Leims werden in zwei verschiedenen Flaschen aufbewahrt. Sobald man sie mischt und aushärten lässt, bilden sie eine starke Verbindung. Der Leim reicht aus, um ein Feld von 0,30 m Kantenlänge zu bestreichen, oder (Schwund, Spritzer und nicht fachgerechtes Vermischen mit eingerechnet) für bis zu 20 kleinere Anwendungen zu jeweils 12 Quadratzentimetern zu bestreichen. Nach 1 Minute bleibt der Leim haften und ist nach 1 Stunde vollständig ausgehärtet. Für das Zerreißen einer großen, geleimten Oberfläche (ein Feld mit mindestens 0,30 m Kantenlänge) muss man einen Stärkewurf gegen SG 20 ablegen, wenn der Leim bereits haftet, und gegen 25, wenn der Leim ausgehärtet ist. Für das Zerreißen einer kleinen, geleimten Oberfläche (weniger als ein Feld mit 0,30 m Kantenlänge) ist ein Stärkewurf gegen 15 für haftenden bzw. gegen 20 für ausgehärteten Leim nötig. Dieses sprudelnde, rotblaue Gel frisst sich durch Klebstoffe. Der Inhalt einer Phiole bedeckt ein einzelnes Feld mit 1,50 m Kantenlänge. Es zerstört normale Klebstoffe (wie Teer, Baumharz oder Leim) innerhalb einer einzigen Runde, benötigt jedoch 1W4+4 Runden, um mit stärkeren Klebstoffen fertig zu werden (zum Beispiel alchemistischer Leim, Verstrickungsbeutel, Spinnweben, usw.). Das Lösungsmittel wirkt nicht bei magischen Klebstoffen wie Ewiger Leim.",
+      "beschreibung": "Die beiden sirupartigen Komponenten des Leims werden in zwei verschiedenen Flaschen aufbewahrt. Sobald man sie mischt und aushärten lässt, bilden sie eine starke Verbindung. Der Leim reicht aus, um ein Feld von 0,30 m Kantenlänge zu bestreichen, oder (Schwund, Spritzer und nicht fachgerechtes Vermischen mit eingerechnet) für bis zu 20 kleinere Anwendungen zu jeweils 12 Quadratzentimetern zu bestreichen. Nach 1 Minute bleibt der Leim haften und ist nach 1 Stunde vollständig ausgehärtet. Für das Zerreißen einer großen, geleimten Oberfläche (ein Feld mit mindestens 0,30 m Kantenlänge) muss man einen Stärkewurf gegen SG 20 ablegen, wenn der Leim bereits haftet, und gegen 25, wenn der Leim ausgehärtet ist. Für das Zerreißen einer kleinen, geleimten Oberfläche (weniger als ein Feld mit 0,30 m Kantenlänge) ist ein Stärkewurf gegen 15 für haftenden bzw. gegen 20 für ausgehärteten Leim nötig.",
       "erschaffungsvoraussetzungen": "",
       "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatisch aus dem deutschen Ausrüstungskompendium erfasst – Einzelprüfung offen",
+      "pruefstatus": "Beschreibung anhand ARK S. 106 abgegrenzt; übrige Felder nicht einzeln geprüft",
       "gewicht": "½ Pfd."
     },
     {
@@ -788,19 +788,20 @@
     {
       "id": "ak-0028",
       "name": "Amulett der Natürlichen Rüstung",
-      "name_en": "",
+      "name_en": "Amulet of Natural Armor",
       "quelle_de": "Ausrüstungskompendium (2. Auflage)",
       "quelle_en": "Ultimate Equipment",
       "seite": 230,
       "kategorie": "Wundersamer Gegenstand",
       "ausruestungsplatz": "Hals",
       "preis_gm": null,
-      "zs": null,
-      "aura": "",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
+      "zs": 5,
+      "aura": "Schwache Verwandlung",
+      "beschreibung": "Verleiht einen Verbesserungsbonus von +1 bis +5 auf die natürliche Rüstung. Preis: 2.000 GM × Bonus²; Erschaffungskosten: 1.000 GM × Bonus².",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Rindenhaut; ZS des Erschaffers mindestens das Dreifache des Bonus.",
       "erschaffungskosten_gm": null,
-      "pruefstatus": "Indexeintrag – Details noch nicht geprüft"
+      "pruefstatus": "ARK S. 230 geprüft; Preis und Kosten variabel (Konfigurator)",
+      "gewicht": "–"
     },
     {
       "id": "ak-0029",
