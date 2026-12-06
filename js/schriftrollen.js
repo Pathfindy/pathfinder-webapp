@@ -31,13 +31,14 @@
     const konfig=KLASSEN[klasse];if(!konfig||!Number.isInteger(grad)||grad<0||grad>9)return null;
     const start=START[konfig[0]]?.[grad];return start==null?null:konfig[0]==='vier'?start-3:start;
   }
-  function optionen(z){
+  function roheOptionen(z){
     return Object.entries(z?.klassen||{}).map(([klasse0,grad0])=>{
       const klasse=ALIASE[klasse0]||klasse0,grad=grad0===null||grad0===''?NaN:Number(grad0),zs=minZS(klasse,grad),art=KLASSEN[klasse]?.[1];
       return {klasse,grad,zs,art};
     }).filter(o=>Number.isInteger(o.grad)&&o.grad>=0&&o.grad<=9&&o.zs!==null&&o.zs>=1)
       .sort((a,b)=>(a.grad||.5)*a.zs-(b.grad||.5)*b.zs||a.zs-b.zs||a.klasse.localeCompare(b.klasse,'de'));
   }
+  function optionen(z){return window.PF_PREIS59.optionen(z,roheOptionen(z),false);}
   // Nur bekannte, eindeutig stufenabhängige Grundwirkungen ergänzen.
   // Mythic/Legendär, Metamagie und Sondervarianten werden nicht ungeprüft übernommen.
   function wirkungen(z,zs){
@@ -88,7 +89,7 @@
       name:'Schriftrolle: '+z.name,name_en:'',kategorie:'Schriftrolle',ausruestungsplatz:'',
       preis_gm:preis,preis_original:format(preis)+' GM',erschaffungskosten_gm:kosten,
       einzelgewicht_pfd:0,gewicht:'0 Pfd.',zs,
-      aura:'',quelle:z.regelwerk?String(z.regelwerk):'Zauberdatenbank',eigen:true,
+      aura:'',quelle:o.tabelle?'ARK S. '+o.tabelle.page+' / Tabelle 7–'+o.tabelle.t:(z.regelwerk?String(z.regelwerk):'Zauberdatenbank'),eigen:true,
       erschaffungsvoraussetzungen:'Schriftrolle anfertigen (ZS mindestens 1); '+z.name+' ('+klasse+', Grad '+o.grad+', '+o.art+')',
       beschreibung,zauberKurzInfo52:info||null,
       dynamischeSchriftrolle46:{schema:1,zauberId:String(z.id||''),zauberName:z.name,
@@ -113,5 +114,5 @@
   function anwenderKlassen(c,z){
     return optionen(z).filter(o=>anwenderZS(c,o.klasse)!==null&&anwenderZS(c,o.klasse)>=o.zs);
   }
-  window.PF_ZG46=Object.freeze({load,optionen,minZS,berechne,wirkungen,kompatibel,anwenderZS,anwenderKlassen,hilfe});
+  window.PF_ZG46=Object.freeze({load,optionen,roheOptionen,minZS,berechne,wirkungen,kompatibel,anwenderZS,anwenderKlassen,hilfe});
 })();

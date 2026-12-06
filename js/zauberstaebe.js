@@ -11,7 +11,7 @@
   const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('de');
   const hilfe = 'Zauberstäbe enthalten genau einen Zauber bis Grad 4. Neu erschaffene Stäbe haben immer 50 Ladungen. Beim Kauf/Fund sind 1–50 verbleibende Ladungen möglich. Bekannte Materialkosten werden vorgeschlagen; unklare Kosten bitte prüfen und manuell ergänzen.';
   const load = () => window.PF_ZG46.load();
-  const optionen = z => window.PF_ZG46.optionen(z).filter(o => o.grad <= 4);
+  const optionen = z => window.PF_PREIS59.optionen(z,window.PF_ZG46.roheOptionen(z).filter(o => o.grad <= 4),true);
   function validiereLadungen(wert, min=0) {
     if (!Number.isInteger(wert) || wert < min || wert > 50) throw new Error('Ladungen müssen zwischen '+min+' und 50 liegen.');
     return wert;
@@ -52,7 +52,7 @@
       preis_gm:vollpreis,preis_original:fmt(vollpreis)+' GM',
       erschaffungskosten_gm:vollkosten,
       einzelgewicht_pfd:0,gewicht:'0 Pfd.',zs,
-      aura:'',quelle:z.regelwerk?String(z.regelwerk):'Zauberdatenbank',eigen:true,
+      aura:'',quelle:o.tabelle?'ARK S. '+o.tabelle.page+' / Tabelle 7–'+o.tabelle.t:(z.regelwerk?String(z.regelwerk):'Zauberdatenbank'),eigen:true,
       erschaffungsvoraussetzungen:'Zauberstab herstellen (ZS mindestens 5); '+z.name+' ('+klasse+', Grad '+o.grad+', '+o.art+'); nur mit 50 Ladungen erschaffbar',
       beschreibung,zauberKurzInfo52:info||null,
       dynamischerZauberstab48:{schema:1,zauberId:String(z.id||''),zauberName:z.name,

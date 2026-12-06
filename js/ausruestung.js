@@ -118,10 +118,10 @@
     label.append(wahl);feld.parentElement.after(label,info);label.hidden=true;
     wahl.addEventListener('change',()=>{feld.value=wahl.value;feld.dispatchEvent(new Event('input'));});
     let vorher;
-    return (z,initial)=>{const id=z?.id||z?.name;if(id===vorher)return;vorher=id;
-      const m=window.PF_ZG52.material58(z);info.textContent=z?m.hinweis:'';
+    return (z,initial,o,stab)=>{const id=(z?.id||z?.name)+'|'+(o?.klasse||'');if(id===vorher)return;vorher=id;
+      const tab=window.PF_PREIS59?.material(z,o,stab)||[];const m=tab.length?{werte:[...new Set(tab)],hinweis:'Materialkosten aus ARK-Tabellenpreis abgeleitet.'}:window.PF_ZG52.material58(z);info.textContent=z?m.hinweis:'';
       wahl.replaceChildren(...m.werte.map(v=>new Option(formatGm638(v)+' GM',String(v))));label.hidden=m.werte.length<2;
-      feld.value=String(initial&&String(z?.id)===String(initial.zauberId)?initial.komponentenGM||0:m.werte[0]||0);
+      feld.value=String(initial&&!o?.tabelle&&String(z?.id)===String(initial.zauberId)?initial.komponentenGM||0:m.werte[0]||0);
       if(m.werte.includes(Number(feld.value)))wahl.value=feld.value;
     };
   }
@@ -266,7 +266,7 @@
       l.append(i);wrap.append(l);return i;
     };
     const suche=feld('Zauber suchen','input');suche.placeholder='Deutscher oder englischer Name';
-    const zauber=feld('Zauber'),klasse=feld('Automatische Mindestklasse / Grad'),zs=feld('Zauberstufe der Schriftrolle (ZS)');klasse.parentElement.hidden=true;
+    const zauber=feld('Zauber'),klasse=feld('Schriftrollenart / Zaubergrad'),zs=feld('Zauberstufe der Schriftrolle (ZS)');klasse.parentElement.hidden=false;
     const material=feld('Verbrauchte teure Materialkomponenten (GM)','input');material.type='number';material.min='0';material.step='0.01';material.value='0';
     const anzahl=feld('Anzahl der Schriftrollen','input');anzahl.type='number';anzahl.min='1';anzahl.max='9999';anzahl.step='1';anzahl.value='1';
     const vorschau=document.createElement('div');vorschau.className='ausr-schrift-vorschau46';wrap.append(vorschau);
@@ -304,8 +304,8 @@
         const x=g.dynamischeSchriftrolle46;
         vorschau.replaceChildren(text('h3',g.name));
         const dl=document.createElement('dl');
-        for(const [k,v] of [['Herstellung',x.klasse+' · Grad '+x.grad],['Art',x.art],['Grad',x.grad],['ZS',g.zs],['Grundpreis',formatGm638(g.preis_gm-x.komponentenGM)+' GM'],['Materialkosten',formatGm638(x.komponentenGM)+' GM'],['Einzelpreis',formatGm638(g.preis_gm)+' GM'],
-          ['Erschaf. Kosten je Stück',formatGm638(g.erschaffungskosten_gm)+' GM'],['Gesamtpreis',formatGm638(g.preis_gm*menge)+' GM']])
+        for(const [k,v] of [['Herstellung',x.klasse+' · Grad '+x.grad],['Art',x.art],['Grad',x.grad],['ZS',g.zs],['Materialkosten',formatGm638(x.komponentenGM)+' GM'],['Einkaufspreis je Stück',formatGm638(g.preis_gm)+' GM'],
+          ['Erschaffungskosten je Stück',formatGm638(g.erschaffungskosten_gm)+' GM']])
           dl.append(text('dt',k),text('dd',v));
         vorschau.append(dl);zauberwerteVorschau52(vorschau,z,Number(zs.value),g);
         speichern.disabled=false;
@@ -313,14 +313,15 @@
     };
     const zsAktualisieren=(wert=null)=>{
       const z=aktive(),kl=klasse.value.split('::')[0],o=z&&api.optionen(z).find(x=>x.klasse===kl),min=o?.zs||1;
+      materialSetzen(z,initial,o,api===window.PF_ZG48);
       wahl(zs,Array.from({length:31-min},(_,i)=>[String(min+i),'ZS '+(min+i)]),String(wert??min));aktualisiere();
     };
     const klasseAktualisieren=(wert=null,stufe=null)=>{
-      const z=aktive();materialSetzen(z,initial);const opts=z?api.optionen(z):[];
+      const z=aktive();const opts=z?api.optionen(z):[];
       const auto=window.PF_ZG52?.minimal(z,api);
       const alt=opts.find(o=>o.klasse+'::'+o.grad===wert);
       const ausgewaehlt=(initial&&alt)?alt:auto;
-      wahl(klasse,ausgewaehlt?[[ausgewaehlt.klasse+'::'+ausgewaehlt.grad,ausgewaehlt.klasse+' · '+ausgewaehlt.art+' · Grad '+ausgewaehlt.grad]]:[]);
+      wahl(klasse,(opts.some(o=>o.tabelle)?opts:(ausgewaehlt?[ausgewaehlt]:[])).map(o=>[o.klasse+'::'+o.grad,o.art+' · Grad '+o.grad+(o.tabelle?' · ARK':' · berechnet')]),ausgewaehlt?ausgewaehlt.klasse+'::'+ausgewaehlt.grad:'');
       zsAktualisieren(stufe);
     };
     const sucheAktualisieren=(wert=null)=>{
@@ -357,7 +358,7 @@
       l.append(i);wrap.append(l);return i;
     };
     const suche=feld('Zauber suchen','input');suche.placeholder='Deutscher oder englischer Name';
-    const zauber=feld('Zauber'),klasse=feld('Automatische Mindestklasse / Grad'),zs=feld('Zauberstufe des Zauberstabes (ZS)');klasse.parentElement.hidden=true;
+    const zauber=feld('Zauber'),klasse=feld('Schriftrollenart / Zaubergrad'),zs=feld('Zauberstufe des Zauberstabes (ZS)');klasse.parentElement.hidden=false;
     const material=feld('Verbrauchte teure Materialkomponenten je Ladung (GM)','input');
     material.type='number';material.min='0';material.step='0.01';material.value='0';
     const ladungen=feld(bestehend?'Verbleibende Ladungen (0–50)':'Verbleibende Ladungen bei Erwerb / Fund (1–50)','input');
@@ -398,9 +399,9 @@
         vorschau.replaceChildren(text('h3',g.name));
         const dl=document.createElement('dl');
         for(const [k,v] of [['Herstellung',db.klasse+' · Grad '+db.grad],['Art',db.art],['Grad',db.grad],['ZS',g.zs],['Ladungen',db.ladungen+' / 50'],
-          ['Kaufwert (verbleibende Ladungen)',formatGm638(g.preis_gm)+' GM'],
-          ['Grundpreis (50 Ladungen)',formatGm638(db.vollpreisGM-50*db.komponentenGM)+' GM'],['Materialkosten (50 Ladungen)',formatGm638(50*db.komponentenGM)+' GM'],['Vollpreis (50 Ladungen)',formatGm638(db.vollpreisGM)+' GM'],
-          ['Erschaf. Kosten (nur 50 Ladungen)',formatGm638(db.vollErschaffungskostenGM)+' GM']])dl.append(text('dt',k),text('dd',v));
+          ['Einkaufspreis (Restladungen)',formatGm638(g.preis_gm)+' GM'],
+          ['Materialkosten (50 Ladungen)',formatGm638(50*db.komponentenGM)+' GM'],
+          ['Erschaffungskosten (50 Ladungen)',formatGm638(db.vollErschaffungskostenGM)+' GM']])dl.append(text('dt',k),text('dd',v));
         vorschau.append(dl);
         zauberwerteVorschau52(vorschau,z,Number(zs.value),g);
 
@@ -409,14 +410,15 @@
     };
     const zsAktualisieren=(wert=null)=>{
       const z=aktive(),kl=klasse.value.split('::')[0],o=z&&api.optionen(z).find(x=>x.klasse===kl),min=o?.zs||1;
+      materialSetzen(z,initial,o,api===window.PF_ZG48);
       wahl(zs,Array.from({length:31-min},(_,i)=>[String(min+i),'ZS '+(min+i)]),String(wert??min));aktualisiere();
     };
     const klasseAktualisieren=(wert=null,stufe=null)=>{
-      const z=aktive();materialSetzen(z,initial);const opts=z?api.optionen(z):[];
+      const z=aktive();const opts=z?api.optionen(z):[];
       const auto=window.PF_ZG52?.minimal(z,api);
       const alt=opts.find(o=>o.klasse+'::'+o.grad===wert);
       const ausgewaehlt=(initial&&alt)?alt:auto;
-      wahl(klasse,ausgewaehlt?[[ausgewaehlt.klasse+'::'+ausgewaehlt.grad,ausgewaehlt.klasse+' · '+ausgewaehlt.art+' · Grad '+ausgewaehlt.grad]]:[]);
+      wahl(klasse,(opts.some(o=>o.tabelle)?opts:(ausgewaehlt?[ausgewaehlt]:[])).map(o=>[o.klasse+'::'+o.grad,o.art+' · Grad '+o.grad+(o.tabelle?' · ARK':' · berechnet')]),ausgewaehlt?ausgewaehlt.klasse+'::'+ausgewaehlt.grad:'');
       zsAktualisieren(stufe);
     };
     const sucheAktualisieren=(wert=null)=>{
@@ -916,7 +918,8 @@
       ['Gewicht', x.gewicht],
       ['ZS', x.zs],
       ...(x.dynamischerZauberstab48?[['Ladungen',x.dynamischerZauberstab48.ladungen+' / 50'],
-        ['Vollpreis (50 Ladungen)',format(x.dynamischerZauberstab48.vollpreisGM)+' GM']]:[]),
+        ['Materialkosten (50 Ladungen)',format(50*x.dynamischerZauberstab48.komponentenGM)+' GM']]:[]),
+      ...(x.dynamischeSchriftrolle46?[['Materialkosten',format(x.dynamischeSchriftrolle46.komponentenGM)+' GM']]:[]),
       ['Aura', x.aura],
       [x.dynamischerZauberstab48?'Erschaf. Kosten (50 Ldg.)':'Erschaf. Kosten', x.erschaffungskosten_gm === null || x.erschaffungskosten_gm === undefined || x.erschaffungskosten_gm === '' ? '–' : `${format(x.erschaffungskosten_gm)} GM`]
     ];
