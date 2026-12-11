@@ -1,8 +1,8 @@
 {
-  "version": "0.61.60",
+  "version": "0.61.61",
   "stand": "2026-12-11",
   "quelle": "Ausrüstungskompendium, 2. Auflage",
-  "hinweis": "V0.61.29: Kapitel 1-2 ergänzt (gewöhnliche Waffen, Rüstungen, Reiseausrüstung, Werkzeuge, Dienstleistungen, Alchemie etc.). PDF-Extraktion und Tabellenerfassung nicht einzeln geprüft; englische Namen und Seiten bleiben überwiegend offen. Bestehende Datensätze unverändert übernommen. V0.61.49: Ionensteine und ausgewählte Ringvarianten ergänzt (ARK S. 168–175, 299). V0.61.50: Acht Ringvarianten und ausgewählte Ring- und Ionensteindetails ergänzt; übrige Einzelprüfung offen. V0.61.51: konservativer ARK-Titel-/Seitenabgleich für Ringe und wundersame Gegenstände; nur fehlende Felder ergänzt, Einzelprüfung offen. V0.61.54: Drei gezielte Korrekturen anhand ARK S. 80, 106, 230. V0.61.56: Sechs Kopfgegenstände (drei Varianten ergänzt), ARK S. 248–252. V0.61.57: Fehlende Kurzangaben anhand eindeutiger Namens- und Seitenzuordnung ergänzt. V0.61.60: Fünf rein materialbedingte, offizielle Beispielgegenstände als Konfigurationsvorlagen für reguläre Basisgegenstände kenntlich gemacht; historische IDs erhalten; Beschreibungen/Regelwerte anhand ARK S. 124, 126, 132, 150 ergänzt.",
+  "hinweis": "V0.61.29: Kapitel 1-2 ergänzt (gewöhnliche Waffen, Rüstungen, Reiseausrüstung, Werkzeuge, Dienstleistungen, Alchemie etc.). PDF-Extraktion und Tabellenerfassung nicht einzeln geprüft; englische Namen und Seiten bleiben überwiegend offen. Bestehende Datensätze unverändert übernommen. V0.61.49: Ionensteine und ausgewählte Ringvarianten ergänzt (ARK S. 168–175, 299). V0.61.50: Acht Ringvarianten und ausgewählte Ring- und Ionensteindetails ergänzt; übrige Einzelprüfung offen. V0.61.51: konservativer ARK-Titel-/Seitenabgleich für Ringe und wundersame Gegenstände; nur fehlende Felder ergänzt, Einzelprüfung offen. V0.61.54: Drei gezielte Korrekturen anhand ARK S. 80, 106, 230. V0.61.56: Sechs Kopfgegenstände (drei Varianten ergänzt), ARK S. 248–252. V0.61.57: Fehlende Kurzangaben anhand eindeutiger Namens- und Seitenzuordnung ergänzt. V0.61.60: Fünf rein materialbedingte, offizielle Beispielgegenstände als Konfigurationsvorlagen für reguläre Basisgegenstände kenntlich gemacht; historische IDs erhalten; Beschreibungen/Regelwerte anhand ARK S. 124, 126, 132, 150 ergänzt. V0.61.61: Fehlende Felder bei eindeutiger Titel-, Seiten- und Preisübereinstimmung ergänzt; Einzelprüfung offen.",
   "gegenstaende": [
     {
       "id": "ark29-0193",
@@ -1764,10 +1764,10 @@
       "preis_gm": 50000.0,
       "zs": 15,
       "aura": "Starker Bannzauber",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieses Zepter saugt Zauber oder zauberähnliche Fähigkeiten in sich auf. Bei der aufgesogenen Magie muss es sich um einen einzelnen, zielgerichteten Zauber oder einen Strahl handeln, der entweder auf den Charakter, der das Zepter führt, oder auf dessen Ausrüstung gerichtet ist. Das Zepter negiert sodann den Effekt des Zaubers und speichert dessen Energie, bis der Träger sie in Form von eigenen Zaubern freisetzt. Der Träger weiß in dem Moment, in dem das Zepter die Energie absorbiert, wie viele Zaubergrade es absorbiert hat. Die Absorption erfordert keine Aktion von Seiten des Trägers, sofern sich das Zepter zu diesem Zeitpunkt in seiner Hand befindet. Man sollte sich aufschreiben, wie viele Zaubergrade das Zepter bereits aufgefangen hat und wie viele benutzt wurden. Der Träger des Zepters kann aufgefangene Zauberenergie nutzen, um jeden vorbereiteten Zauber zu wirken, ohne den vorbereiteten Zauber selbst aufwenden zu müssen. Die einzige Einschränkung besteht darin, dass die Zaubergrade an Energie, die in dem Zepter gespeichert sind, gleich hoch oder höher als der Grad des Zaubers sein müssen, den der Träger wirken will. Zudem müssen alle für den Zauber benötigten Materialkomponenten vorhanden sein und das Zepter muss sich in der Hand des Trägers befinden, wenn er den Zauber wirkt. Zauberkundige wie Barden oder Hexenmeister, die ihre Zauber nicht vorbereiten müssen, können die Energie des Zepters dazu nutzen, um jeden ihnen bekannten Zauber mit geeignetem Grad zu wirken. Ein Auffangzepter kann ein Maximum von 50 Zaubergraden absorbieren und danach nur noch Energie abgeben . Das Zepter kann nicht wieder aufgeladen werden. Dem Träger ist bekannt, wie viel Energie das Zepter noch speichern kann und wie viel noch in ihm gespeichert ist. Um das verbliebene Absorptionspotential eines neu gefundenen Zepter zu bestimmen, würfle mit einem W% und teile das Ergebnis durch zwei. Dann würfle erneut auf einem W%. Bei einem Ergebnis von 71-100 ist die Hälfte der Energie, die das Zepter bereits absorbiert hat, noch in ihm gespeichert.",
+      "erschaffungsvoraussetzungen": "Zauberzepter herstellen, Zauber zurückwerfen",
+      "erschaffungskosten_gm": 25000,
+      "pruefstatus": "Fehlende Felder aus ARK S. 190 ergänzt; Einzelprüfung offen",
       "gewicht": "5 Pfd."
     },
     {
@@ -6490,10 +6490,10 @@
       "preis_gm": 62000.0,
       "zs": 10,
       "aura": "Durchschnittliche Hervorrufung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
+      "beschreibung": "Dieser Gegenstand hat einen Durchmesser von circa 2,5 cm und kann aus Elfenbein, Knochen oder einem anderen harten Mineral bestehen. Meistens sind seine Seiten glattpoliert, manchmal tragen sie aber auch eingravierte Runen. Der Würfel ermöglicht es seinem Besitzer, eine besondere, würfelförmige Energiewand mit einer Seitenlänge von 3 m um sich herum zu erschaffen. Diese würfelförmige Wand besteht eigentlich aus 6 Energiewänden und bewegt sich mit dem Charakter. Sie ist für alle Angriffsformen undurchdringlich, die unten angegeben sind. Der Würfel hat 36 Ladungen, die sich jeden Tag erneuern. Um eine Art von Schutzschirm zu aktivieren oder zu deaktivieren, muss der Besitzer des Würfels eine von dessen Seiten drücken. Jeder Effekt kostet pro Minute eine gewisse Anzahl an Ladungen, damit er aufrechterhalten wird. Solange ein Effekt wirkt, ist die Bewegungsrate auf den Maximalwert beschränkt, der auf der Tabelle angegeben wird. Wenn ein Energiewürfel aktiv ist, verbrauchen Angriffe, die mehr als 30 Punkte Schaden verursachen, 1 Ladung pro angefangene 10 Punkte über 30 Schadenspunkten. Die Ladungskosten zur Aufrechterhaltung des Würfels betragen: LADUNGS- MAXIMALE WÜRFEL- VERBRAUCH/ BEWEGUNGS- SEITE MINUTE RATE EFFEKT 1 1 9 m Hält Gase, Winde und Ähnliches ab 2 2 6 m Hält unbelebte Materie ab 3 3 4,50 m Hält belebte Materie ab 4 4 3 m Hält Magie ab 5 6 3 m Hält alles ab 6 0 wie normal Deaktivierung Zauber, welche den Schutzschirm angreifen, verbrauchen ebenfalls Ladungen. Diese Zauber können weder aus dem Würfel hinaus noch in ihn hinein gewirkt werden: ANGRIFFSFORM ZUSÄTZLICHE LADUNGEN Äthertor 5 Auflösung 6 Feuerwand 2 Regenbogenspiel 7 Schmetterhorn 6 Wände passieren 3",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Energiewand",
       "erschaffungskosten_gm": 31000,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "pruefstatus": "Fehlende Felder aus ARK S. 288 ergänzt; Einzelprüfung offen",
       "gewicht": "½ Pfd.",
       "preis_original": "62.000 GM"
     },
@@ -6635,9 +6635,9 @@
       "zs": 5,
       "aura": "Schwache Hervorrufung",
       "beschreibung": "Dieser Gegenstand funktioniert wie eine normale Laterne, enthüllt aber auch, wenn sie entzündet ist, unsichtbare Kreaturen und Gegenstände innerhalb von 7,50 m, wie der Zauber Unsichtbarkeit aufheben.",
-      "erschaffungsvoraussetzungen": "",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Unsichtbarkeit aufheben",
       "erschaffungskosten_gm": 15000.0,
-      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
+      "pruefstatus": "Fehlende Felder aus ARK S. 288 ergänzt; Einzelprüfung offen",
       "gewicht": "2 Pfd.",
       "preis_original": "30.000 GM"
     },
@@ -6807,10 +6807,10 @@
       "preis_gm": 12000.0,
       "zs": 5,
       "aura": "Schwacher Bannzauber",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieses 1,80 m lange Silberzepter trägt an einem Ende einen Ball aus Kupfer und eine vielzackige Spitze am anderen Ende. Dreimal pro Tag kann das spitzenbewehrte Ende mit Hilfe einer Bewegungsaktion in Sand, Schlamm oder lockere Erde getrieben werden bzw. mit Hilfe einer vollen Aktion in Stein oder härtere Materialien. Einmal verankert, erzeugt das Zepter einen Wirkungsbereich mit einem Radius von 12 m, der elektrische Ladungen hemmt. Alle Kreaturen innerhalb dieses Radius erhalten Elektrizitätsresistenz 5. Zudem muss jeder, der versucht einen Zauber der Kategorie Elektrizität zu wirken, einen Wurf auf die Zauberstufe (SG 16) ablegen oder er verliert den Zauber. Das Zepter vom Boden zu entfernen und es zu deaktivieren erfordert dieselben Aktionsarten, die es auch bei der Verankerung benötigte.",
+      "erschaffungsvoraussetzungen": "Zauberzepter herstellen, Blitz, Energien widerstehen, Magie bannen",
+      "erschaffungskosten_gm": 6000,
+      "pruefstatus": "Fehlende Felder aus ARK S. 191 ergänzt; Einzelprüfung offen",
       "gewicht": "10 Pfd."
     },
     {
@@ -7470,10 +7470,10 @@
       "preis_gm": 23500.0,
       "zs": 10,
       "aura": "Durchschnittlicher Erkenntniszauber",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser Gegenstand pulsiert in der Hand des Trägers und zeigt die Richtung an, in der sich ihm feindlich gesinnte Kreaturen aufhalten (zuerst die am Nächsten befindlichen). Es ist hierfür egal, ob die Kreaturen unsichtbar, ätherisch, versteckt, verkleidet oder gut sichtbar sind. Die Entdeckungsreichweite beträgt 18 m. Konzentriert sich der Träger des Zepters eine volle Runde lang, zeigt es nicht nur die Richtung an, in der sich die nächsten Gegner befinden, sondern auch wie viele Gegner sich innerhalb seiner Reichweite befinden. Das Zepter kann dreimal pro Tag dafür genutzt werden, um Feinde anzuzeigen; jeder Gebrauch dauert bis zu 10 Minuten an. Das Aktivieren des Zauberzepters verbraucht eine Standard-Aktion.",
+      "erschaffungsvoraussetzungen": "Zauberzepter herstellen, Wahrer Blick",
+      "erschaffungskosten_gm": 11750,
+      "pruefstatus": "Fehlende Felder aus ARK S. 192 ergänzt; Einzelprüfung offen",
       "gewicht": "5 Pfd."
     },
     {
@@ -8923,9 +8923,9 @@
       "zs": 5,
       "aura": "Schwache Verwandlung",
       "beschreibung": "Die Außenseite dieses Holzzylinders ist mit heiligen oder unheiligen Mantras beschriftet. Der Zylinder rotiert um eine dekorative Messingspindel. Wenn der Träger sie beim Meditieren oder Ruhen in der Hand hält, kann er seinen Ki-Vorrat auf das Rad einstimmen. Seine Ki-Schläge zählen dann als Gut, bzw. Böse in Abhängigkeit davon, ob das Rad heilige oder unheilige Mantras trägt, und nicht als Rechtschaffen hinsichtlich der Überwindung von Schadensreduzierung. Dies hält an, bis der Träger das nächste Mal ruht oder meditiert, um Ki-Punkte zurückzuerlangen. Eine Kreatur kann stets nur auf eine Gebetsmühle eingestimmt sein und umgekehrt. Nur Kreaturen, welche rechtschaffen eingestimmte Ki-Schläge ausführen können, können auch eine solche Gebetsmühle benutzen.",
-      "erschaffungsvoraussetzungen": "",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Waffengesinnung",
       "erschaffungskosten_gm": 5000.0,
-      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
+      "pruefstatus": "Fehlende Felder aus ARK S. 292 ergänzt; Einzelprüfung offen",
       "gewicht": "3 Pfd.",
       "preis_original": "10.000 GM"
     },
@@ -12705,9 +12705,9 @@
       "zs": 6,
       "aura": "Durchschnittliche Illusion",
       "beschreibung": "Dieses Kartenset findet sich meist in einem Kästchen aus Elfenbein oder Holz oder in einem Lederbeutel. Ein volles Deck besteht aus 34 Karten. Immer wenn eine Karte gezogen und auf den Boden geworfen wird, wird ein Mächtiges Trugbild einer Kreatur erzeugt. Dieses Trugbild währt solange, bis es gebannt wird. Die illusionäre Kreatur kann sich nicht mehr als 9 m von dem Punkt entfernen, an welchem die Karte auf dem Boden gelandet ist. Ansonsten kann sie sich aber bewegen und handeln, als sei sie real. Sie gehorcht dem Charakter, der die Karte gezogen hat. Wenn die Illusion gebannt wird, wird die Karte leer und kann nicht wiederverwendet werden. Wenn die Karte aufgehoben wird, wird die Illusion automatisch und augenblicklich gebannt. Die Karten, die in einem Deck enthalten sind und die Illusionen, die sie erzeugen, werden in der folgenden Tabelle aufgelistet; benutze eine der ersten beiden Spalten, um ein volles Deck zu simulieren, indem du entweder normale Spielkarten oder Tarotkarten benutzt: SPIELKARTE TAROTKARTE KREATUR Herz Ass IV. Der Herrscher Roter Drache Herz König Ritter der Schwerter Menschlicher Kämpfer und vier Wächter Herz Dame Königin der Stäbe Menschliche Magierin Herz Bube König der Stäbe Menschlicher Druide Herz Zehn VII. Der Wagen Wolkenriese Herz Neun Page der Stäbe Ettin Herz Acht Ass der Kelche Grottenschrat Herz Zwei Fünf Stäbe Goblin SPIELKARTE TAROTKARTE KREATUR Pik Ass III. Die Herrscherin Glabrezu (Dämon) Pik König Zwei Kelche Elfischer Magier mit weiblichem Lehrling Pik Dame Königin der Schwerter Halb-elfische Waldläuferin Pik Bube XIV. Die Mäßigung Harpyie Pik Zehn Sieben Stäbe Halb-orkischer männlicher Barbar Pik Neun Vier Münzen Oger-Magus Pik Acht Ass der Münzen Gnoll Pik Zwei Sechs Münzen Kobold SPIELKARTE TAROTKARTE KREATUR Karo Ass II. Die Hohepriesterin Leichnam Karo König Drei Stäbe Drei menschliche Kleriker Karo Dame Vier Kelche Medusa Karo Bube Ritter der Münzen Zwergischer Paladin Karo Zehn Sieben Schwerter Frostriese Karo Neun Drei Schwerter Troll Karo Acht Ass der Schwerter Hobgoblin Karo Zwei Fünf Kelche Goblin SPIELKARTE TAROTKARTE KREATUR Kreuz Ass VIII. Die Kraft Eisengolem Kreuz König Page der Münzen Drei Halbling- Schurken Kreuz Dame Zehn Münzen Pixies Kreuz Bube Neun Münzen Halb-elfische Bardin Kreuz Zehn Neun Stäbe Hügelriese Kreuz Neun König der Schwerter Oger Kreuz Acht Ass der Stäbe Ork Kreuz Zwei Fünf Kelche Kobold SPIELKARTE TAROTKARTE KREATUR Joker Zwei Münzen Illusion vom Besitzer des Decks Joker Zwei Stäbe Illusion vom Besitzer (mit Markenzeichen) (umgekehrtes Geschlecht) Ein zufällig erstellter Satz Illusionskarten ist normalerweise komplett (11-100 auf einem W%). Es kann aber auch sein, dass 1W20 der Karten fehlen (01-10). Wenn Karten fehlen, reduziere den Preis um die entsprechende Menge.",
-      "erschaffungsvoraussetzungen": "",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Mächtiges Trugbild",
       "erschaffungskosten_gm": 4050.0,
-      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
+      "pruefstatus": "Fehlende Felder aus ARK S. 298 ergänzt; Einzelprüfung offen",
       "gewicht": "½ Pfd.",
       "preis_original": "8.100 GM"
     },
@@ -17208,9 +17208,9 @@
       "zs": 5,
       "aura": "Schwache Illusion",
       "beschreibung": "Dieses Lesezeichen verändert das Buch, in dem es steckt, derart, dass es wie ein völlig anderes Buch erscheint, selbst wenn man es gewissenhaft liest. Um was für ein Buch es sich handelt, wird bei Erschaffung des Lesezeichens festgelegt; meistens handelt es sich um ein langweiliges oder weitverbreitetes Buch, z.B. einen religiösen Text oder einen Gesetzestext. Das Lesezeichen schützt sich und das Buch zudem mit Unauffindbarkeit.",
-      "erschaffungsvoraussetzungen": "",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Verborgene Seite, Unauffindbarkeit",
       "erschaffungskosten_gm": 750.0,
-      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
+      "pruefstatus": "Fehlende Felder aus ARK S. 304 ergänzt; Einzelprüfung offen",
       "gewicht": "–",
       "preis_original": "1.500 GM"
     },
@@ -17646,10 +17646,10 @@
       "preis_gm": 15000.0,
       "zs": 12,
       "aura": "Starke Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieses Zepter kann nicht-magische Feuer der Größenkategorie mittel oder kleiner durch eine einfache Berührung (eine Standard-Aktion) löschen. Um auch andere Arten von Feuer löschen zu können, muss der Benutzer des Zepters 1 oder mehr Ladungen des Zepters aufwenden. Um ein nicht-magisches Feuer der Größenkategorie groß oder größer bzw. ein magisches Feuer der Größe mittel oder kleiner (wie etwa eines, das durch eine Waffe mit der Eigenschaft Aufflammen oder durch Brennende Hände verursacht wird) zu löschen, muss 1 Ladung aufgewendet werden. Dauerhafte magische Flammen, wie die, die durch eine Waffe oder eine Kreatur der Unterart Feuer erschaffen werden, werden für 6 Runden unterdrückt – nach Ablauf dieser Zeit flammen sie wieder auf. Um einen augenblicklichen Feuerzauber zu löschen, muss sich das Zepter im Wirkungsbereich des Effektes befinden und der Träger muss die Aktion Vorbereiten genutzt haben, um den gesamten Zauber effektiv kontern zu können. Wenn das Zepter große oder größere magische Feuer löschen soll, so wie sie durch Feuerball, Flammenschlag oder Flammenwand hervorgerufen werden, müssen 2 Ladungen aufgewendet werden. Sollte ein Löschzepter eine Kreatur der Unterart Feuer mit einem erfolgreichen Berührungsangriff im Nahkampf treffen, verursacht das Zepter 6W6 Schadenspunkte bei dieser Kreatur. Dafür müssen 3 Ladungen ausgegeben werden. Ein Löschzepter besitzt 10 Ladungen, wenn es gefunden wird. Ausgegebene Ladungen erneuern sich jeden Tag, so dass ein Träger in einem Zeitraum von 24 Stunden bis zu 10 Ladungen ausgeben kann.",
+      "erschaffungsvoraussetzungen": "Zauberzepter herstellen, Feuerwerk",
+      "erschaffungskosten_gm": 7500,
+      "pruefstatus": "Fehlende Felder aus ARK S. 193 ergänzt; Einzelprüfung offen",
       "gewicht": "5 Pfd."
     },
     {
@@ -22530,9 +22530,9 @@
       "zs": 1,
       "aura": "Durchschnittliche Verwandlung und Erkenntniszauber",
       "beschreibung": "Dieser oftmals am kleinen Finger getragene Ring verleiht seinem Träger einen Kompetenzbonus von +4 auf Fertigkeitswürfe für Motiv erkennen und Wissen (Lokales). Zudem kann der Träger einmal pro Tag auf Befehl den Ring nutzen, um entweder Gegenstand aufspüren oder Kreatur aufspüren (nach Wahl des Trägers) zu wirken. Des Weiteren kann der Träger auf Befehl und beliebig oft unverzüglich die nächstliegende Taverne, Kneipe oder einen vergleichbaren Ort finden (von ihm aus gesehen), solange sich diese Niederlassung in einer Siedlung befindet, welche die Größe eines Dorfes oder größer (SLHB, S. 199) besitzt und sich innerhalb von 30 km vom Träger entfernt befindet.",
-      "erschaffungsvoraussetzungen": "",
+      "erschaffungsvoraussetzungen": "Ring schmieden, Gegenstand aufspüren, Kreatur aufspüren, Richtung wissen, Erschaffer muss 4 Ränge in Motiv erkennen und Wissen (Lokales) haben",
       "erschaffungskosten_gm": 5500.0,
-      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
+      "pruefstatus": "Fehlende Felder aus ARK S. 170 ergänzt; Einzelprüfung offen",
       "gewicht": "—"
     },
     {
@@ -24169,9 +24169,9 @@
       "zs": 3,
       "aura": "Schwache Bannmagie",
       "beschreibung": "Dieses 0,15 m durchmessende, aus Porzellan gefertigte Siegel trägt auf der einen Seite zahlreiche Schlüssellöcher, während die andere einen Blitzstrahl über einer offenen Hand zeigt. Mit der Schlüssellochseite kann man Türen, Kisten und andere Portale verschließen und mit einem Alarm sichern, indem der Träger es gegen einen verschließbaren Gegenstand hält und das Befehlswort spricht. Sollte die Schlüssellochseite den Zielgegenstand berühren, werden darauf Alarm (mental) und Arkanes Schloss gewirkt. Wird die Blitzseite dagegen benutzt und 10 Minuten lang gegen den Gegenstand gehalten, wird Feuerfalle darauf gewirkt. Der Träger des Siegels kann per Befehlswort die Effekte des Siegels auf einem Gegenstand für 1 Minute unterdrücken. Diese Eigenschaft kann beliebig oft genutzt werden, funktioniert aber nur bei Effekten, welche mit dem Siegel erschaffen wurden. Ferner kann es nur auf maximal drei Gegenstände zugleich einwirken, wird es bei einem vierten Gegenstand benutzt, hebt dies den ältesten Effekt auf.",
-      "erschaffungsvoraussetzungen": "",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Alarm, Arkanes Schloss, Feuerfalle",
       "erschaffungskosten_gm": 5000.0,
-      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
+      "pruefstatus": "Fehlende Felder aus ARK S. 312 ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd.",
       "preis_original": "10.000 GM"
     },
@@ -27327,9 +27327,9 @@
       "zs": 6,
       "aura": "Durchschnittliche Beschwörung und Verwandlung",
       "beschreibung": "Dieser rot-violette Seidenumhang trägt kaum zu erkennende, feine spinnennetzartige Muster. Er verleiht dem Träger die Fähigkeit zu klettern, als stünde er unter Spinnenklettern. Ferner ist er immun gegen Spinnennetz und kann auch von anderen Spinnennetzen nicht festgehalten werden. In Spinnennetzen kann er sich mit seiner halben Bewegungsrate fortbewegen. Einmal am Tag kann der Träger selbst Spinnennetz wirken. Er erhält zudem einen Glücksbonus von +2 auf alle Zähigkeitswürfe gegen Spinnengift.",
-      "erschaffungsvoraussetzungen": "",
+      "erschaffungsvoraussetzungen": "Wundersamen Gegenstand herstellen, Spinnenklettern, Spinnennetz",
       "erschaffungskosten_gm": 7000.0,
-      "pruefstatus": "v0.61.51: Fehlende Felder per exaktem Titel- und Seitenabgleich mit ARK ergänzt; Einzelprüfung offen",
+      "pruefstatus": "Fehlende Felder aus ARK S. 266 ergänzt; Einzelprüfung offen",
       "gewicht": "1 Pfd."
     },
     {
@@ -27746,10 +27746,10 @@
       "preis_gm": 82000.0,
       "zs": 13,
       "aura": "Starker Bannzauber",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Für gewöhnlich wird dieser Stecken aus dem Kernholz einer uralten Eiche, Esche, eines Mammutbaums oder eines anderen großen Baums gefertigt. Er ermöglicht die Nutzung der folgenden Zauber: ● Energien widerstehen (1 Ladung) ● Magie bannen (1 Ladung) ● Schild (1 Ladung) ● Fortschicken (2 Ladungen) ● Schwächere Kugel der Unverwundbarkeit (2 Ladungen) ● Abstoßung (3 Ladungen)",
+      "erschaffungsvoraussetzungen": "Zauberstecken herstellen, Abstoßung, Energien widerstehen, Fortschicken, Magie bannen, Schild, Schwächere Kugel der Unverwundbarkeit",
+      "erschaffungskosten_gm": 41000,
+      "pruefstatus": "Fehlende Felder aus ARK S. 178 ergänzt; Einzelprüfung offen",
       "gewicht": "5 Pfd."
     },
     {
@@ -27781,10 +27781,10 @@
       "preis_gm": 49800.0,
       "zs": 11,
       "aura": "Durchschnittliche Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser aus unzähligen Eisenstäben, Kupferzahnrädern und Silberschrauben bestehende Stecken verändert sich ständig. Der Stecken ermöglicht die Nutzung der folgenden Zauber: ● Ausbessern (1 Ladung) ● Reparieren (1 Ladung) ● Gegenstände beleben (2 Ladungen) Außerdem kann der Stecken einmal pro Tag zu einem mittelgroßen, belebten Objekt mit der besonderen Fähigkeit Metall (siehe MHB, S. 31) werden. In dieser Form kann er für bis zu 10 Minuten verbleiben. Wenn er in dieser Form zerstört wird, kehrt er in seine Ursprungsform zurück, allerdings verliert er alle seine Ladungen und diese Fähigkeit kann nicht mehr genutzt werden, bis der Stecken komplett aufgeladen wurde.",
+      "erschaffungsvoraussetzungen": "Zauberstecken herstellen, Ausbessern, Gegenstände beleben, Reparieren",
+      "erschaffungskosten_gm": 24900,
+      "pruefstatus": "Fehlende Felder aus ARK S. 179 ergänzt; Einzelprüfung offen",
       "gewicht": "5 Pfd."
     },
     {
@@ -28013,10 +28013,10 @@
       "preis_gm": 29600.0,
       "zs": 8,
       "aura": "Durchschnittliche Beschwörung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser weiße Stecken aus Esche ist mit Einlegearbeiten in Form von Silberrunen geschmückt. Er ermöglicht die Nutzung der folgenden Zauber: ● Schwere Wunden heilen (1 Ladung) ● Teilweise Genesung (1 Ladung) ● Blind- oder Taubheit kurieren (2 Ladungen) ● Krankheit kurieren (3 Ladungen)",
+      "erschaffungsvoraussetzungen": "Zauberstecken herstellen, Blind- oder Taubheit kurieren, Krankheit kurieren, Schwere Wunden heilen, Teilweise Genesung",
+      "erschaffungskosten_gm": 14800,
+      "pruefstatus": "Fehlende Felder aus ARK S. 181 ergänzt; Einzelprüfung offen",
       "gewicht": "5 Pfd."
     },
     {
@@ -28354,10 +28354,10 @@
       "preis_gm": 86666.0,
       "zs": 11,
       "aura": "Durchschnittlicher Erkenntniszauber",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "An der Spitze dieses aus Messing und Schuppenhaut bestehenden Stabes ist eine klare Kristallkugel befestigt. Eine kleinere blutrote Kugel sitzt in einer runden Ausschmückung nahe des Schwerpunktes des Stabes. Der Stecken ermöglicht die Nutzung der folgenden Zauber: ● Arkaner Blick (1 Ladung) ● Arkanes Auge (1 Ladung) ● Unsichtbares sehen (1 Ladung) ● Ausspähende Augen (2 Ladungen) ● Ausspähung (2 Ladungen) ● Wahrer Blick (3 Ladungen)",
+      "erschaffungsvoraussetzungen": "Zauberstecken herstellen, Arkaner Blick, Arkanes Auge, Ausspähende Augen, Ausspähung, Unsichtbares sehen, Wahrer Blick",
+      "erschaffungskosten_gm": 45416,
+      "pruefstatus": "Fehlende Felder aus ARK S. 184 ergänzt; Einzelprüfung offen",
       "gewicht": "5 Pfd."
     },
     {
@@ -28497,10 +28497,10 @@
       "preis_gm": 62000.0,
       "zs": 15,
       "aura": "Starker Bannzauber",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Bei dem Stecken der Verteidigung handelt es sich um einen schlicht aussehenden Stecken aus poliertem Holz, dessen Macht zum Tragen kommt, wenn er defensiv geführt wird. Er ermöglicht die Nutzung der folgenden Zauber: ● Anderen schützen (1 Ladung) ● Schild (1 Ladung) ● Schild des Glaubens (1 Ladung) ● Schild der Ordnung (3 Ladungen)",
+      "erschaffungsvoraussetzungen": "Zauberstecken herstellen, Anderen schützen, Schild, Schild der Ordnung, Schild des Glaubens, Erschaffer muss die Gesinnung rechtschaffen haben",
+      "erschaffungskosten_gm": 31000,
+      "pruefstatus": "Fehlende Felder aus ARK S. 185 ergänzt; Einzelprüfung offen",
       "gewicht": "5 Pfd."
     },
     {
@@ -28623,10 +28623,10 @@
       "preis_gm": 81000.0,
       "zs": 13,
       "aura": "Starke Verwandlung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Hergestellt aus einem großen Drachenknochen, in Schuppen gehüllt und gekrönt mit einem furchteinflößenden Abbild eines Drachens strahlt dieser Stecken unglaubliche Macht aus. Jeder Stecken des Drachen ist mit einer bestimmten Art von chromatischen Drachen verbunden: blau, grün, rot, schwarz oder weiß. Alle Zauber, die durch den Stecken gewirkt werden können, sind an diese Wahl gebunden. Wenn der Träger den Stab nutzt, um Drachengestalt II zu wirken, muss er eine Form gemäß der mit dem Stecken verbundenen Art annehmen. Die Energiearten von Zaubern des Stabes müssen ebenso zu der verbundenen Art passen (blau ist mit Elektrizität, grün und schwarz sind mit Säure, rot ist mit Feuer und weiß ist mit Kälte verbunden). Der Stecken ermöglicht die Nutzung der folgenden Zauber: ● Fliegen (1 Ladung) ● Schutz vor Energien (1 Ladung) ● Drachenodem (2 Ladungen; siehe EXP) ● Drachengestalt II (4 Ladungen) Zusätzlich zu diesen Kräften erhält der Träger eines Steckens des Drachen einen natürlichen Rüstungsbonus von +2 auf seine RK und zudem die Fähigkeit, einen Bissangriff als primären natürlichen Angriff auszuführen. Dieser Biss verursacht 1W8 Schadenspunkte, wenn der Träger mittelgroß ist. Diese Boni gelten als Effekte der Unterart Gestaltwechsel und werden ersetzt, sobald der Träger von Drachengestalt II oder einem vergleichbaren Zaubern betroffen ist.",
+      "erschaffungsvoraussetzungen": "Zauberstecken herstellen, Drachengestalt II, Drachenodem, Fliegen, Gestalt verändern, Schutz vor Energien",
+      "erschaffungskosten_gm": 40500,
+      "pruefstatus": "Fehlende Felder aus ARK S. 186 ergänzt; Einzelprüfung offen",
       "gewicht": "7 Pfd."
     },
     {
@@ -28677,10 +28677,10 @@
       "preis_gm": 41400.0,
       "zs": 10,
       "aura": "Durchschnittliche Hervorrufung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "An jedem Ende dieses runenbedeckten Steckens steckt ein glitzernder Diamant. Der Stecken ermöglicht die Nutzung der folgenden Zauber: ● Eissturm (1 Ladung) ● Eiswand (2 Ladungen) ● Kältekegel (3 Ladungen)",
+      "erschaffungsvoraussetzungen": "Zauberstecken herstellen, Eissturm, Eiswand, Kältekegel",
+      "erschaffungskosten_gm": 20700,
+      "pruefstatus": "Fehlende Felder aus ARK S. 186 ergänzt; Einzelprüfung offen",
       "gewicht": "5 Pfd."
     },
     {
@@ -28749,10 +28749,10 @@
       "preis_gm": 220000.0,
       "zs": 15,
       "aura": "Stark variiert",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Der Stecken des Hierophanten ist ein machtvoller, magischer Gegenstand, der sowohl heilen als auch Schaden zufügen kann, was seinem Träger zusätzlichen Schutz verleiht. Der Stecken besteht aus Platin und ist mit einem glühenden blauen Diamanten gekrönt. Der Stecken ermöglicht die Nutzung der folgenden Zauber: ● Bewegungsfreiheit (1 Ladung) ● Gebet (1 Ladung) ● Gleißendes Licht (1 Ladung) ● Mittelschwere Wunden heilen (1 Ladung) ● Person festhalten (erhöht auf den 5. Grad; 1 Ladung) ● Segnen (1 Ladung) ● Flammenschlag (2 Ladungen) ● Gerechte Macht (2 Ladungen) ● Kritische Wunden heilen (2 Ladungen) ● Wahrer Blick (2 Ladungen) Der Träger eines Steckens des Hierophanten erhält einen Glücksbonus von +2 auf seine RK und auf Rettungswürfe. Der Stecken kann ebenso als Kampfstab +2/+2 genutzt werden. Wenn 1 Ladung ausgegeben wird (eine freie Aktion), verursacht der Stecken für 1 Runde den doppelten Schaden (oder den dreifachen Schaden bei einem kritischen Treffer). Ein Stecken des Hierophanten kann genutzt werden, um das Leben einer toten Kreatur wiederherzustellen, indem die Gottheit des Trägers angerufen wird, den Stecken als Opfer anzunehmen. Dies lässt den Stecken verschwinden, allerdings wird das Leben einer toten Kreatur wie durch Wahre Auferstehung wiederhergestellt. Außerdem erhält der Träger, der diesen Effekt ausgelöst hat, danach für 1 Tag einen Glücksbonus von +2 auf alle Angriffs-, Attributs-, Fertigkeits- und Rettungswürfe.",
+      "erschaffungsvoraussetzungen": "Magische Waffen und Rüstungen herstellen, Zauberstecken herstellen, Bewegungsfreiheit, Flammenschlag, Gebet, Gerechte Macht, Gleißendes Licht, Kritische Wunden heilen, Mittelschwere Wunden heilen, erhöhtes Person festhalten, Segnen, Wahre Auferstehung, Wahrer Blick",
+      "erschaffungskosten_gm": 110000,
+      "pruefstatus": "Fehlende Felder aus ARK S. 187 ergänzt; Einzelprüfung offen",
       "gewicht": "5 Pfd."
     },
     {
@@ -28893,10 +28893,10 @@
       "preis_gm": 37310.0,
       "zs": 10,
       "aura": "Durchschnittliche Hervorrufung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieser glänzende, goldene Stecken wird von einem strahlenden Edelstein gekrönt, der wie eine Fackel Licht abgibt. Mit Hilfe einer schnellen Aktion kann der Träger des Steckens diesen in eine Lanze +2 umwandeln, allerdings bleiben hierbei seine Eigenschaften erhalten. Es erfordert eine Freie Aktion, den Stecken wieder in seine Ursprungsform zurückzuverwandeln. Der Stecken ermöglicht die Nutzung der folgenden Zauber: ● Anderen schützen (1 Ladung) ● Waffe weihen (1 Ladung, nur auf den Stecken wirkbar) ● Lügen erkennen (2 Ladungen) ● Heiliges Schwert (4 Ladungen, nur auf den Stecken wirkbar)",
+      "erschaffungsvoraussetzungen": "Magische Waffen und Rüstungen herstellen, Zauberstecken herstellen, Anderen schützen, Heiliges Schwert, Lügen erkennen, Waffe weihen",
+      "erschaffungskosten_gm": 18810,
+      "pruefstatus": "Fehlende Felder aus ARK S. 188 ergänzt; Einzelprüfung offen",
       "gewicht": "5 Pfd."
     },
     {
@@ -35275,10 +35275,10 @@
       "preis_gm": 5400.0,
       "zs": 9,
       "aura": "Durchschnittliche Hervorrufung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "In dieses Mahagonizepter wurden Bildnisse wirbelnder Sturmwolken hineingeätzt. Auf Befehl des Trägers hin kann das Zepter einmal pro Tag auf den Boden geschlagen werden und dabei eine erschütternde Schall- und Energiegewalt entfesseln. Dies erschafft eine Explosion mit 6 m Radius mit dem Träger als Zentrum. Diese Explosion verursacht keinen Schaden, jedoch müssen diejenigen innerhalb der Explosion einen Zähigkeitswurf gegen SG 19 ablegen oder sie fallen zu Boden und unterliegen für 1W4 Runden den Auswirkungen des Zustandes Taub. Der Träger wird von der Explosion nicht betroffen. Dieser Effekt ist ein Energie- und Schalleffekt.",
+      "erschaffungsvoraussetzungen": "Zauberzepter herstellen, Blindoder Taubheit verursachen, Energiewand",
+      "erschaffungskosten_gm": 2700,
+      "pruefstatus": "Fehlende Felder aus ARK S. 195 ergänzt; Einzelprüfung offen",
       "gewicht": "5 Pfd."
     },
     {
@@ -35347,10 +35347,10 @@
       "preis_gm": 61000.0,
       "zs": 20,
       "aura": "Starke Beschwörung",
-      "beschreibung": "",
-      "erschaffungsvoraussetzungen": "",
-      "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
+      "beschreibung": "Dieses Zepter erzeugt einen außerdimensionalen Raum, eine Art Taschenparadies. Dort können sich der Besitzer des Zepters und bis zu 199 andere Kreaturen bis zu 200 Tage lang in völliger Sicherheit aufhalten. Die 200 Tage müssen durch die Anzahl der Kreaturen geteilt werden (hierbei wird immer abgerundet). In diesem Taschenparadies altert man nicht und heilt auf natürlichem Wege doppelt so schnell wie normal. Frisches Wasser und Nahrung (nur Obst und Gemüse) sind im Überfluss vorhanden. Das Klima ist für alle Anwesenden angenehm. Wird das Zepter aktiviert (eine Standard-Aktion), werden der Träger und alle, die es berühren, sofort in das Paradies gebracht. Wenn es sich um eine sehr große Gruppe handelt, können sich die Teilnehmer gegenseitig an den Händen halten oder auf andere Weise physischen Kontakt aufrecht erhalten, was allen so miteinander verbundenen Kreaturen erlaubt (egal ob sie im Kreis oder in einer kettenförmigen Anordnung zusammen stehen), durch das Zepter in das Paradies transportiert zu werden. Wer nicht mittransportiert werden möchte, muss einen Willenswurf gegen SG 17 ablegen. Ist dieser Wurf erfolgreich, werden andere Kreaturen hinter diesem Punkt der Kette nach wie vor von dem Zepter betroffen. Wenn der Effekt des Zepters abläuft, beendet oder gebannt wird, werden alle betroffenen Kreaturen sofort wieder an den Ort zurück transportiert, an dem das Zepter aktiviert wurde. Wenn sich an diesem Ort dann etwas anderes befindet, erscheinen die Betroffenen an einem anderen, für eine sichere Rückkehr ausreichend weit entfernten Ort wieder. Der Besitzer des Zepters kann den Effekt beenden, bevor die Wirkungsdauer abgelaufen ist. Das Zepter kann nur einmal pro Woche aktiviert werden.",
+      "erschaffungsvoraussetzungen": "Zauberzepter herstellen, Tor",
+      "erschaffungskosten_gm": 30500,
+      "pruefstatus": "Fehlende Felder aus ARK S. 196 ergänzt; Einzelprüfung offen",
       "gewicht": "5 Pfd."
     },
     {
