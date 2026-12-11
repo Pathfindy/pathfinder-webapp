@@ -1,8 +1,8 @@
 {
-  "version": "0.61.57",
-  "stand": "2026-12-05",
+  "version": "0.61.60",
+  "stand": "2026-12-11",
   "quelle": "Ausrüstungskompendium, 2. Auflage",
-  "hinweis": "V0.61.29: Kapitel 1-2 ergänzt (gewöhnliche Waffen, Rüstungen, Reiseausrüstung, Werkzeuge, Dienstleistungen, Alchemie etc.). PDF-Extraktion und Tabellenerfassung nicht einzeln geprüft; englische Namen und Seiten bleiben überwiegend offen. Bestehende Datensätze unverändert übernommen. V0.61.49: Ionensteine und ausgewählte Ringvarianten ergänzt (ARK S. 168–175, 299). V0.61.50: Acht Ringvarianten und ausgewählte Ring- und Ionensteindetails ergänzt; übrige Einzelprüfung offen. V0.61.51: konservativer ARK-Titel-/Seitenabgleich für Ringe und wundersame Gegenstände; nur fehlende Felder ergänzt, Einzelprüfung offen. V0.61.54: Drei gezielte Korrekturen anhand ARK S. 80, 106, 230. V0.61.56: Sechs Kopfgegenstände (drei Varianten ergänzt), ARK S. 248–252. V0.61.57: Fehlende Kurzangaben anhand eindeutiger Namens- und Seitenzuordnung ergänzt.",
+  "hinweis": "V0.61.29: Kapitel 1-2 ergänzt (gewöhnliche Waffen, Rüstungen, Reiseausrüstung, Werkzeuge, Dienstleistungen, Alchemie etc.). PDF-Extraktion und Tabellenerfassung nicht einzeln geprüft; englische Namen und Seiten bleiben überwiegend offen. Bestehende Datensätze unverändert übernommen. V0.61.49: Ionensteine und ausgewählte Ringvarianten ergänzt (ARK S. 168–175, 299). V0.61.50: Acht Ringvarianten und ausgewählte Ring- und Ionensteindetails ergänzt; übrige Einzelprüfung offen. V0.61.51: konservativer ARK-Titel-/Seitenabgleich für Ringe und wundersame Gegenstände; nur fehlende Felder ergänzt, Einzelprüfung offen. V0.61.54: Drei gezielte Korrekturen anhand ARK S. 80, 106, 230. V0.61.56: Sechs Kopfgegenstände (drei Varianten ergänzt), ARK S. 248–252. V0.61.57: Fehlende Kurzangaben anhand eindeutiger Namens- und Seitenzuordnung ergänzt. V0.61.60: Fünf rein materialbedingte, offizielle Beispielgegenstände als Konfigurationsvorlagen für reguläre Basisgegenstände kenntlich gemacht; historische IDs erhalten; Beschreibungen/Regelwerte anhand ARK S. 124, 126, 132, 150 ergänzt.",
   "gegenstaende": [
     {
       "id": "ark29-0193",
@@ -81,7 +81,7 @@
     {
       "id": "ak-0006",
       "name": "Adamantbrustplatte",
-      "name_en": "",
+      "name_en": "Adamantine Breastplate",
       "quelle_de": "Ausrüstungskompendium (2. Auflage)",
       "quelle_en": "Ultimate Equipment",
       "seite": 124,
@@ -90,16 +90,32 @@
       "preis_gm": 10200.0,
       "zs": null,
       "aura": "Keine Aura (nicht-magisch)",
-      "beschreibung": "",
+      "beschreibung": "Nichtmagische Brustplatte aus Adamant. Sie gewährt dem Träger Schadensreduzierung 2/–.",
       "erschaffungsvoraussetzungen": "",
       "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
-      "gewicht": "30 Pfd."
+      "pruefstatus": "Materialvariante im Ausrüstungskompendium S. 124 einzeln abgeglichen; über Grundgegenstand konfigurierbar.",
+      "gewicht": "30 Pfd.",
+      "konfigurationsalias60": {
+        "basisId": "ark29-0590",
+        "material": "Adamant",
+        "qualitaet": "Meisterarbeit"
+      },
+      "ruestungswerte": {
+        "Art": "Mittelschwere Rüstung",
+        "Max. GE-Bonus": "+3",
+        "Rüstungsmalus": "-3",
+        "Zauberpatzerchance": "25 %",
+        "Bewegung (9 m)": "6 m",
+        "Bewegung (6 m)": "4,50 m",
+        "Rüstungsbonus": "+6",
+        "SR": "2/–"
+      },
+      "preis_original": "10.200 GM"
     },
     {
       "id": "ak-0007",
       "name": "Adamantdolch",
-      "name_en": "",
+      "name_en": "Adamantine Dagger",
       "quelle_de": "Ausrüstungskompendium (2. Auflage)",
       "quelle_en": "Ultimate Equipment",
       "seite": 150,
@@ -108,16 +124,32 @@
       "preis_gm": 3002.0,
       "zs": null,
       "aura": "Keine Aura (nicht-magisch)",
-      "beschreibung": "",
+      "beschreibung": "Nichtmagischer Dolch aus Adamant in Meisterarbeitsqualität. Er gewährt +1 auf Angriffswürfe, nicht aber auf Schadenswürfe. Adamantwaffen ignorieren beim Angriff auf Gegenstände Härte unter 20.",
       "erschaffungsvoraussetzungen": "",
       "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
-      "gewicht": "1 Pfd."
+      "pruefstatus": "Materialvariante im Ausrüstungskompendium S. 150 einzeln abgeglichen; über Grundgegenstand konfigurierbar.",
+      "gewicht": "1 Pfd.",
+      "konfigurationsalias60": {
+        "basisId": "ark29-0469",
+        "material": "Adamant",
+        "qualitaet": "Meisterarbeit"
+      },
+      "waffenwerte": {
+        "Umgang": "Einfache Waffe",
+        "Art": "Leichte Waffen",
+        "Schaden (klein)": "1W3",
+        "Schaden (mittel)": "1W4",
+        "Kritisch": "19-20/x2",
+        "Grundreichweite": "3 m",
+        "Schadensart": "S oder H",
+        "Angriffsbonus": "+1"
+      },
+      "preis_original": "3.002 GM"
     },
     {
       "id": "ak-0008",
       "name": "Adamantstreitaxt",
-      "name_en": "",
+      "name_en": "Adamantine Battleaxe",
       "quelle_de": "Ausrüstungskompendium (2. Auflage)",
       "quelle_en": "Ultimate Equipment",
       "seite": 150,
@@ -126,11 +158,27 @@
       "preis_gm": 3010.0,
       "zs": null,
       "aura": "Keine Aura (nicht-magisch)",
-      "beschreibung": "",
+      "beschreibung": "Nichtmagische Streitaxt aus Adamant in Meisterarbeitsqualität. Sie gewährt +1 auf Angriffswürfe, nicht aber auf Schadenswürfe. Adamantwaffen ignorieren beim Angriff auf Gegenstände Härte unter 20.",
       "erschaffungsvoraussetzungen": "",
       "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
-      "gewicht": "6 Pfd."
+      "pruefstatus": "Materialvariante im Ausrüstungskompendium S. 150 einzeln abgeglichen; über Grundgegenstand konfigurierbar.",
+      "gewicht": "6 Pfd.",
+      "konfigurationsalias60": {
+        "basisId": "ark29-0526",
+        "material": "Adamant",
+        "qualitaet": "Meisterarbeit"
+      },
+      "waffenwerte": {
+        "Umgang": "Kriegswaffe",
+        "Art": "Einhandwaffen",
+        "Schaden (klein)": "1W6",
+        "Schaden (mittel)": "1W8",
+        "Kritisch": "x3",
+        "Grundreichweite": "–",
+        "Schadensart": "H",
+        "Angriffsbonus": "+1"
+      },
+      "preis_original": "3.010 GM"
     },
     {
       "id": "ark29-0298",
@@ -19021,7 +19069,7 @@
     {
       "id": "ak-0613",
       "name": "Mithralkettenhemd",
-      "name_en": "",
+      "name_en": "Mithral Shirt",
       "quelle_de": "Ausrüstungskompendium (2. Auflage)",
       "quelle_en": "Ultimate Equipment",
       "seite": 126,
@@ -19030,11 +19078,24 @@
       "preis_gm": 1100.0,
       "zs": null,
       "aura": "Keine Aura (nicht-magisch)",
-      "beschreibung": "",
+      "beschreibung": "Nichtmagisches Kettenhemd aus Mithral. Maximale Geschicklichkeit +6, Rüstungsmalus 0, arkane Zauberpatzerchance 10 %. Die Rüstung gilt als leicht; für den Umgang bleibt ihre ursprüngliche Rüstungskategorie maßgeblich.",
       "erschaffungsvoraussetzungen": "",
       "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
-      "gewicht": "10 Pfd."
+      "pruefstatus": "Materialvariante im Ausrüstungskompendium S. 126 einzeln abgeglichen; über Grundgegenstand konfigurierbar.",
+      "gewicht": "10 Pfd.",
+      "konfigurationsalias60": {
+        "basisId": "ark29-0580",
+        "material": "Mithral",
+        "qualitaet": "Meisterarbeit"
+      },
+      "ruestungswerte": {
+        "Art": "Leichte Rüstung",
+        "Max. GE-Bonus": "+6",
+        "Rüstungsmalus": "0",
+        "Zauberpatzerchance": "10 %",
+        "Rüstungsbonus": "+4"
+      },
+      "preis_original": "1.100 GM"
     },
     {
       "id": "ak-0614",
@@ -25729,20 +25790,33 @@
     {
       "id": "ak-0818",
       "name": "Schwerer Mithralschild",
-      "name_en": "",
+      "name_en": "Mithral Heavy Shield",
       "quelle_de": "Ausrüstungskompendium (2. Auflage)",
       "quelle_en": "Ultimate Equipment",
       "seite": 132,
       "kategorie": "Magischer Schild",
-      "ausruestungsplatz": "Nebenhand",
+      "ausruestungsplatz": "Schild",
       "preis_gm": 1020.0,
       "zs": null,
       "aura": "Keine Aura (nicht-magisch)",
-      "beschreibung": "",
+      "beschreibung": "Nichtmagischer schwerer Schild aus Mithral. Rüstungsmalus 0 und arkane Zauberpatzerchance 5 %.",
       "erschaffungsvoraussetzungen": "",
       "erschaffungskosten_gm": null,
-      "pruefstatus": "Automatischer PDF-Abgleich – Angaben noch nicht einzeln geprüft",
-      "gewicht": "5 Pfd."
+      "pruefstatus": "Materialvariante im Ausrüstungskompendium S. 132 einzeln abgeglichen; über Grundgegenstand konfigurierbar.",
+      "gewicht": "5 Pfd.",
+      "konfigurationsalias60": {
+        "basisId": "ark29-0612",
+        "material": "Mithral",
+        "qualitaet": "Meisterarbeit"
+      },
+      "ruestungswerte": {
+        "Art": "Schilde",
+        "Max. GE-Bonus": "–",
+        "Rüstungsmalus": "0",
+        "Zauberpatzerchance": "5 %",
+        "Schildbonus": "+2"
+      },
+      "preis_original": "1.020 GM"
     },
     {
       "id": "ark29-0612",
