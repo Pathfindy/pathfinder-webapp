@@ -1091,7 +1091,7 @@
     const gesamtbonus=n+eigBonus;
     if(gesamtbonus>10) throw new RangeError('Verbesserungsbonus und Eigenschaften dürfen zusammen höchstens +10 ergeben.');
     let kosten=x.preis_gm+(mw?(w?300:150):0)+(w?2000:1000)*gesamtbonus*gesamtbonus+eigenschaftenAuswahl.reduce((sum,e)=>sum+(e.festpreis||0),0), malus=mw?1:0, hinweise=[];
-    if(m==='Adamant'){kosten+=(w?3000:/^Leichte/.test(art)?5000:/^Mittelschwere/.test(art)?10000:15000)-(w?300:150);hinweise.push(w?'Ignoriert Härte unter 20 beim Angriff auf Gegenstände.':'SR '+(/^Leichte/.test(art)?1:/^Mittelschwere/.test(art)?2:3)+'/–');}
+    if(m==='Adamant'){kosten+=(w?3000:/^Leichte/.test(art)?5000:/^Mittelschwere/.test(art)?10000:15000)-(w?300:150);const sr=/^Leichte/.test(art)?1:/^Mittelschwere/.test(art)?2:3;if(!w&&!schild)r.SR=sr+'/–';hinweise.push(w?'Ignoriert Härte unter 20 beim Angriff auf Gegenstände.':'SR '+sr+'/–');}
     if(m==='Kaltes Eisen'){kosten+=x.preis_gm+(n?2000:0);hinweise.push('Kaltes Eisen zur Überwindung von SR.');}
     if(m==='Alchemistensilber'){kosten+=/leicht/i.test(x.waffenwerte?.Art)?20:/zweihand/i.test(x.waffenwerte?.Art)?180:90;hinweise.push('Bei Hieb- oder Stichschaden −1 Schaden (mindestens 1).');}
     if(m==='Mithral'){kosten+=(w?500*gewicht:schild?1000:/^Leichte/.test(art)?1000:/^Mittelschwere/.test(art)?4000:9000)-(w?300:150);malus=3;hinweise.push(w?'Gilt als Silber zur Überwindung von SR.':'Rüstung gilt für Bewegung als eine Kategorie leichter; Umgang unverändert.');if(!w){if(zahl(r['Max. GE-Bonus'])!==null)r['Max. GE-Bonus']=plus(zahl(r['Max. GE-Bonus'])+2);if(zahl(r.Zauberpatzerchance)!==null)r.Zauberpatzerchance=Math.max(0,zahl(r.Zauberpatzerchance)-10)+' %';}}
@@ -1099,11 +1099,25 @@
     const eigText=eigenschaftenAuswahl.map(e=>e.name).join(', ');
     const g={...x,name:(m==='Standardmaterial'?'':m+' – ')+x.name+(n?' +'+n:mw?' (Meisterarbeit)':'')+(eigText?', '+eigText:''),preis_gm:kosten,preis_original:format(kosten)+' GM',kategorie:n?(w?'Magische Waffe':schild?'Magischer Schild':'Magische Rüstung'):x.kategorie,magischeEigenschaften:eigenschaftenAuswahl.map(e=>({id:e.id,name:e.name,bonus:e.bonus||0,festpreis:e.festpreis||0,hinweis:e.hinweis,seite:e.seite||null})),effektiverBonus:gesamtbonus};
     if(['Mithral','Schwarzholz'].includes(m)&&gewicht!==null)g.gewicht=format(gewicht/2)+' Pfd.';
+    // v0.61.60: Offizielle reine Materialvarianten werden aus dem regulären
+    // Grundgegenstand erzeugt. Die gelisteten Beispiele behalten ihre exakten
+    // Buchgewichte und Namen (bei Mithral können diese von Gewicht/2 abweichen).
+    const quellvariante60=m==='Standardmaterial'?null:gegenstaende.find(v=>
+      v.konfigurationsalias60?.basisId===x.id && v.konfigurationsalias60.material===m);
+    if(quellvariante60){
+      g.name=quellvariante60.name+(n?' +'+n:'')+(eigText?', '+eigText:'');
+      g.gewicht=quellvariante60.gewicht;
+      if(!n&&!eigenschaftenAuswahl.length){
+        g.seite=quellvariante60.seite;
+        g.beschreibung=quellvariante60.beschreibung;
+        g.aura='Keine Aura (nicht-magisch)';
+      }
+    }
     if(w){g.waffenwerte={...x.waffenwerte};if(mw)g.waffenwerte.Angriffsbonus=plus(n||1);if(n)g.waffenwerte.Schadensbonus=plus(n);if(eigenschaftenAuswahl.some(e=>e.id==='scharf'))kritBereichScharf(g.waffenwerte);}
     else {g.ausruestungsplatz=schild?'Schild':'Rüstung';const key=schild?'Schildbonus':'Rüstungsbonus';const base=zahl(r[key]??r['Rüstungs-/Schildbonus']);delete r['Rüstungs-/Schildbonus'];if(base!==null)r[key]=plus(base+n);if(zahl(r.Rüstungsmalus)!==null)r.Rüstungsmalus=String(Math.min(0,zahl(r.Rüstungsmalus)+malus));for(const key of Object.keys(r))if(key.startsWith('Bewegung')&&(schild||/^Leichte/.test(art)||(m==='Mithral'&&/^Mittelschwere/.test(art))))delete r[key];g.ruestungswerte=r;}
     if(n){g.zs=3*n;g.aura=(n<=1?'Schwache':n<=3?'Durchschnittliche':'Starke')+' Bannmagie';if(w)g.aura=(n<=1?'Schwache':n<=3?'Durchschnittliche':'Starke')+' Hervorrufungsmagie';}
     hinweise.push(...eigenschaftenAuswahl.map(e=>e.name+': '+e.hinweis+(e.seite?' (ARK S. '+e.seite+')':'')));
-    if(hinweise.length)g.beschreibung=(x.beschreibung||'')+' '+hinweise.join(' ');return g;
+    if(hinweise.length)g.beschreibung=(g.beschreibung||x.beschreibung||'')+' '+hinweise.join(' ');return g;
   }
 
   // Munition wird pro STÜCK gespeichert. Die Ausgangsmenge stammt aus dem
@@ -1221,12 +1235,16 @@
     if(!d.open)d.showModal();
   }
 
-  function konfigurieren(x,c) {
+  function konfigurieren(x,c,vorlage60=null) {
     const d=dialog(), el=d.querySelector('#ausruestungPergamentText625');el.replaceChildren(text('h2',x.name));
     const q=document.createElement('select'), bonus=document.createElement('select'), mat=document.createElement('select');
     for(const v of ['Normal','Meisterarbeit','Magisch'])q.append(new Option(v,v));
     for(let i=1;i<=5;i++)bonus.append(new Option('+'+i,String(i)));
     for(const v of materialien(x))mat.append(new Option(v,v));
+    if(vorlage60 && [...mat.options].some(o=>o.value===vorlage60.material)){
+      mat.value=vorlage60.material;
+      q.value='Meisterarbeit';
+    }
     // Qualität zuerst, dann Material. Magische Auswahl ist bei Normal/Meisterarbeit vollständig verborgen.
     for(const [t,i] of [['Qualität: ',q],['Material: ',mat]]){
       const l=text('label',t,'ausr-konfig-feld');l.append(i);el.append(l);
@@ -1289,9 +1307,14 @@
       anzahl.hidden = true;
       return;
     }
-    const gefunden = gegenstaende.filter(x =>
-      norm(`${x.name || ''} ${x.name_en || ''}`).includes(suche)
-    ).sort((a,b) => String(a.name || '').localeCompare(String(b.name || ''), 'de'));
+    const gefunden = gegenstaende.filter(x => {
+      if(!norm(`${x.name || ''} ${x.name_en || ''}`).includes(suche))return false;
+      // Materialvarianten nicht zusätzlich zum Grundgegenstand unter normalen
+      // Waffen-/Rüstungsbegriffen anbieten. Bei Materialsuche bleiben sie als
+      // Einstieg in die passende Konfiguration auffindbar.
+      if(x.konfigurationsalias60 && !/^(adamant|mithral)/.test(suche))return false;
+      return true;
+    }).sort((a,b) => String(a.name || '').localeCompare(String(b.name || ''), 'de'));
     anzahl.textContent = `${gefunden.length} Treffer`;
     anzahl.hidden = false;
     if (!gefunden.length) {
@@ -1303,9 +1326,22 @@
       b.type = 'button';
       b.className = 'zauber-lexikon-trefferknopf-600 ausr-treffer';
       b.append(text('strong', x.name));
-      if (x.name_en) b.append(text('small', x.name_en));
-      else if (x.kategorie) b.append(text('small', x.kategorie));
-      b.addEventListener('click', () => zeigeGegenstand(x));
+      if(x.konfigurationsalias60){
+        const basis=gegenstaende.find(v=>v.id===x.konfigurationsalias60.basisId);
+        b.append(text('small',basis
+          ? 'Materialvariante · '+basis.name+' konfigurieren'
+          : 'Materialvariante'));
+        b.addEventListener('click',()=>{
+          if(!basis){zeigeGegenstand(x);return;}
+          const c=aktiverCharakter();
+          if(c&&charakterSpeicherBereit)konfigurieren(basis,c,x.konfigurationsalias60);
+          else zeigeGegenstand(basis);
+        });
+      }else{
+        if (x.name_en) b.append(text('small', x.name_en));
+        else if (x.kategorie) b.append(text('small', x.kategorie));
+        b.addEventListener('click', () => zeigeGegenstand(x));
+      }
       treffer.append(b);
     }
     if (gefunden.length > 100) treffer.append(text('p', 'Es werden die ersten 100 Treffer angezeigt. Bitte die Suche verfeinern.', 'ausr-hinweis'));
@@ -1351,7 +1387,7 @@
     root.innerHTML = '<p class="ausr-hinweis">Ausrüstungsdaten werden geladen …</p>';
     ladeversuch = (async () => {
       try {
-        const antwort = await fetch('data/ausruestung.json?v=61.54');
+        const antwort = await fetch('data/ausruestung.json?v=61.60');
         if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
         const daten = await antwort.json();
         if (!Array.isArray(daten.gegenstaende)) throw new Error('Ungültiges Datenformat');
