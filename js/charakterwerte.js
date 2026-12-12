@@ -580,24 +580,22 @@
       !waffe && angriff.art==="Nah" && ["primaer","sekundaer"].includes(angriff.modus);
   }
   function istHaupthand(angriff) {
-    return angriff?.modus === "haupthand" || angriff?.modus === "haupthand_zusatz";
+    return angriff?.modus === "haupthand";
   }
 
-  function zweiwaffenErlaubteWaffe(angriff, waffe, doppelwaffe) {
-    if (doppelwaffe) return true;
-    if (angriff.waffeZweihand) return false;
+  function zweiwaffenErlaubteWaffe(angriff, waffe) {
     const api = window.PF_MUNITION;
-    // Eine Schleuder hat eine ausdrückliche Sonderregel in Tabelle 8-7.
-    const schleuder = api?.typWaffe(waffe) === "schleuderkugel" && /^schleuder(?:$|[ (])/i.test(waffe?.name ?? "");
-    if (api?.istGeschosswaffe(waffe) && !schleuder) return false;
-    if (/Zweihandwaffe/i.test(waffe?.waffenwerte?.Art ?? "")) return false;
-    return angriff.art !== "Fern" || schleuder || angriff.fernkampfWaffentyp === "wurfwaffe" ||
-      /Fernkampfwaffen/i.test(waffe?.waffenwerte?.Art ?? "");
+    if (angriff.waffeZweihand || /(?:zweihandwaffe|zweihändig)/i.test(waffe?.waffenwerte?.Art ?? "") ||
+        api?.istGeschosswaffe(waffe)) return false;
+    if (angriff.art !== "Fern") return true;
+    const name = String(waffe?.name ?? "").trim();
+    return angriff.fernkampfWaffentyp === "wurfwaffe" || api?.istWurfpfeil(waffe) ||
+      /^(?:wurf|shuriken\b|bolas?\b|netz\b)/i.test(name);
   }
 
-  function zweiwaffenZweittyp(angriff, waffe, doppelwaffe) {
+  function zweiwaffenZweittyp(angriff, waffe) {
     const name=String(waffe?.name ?? angriff.name).trim();
-    if (doppelwaffe || /^(unbewaffneter schlag|unbewaffneter angriff)(?:$|[ (])/i.test(name)) return true;
+    if (/^(unbewaffneter schlag|unbewaffneter angriff)(?:$|[ (])/i.test(name)) return true;
     if (window.PF_MUNITION?.istWurfpfeil(waffe) || /^(?:shuriken|wurfstern)(?:$|[ (])/i.test(name)) return true;
     if (/^(bolas?|wurf(speer|netz)|netz|schleuder)(?:$|[ (])/i.test(name)) return false;
     const art = waffe?.waffenwerte?.Art ?? "";
@@ -612,13 +610,9 @@
     const angriffe = charakter.kampfwerte.angriffe;
     const h = ausruestungsWaffenEintrag(charakter, angriffe.indexOf(haupt));
     const z = ausruestungsWaffenEintrag(charakter, angriffe.indexOf(zweit));
-    const gleicheWaffe = h && z && h.id === z.id;
-    const doppelwaffe = !!(gleicheWaffe && Object.entries(h.gegenstand.waffenwerte ?? {})
-      .some(([key,wert])=>key.startsWith("Schaden (") && String(wert).includes("/")));
-    if (gleicheWaffe && !doppelwaffe && Number(h.anzahl) < 2) return null;
-    if (!zweiwaffenErlaubteWaffe(haupt,h?.gegenstand,doppelwaffe) ||
-        !zweiwaffenErlaubteWaffe(zweit,z?.gegenstand,doppelwaffe)) return null;
-    return {haupt,zweit,leicht:zweiwaffenZweittyp(zweit,z?.gegenstand,doppelwaffe)};
+    if (h && z && h.id === z.id && Number(h.anzahl) < 2) return null;
+    if (!zweiwaffenErlaubteWaffe(haupt,h?.gegenstand) || !zweiwaffenErlaubteWaffe(zweit,z?.gegenstand)) return null;
+    return {haupt,zweit,leicht:zweiwaffenZweittyp(zweit,z?.gegenstand)};
   }
 
   function zweiwaffenPaar(charakter) {
@@ -651,6 +645,7 @@
     const cfg = charakter.zweiwaffen;
     const angriffe = charakter.kampfwerte.angriffe;
     const auswahl = angriffe.filter(a=>zweiwaffenKombination(charakter,angriff,a));
+    if (!auswahl.length) return null;
     const gruppe = document.createElement("details");
     gruppe.className = "angriff-munition-gruppe-638";
     gruppe.open = cfg.hauptId === angriff.id || angriff.zweiwaffenOptionenOffen;
@@ -685,11 +680,6 @@
     wahl("Voller Angriff mit zwei Waffen",[["","Aus"],...kandidaten],zweitId,id=>{
       speichern(cfg,{hauptId:id?angriff.id:"",zweitId:id});
     });
-    if (!auswahl.length) {
-      const hinweis = document.createElement("small");
-      hinweis.textContent = "Für den vollen Angriff einen passenden Angriff mit Modus Zweithand zuordnen.";
-      gruppe.append(hinweis);
-    }
     wahl("Erlerntes Talent",[
       [0,"Keines"],[1,"Kampf mit zwei Waffen"],[2,"Verbesserter Kampf mit zwei Waffen"],[3,"Mächtiger Kampf mit zwei Waffen"]
     ],cfg.talent,wert=>speichern(cfg,{talent:Number(wert)}));
@@ -861,9 +851,9 @@
 
       const kampfSchnell51=document.createElement("div");
       kampfSchnell51.className="angriff-schnellzeile-51";
-      if (istHaupthand(angriff) && (charakter.zweiwaffen.hauptId === angriff.id ||
-          charakter.kampfwerte.angriffe.some(a=>a.modus==="zweithand"))) {
-        kampfSchnell51.append(zweiwaffenOptionen(charakter,angriff));
+      if (istHaupthand(angriff)) {
+        const optionen = zweiwaffenOptionen(charakter,angriff);
+        if (optionen) kampfSchnell51.append(optionen);
       }
 
       if(angriff.art==="Fern"){
