@@ -55,6 +55,7 @@
       doppelschnitt: !!angriff.doppelschnitt,
       verbesserterZweiwaffenkampf: !!angriff.verbesserterZweiwaffenkampf,
       mehrfachangriff: !!angriff.mehrfachangriff,
+      zweithandKlasse: ["leicht","nicht-leicht"].includes(angriff.zweithandKlasse) ? angriff.zweithandKlasse : "",
       einzigerNatuerlicherAngriff: !!angriff.einzigerNatuerlicherAngriff,
       fernkampfWaffentyp:["","bogen","kompositbogen","wurfwaffe"].includes(angriff.fernkampfWaffentyp)
         ?angriff.fernkampfWaffentyp
@@ -101,6 +102,18 @@
     };
   }
 
+  function normalisiereZweiwaffen(charakter) {
+    const cfg = charakter.zweiwaffen;
+    const angriffe = Array.isArray(charakter.kampfwerte?.angriffe) ? charakter.kampfwerte.angriffe : [];
+    return {
+      hauptId: typeof cfg?.hauptId === "string" ? cfg.hauptId : "",
+      zweitId: typeof cfg?.zweitId === "string" ? cfg.zweitId : "",
+      talent: cfg ? Math.max(0, Math.min(3, Math.trunc(Number(cfg.talent) || 0)))
+        : angriffe.some(a => a?.verbesserterZweiwaffenkampf) ? 2 : 0,
+      doppelschnitt: cfg ? cfg.doppelschnitt === true : angriffe.some(a => a?.doppelschnitt)
+    };
+  }
+
   const bisherigeNormalisierung = normalisiereCharakter;
   normalisiereCharakter = function (charakter = {}) {
     const basis = bisherigeNormalisierung(charakter);
@@ -113,7 +126,8 @@
       maxTp,
       aktuelleTp: Math.min(aktuelleTp, maxTp),
       temporaereTp: ganzeZahl(charakter.temporaereTp),
-      kampfwerte: normalisiereKampfwerte(charakter.kampfwerte)
+      kampfwerte: normalisiereKampfwerte(charakter.kampfwerte),
+      zweiwaffen: normalisiereZweiwaffen(charakter)
     };
   };
 
@@ -194,6 +208,12 @@
       ?Number(attributModifikator(charakter,"ST")||0)
       :nativerAttributModifikator("ST");
 
+    const paar = zweiwaffenPaar(charakter);
+    if (paar?.haupt === angriff) return st;
+    if (paar?.zweit === angriff) {
+      return zweiwaffenDoppelschnitt(charakter) ? st : halberStaerkeBonus46(st);
+    }
+
     if(angriff.art==="Fern"){
       switch(angriff.fernkampfWaffentyp){
         case "wurfwaffe":
@@ -212,7 +232,7 @@
 
     switch(angriff.modus){
       case "zweithand":
-        return angriff.doppelschnitt ? st : halberStaerkeBonus46(st);
+        return halberStaerkeBonus46(st);
       case "sekundaer":
         return halberStaerkeBonus46(st);
       case "primaer":
@@ -472,20 +492,17 @@
   }
 
   function angriffsfolge(angriff,charakter,gesamtAngriff){
-    const basis=gesamtAngriff+angriffsGrundMalus46(angriff);
+    const paar = zweiwaffenPaar(charakter);
+    const basis=gesamtAngriff+angriffsGrundMalus46(angriff)+zweiwaffenMalus(angriff,charakter,paar);
 
-    if(angriff.modus==="haupthand_zusatz"){
-      const anzahl=anzahlIterativeAngriffe(charakter);
-      return Array.from({length:anzahl},(_,index)=>basis-(index*5));
+    if (paar?.zweit === angriff) {
+      const anzahl = Math.max(1, charakter.zweiwaffen.talent);
+      return Array.from({length:anzahl}, (_,index)=>basis-index*5);
     }
 
-    if(angriff.modus==="zweithand"){
-      const gab=typeof charakterGAB==="function"
-        ?charakterGAB(charakter)
-        :Number(charakter?.gab||0);
-      if(angriff.verbesserterZweiwaffenkampf && gab>=6){
-        return [basis,basis-5];
-      }
+    if(angriff.modus==="haupthand_zusatz" || paar?.haupt === angriff){
+      const anzahl=anzahlIterativeAngriffe(charakter);
+      return Array.from({length:anzahl},(_,index)=>basis-(index*5));
     }
 
     return [basis];
@@ -562,6 +579,145 @@
     return charakterKlassenstufe(charakter,"Eidolon")>=5 &&
       !waffe && angriff.art==="Nah" && ["primaer","sekundaer"].includes(angriff.modus);
   }
+  function istHaupthand(angriff) {
+    return angriff?.modus === "haupthand" || angriff?.modus === "haupthand_zusatz";
+  }
+
+  function zweiwaffenErlaubteWaffe(angriff, waffe, doppelwaffe) {
+    if (doppelwaffe) return true;
+    if (angriff.waffeZweihand) return false;
+    const api = window.PF_MUNITION;
+    // Eine Schleuder hat eine ausdrückliche Sonderregel in Tabelle 8-7.
+    const schleuder = api?.typWaffe(waffe) === "schleuderkugel" && /^schleuder(?:$|[ (])/i.test(waffe?.name ?? "");
+    if (api?.istGeschosswaffe(waffe) && !schleuder) return false;
+    if (/Zweihandwaffe/i.test(waffe?.waffenwerte?.Art ?? "")) return false;
+    return angriff.art !== "Fern" || schleuder || angriff.fernkampfWaffentyp === "wurfwaffe" ||
+      /Fernkampfwaffen/i.test(waffe?.waffenwerte?.Art ?? "");
+  }
+
+  function zweiwaffenZweittyp(angriff, waffe, doppelwaffe) {
+    const name=String(waffe?.name ?? angriff.name).trim();
+    if (doppelwaffe || /^(unbewaffneter schlag|unbewaffneter angriff)(?:$|[ (])/i.test(name)) return true;
+    if (window.PF_MUNITION?.istWurfpfeil(waffe) || /^(?:shuriken|wurfstern)(?:$|[ (])/i.test(name)) return true;
+    if (/^(bolas?|wurf(speer|netz)|netz|schleuder)(?:$|[ (])/i.test(name)) return false;
+    const art = waffe?.waffenwerte?.Art ?? "";
+    if (/Leichte Waffen|Leichte Nahkampfwaffen/i.test(art)) return true;
+    if (/Einhandwaffe/i.test(art)) return false;
+    if (angriff.zweithandKlasse) return angriff.zweithandKlasse === "leicht";
+    return null;
+  }
+
+  function zweiwaffenKombination(charakter, haupt, zweit) {
+    if (!istHaupthand(haupt) || zweit?.modus !== "zweithand") return null;
+    const angriffe = charakter.kampfwerte.angriffe;
+    const h = ausruestungsWaffenEintrag(charakter, angriffe.indexOf(haupt));
+    const z = ausruestungsWaffenEintrag(charakter, angriffe.indexOf(zweit));
+    const gleicheWaffe = h && z && h.id === z.id;
+    const doppelwaffe = !!(gleicheWaffe && Object.entries(h.gegenstand.waffenwerte ?? {})
+      .some(([key,wert])=>key.startsWith("Schaden (") && String(wert).includes("/")));
+    if (gleicheWaffe && !doppelwaffe && Number(h.anzahl) < 2) return null;
+    if (!zweiwaffenErlaubteWaffe(haupt,h?.gegenstand,doppelwaffe) ||
+        !zweiwaffenErlaubteWaffe(zweit,z?.gegenstand,doppelwaffe)) return null;
+    return {haupt,zweit,leicht:zweiwaffenZweittyp(zweit,z?.gegenstand,doppelwaffe)};
+  }
+
+  function zweiwaffenPaar(charakter) {
+    const cfg = charakter?.zweiwaffen;
+    if (!cfg?.hauptId || !cfg.zweitId) return null;
+    const angriffe = charakter.kampfwerte.angriffe;
+    const paar = zweiwaffenKombination(charakter,angriffe.find(a=>a.id===cfg.hauptId),angriffe.find(a=>a.id===cfg.zweitId));
+    return paar?.leicht != null ? paar : null;
+  }
+
+  function zweiwaffenDoppelschnitt(charakter) {
+    return charakter.zweiwaffen.talent > 0 && charakter.zweiwaffen.doppelschnitt;
+  }
+
+  function zweiwaffenMalus(angriff, charakter=aktiverCharakter(), paar=zweiwaffenPaar(charakter)) {
+    if (!paar) return 0;
+    const leicht = paar.leicht ? 2 : 0;
+    const talent = charakter.zweiwaffen.talent > 0;
+    if (paar.haupt === angriff) return -6 + leicht + (talent ? 2 : 0);
+    if (paar.zweit === angriff) return -10 + leicht + (talent ? 6 : 0);
+    return 0;
+  }
+
+  function angriffsAnzeigename(angriff, waffe) {
+    return waffe && !angriff.nameManuell && /^Angriff\s*\d+$/i.test(angriff.name)
+      ? waffe.name : angriff.name;
+  }
+
+  function zweiwaffenOptionen(charakter, angriff) {
+    const cfg = charakter.zweiwaffen;
+    const angriffe = charakter.kampfwerte.angriffe;
+    const auswahl = angriffe.filter(a=>zweiwaffenKombination(charakter,angriff,a));
+    const gruppe = document.createElement("details");
+    gruppe.className = "angriff-munition-gruppe-638";
+    gruppe.open = cfg.hauptId === angriff.id || angriff.zweiwaffenOptionenOffen;
+    gruppe.addEventListener("toggle",()=>{angriff.zweiwaffenOptionenOffen=gruppe.open;});
+    const titel = document.createElement("summary");
+    titel.textContent = "Kampf mit zwei Waffen";
+    gruppe.append(titel);
+    function wahl(labelText, optionen, wert, aendern) {
+      const label = document.createElement("label");
+      label.className = "angriff-eidolon-energie-6203";
+      const select = document.createElement("select");
+      select.setAttribute("aria-label",labelText);
+      for (const [id,text] of optionen) select.append(new Option(text,id));
+      select.value = String(wert);
+      select.addEventListener("change",()=>aendern(select.value));
+      label.append(labelText,select);
+      gruppe.append(label);
+    }
+    function speichern(objekt, daten) {
+      const vorher = Object.fromEntries(Object.keys(daten).map(key=>[key,objekt[key]]));
+      Object.assign(objekt,daten);
+      if (!speichereCharaktere()) Object.assign(objekt,vorher);
+      angriff.zweiwaffenOptionenOffen=true;
+      aktualisiereAngriffeAnsicht();
+    }
+    const zweitId = cfg.hauptId === angriff.id ? cfg.zweitId : "";
+    const kandidaten = auswahl.map(a=>{
+      const index=angriffe.indexOf(a);
+      return [a.id,`A${index+1} · ${angriffsAnzeigename(a,ausruestungsWaffeFuerAngriff(charakter,index))}`];
+    });
+    if (zweitId && !auswahl.some(a=>a.id===zweitId)) kandidaten.push([zweitId,"Zweithand nicht verfügbar"]);
+    wahl("Voller Angriff mit zwei Waffen",[["","Aus"],...kandidaten],zweitId,id=>{
+      speichern(cfg,{hauptId:id?angriff.id:"",zweitId:id});
+    });
+    if (!auswahl.length) {
+      const hinweis = document.createElement("small");
+      hinweis.textContent = "Für den vollen Angriff einen passenden Angriff mit Modus Zweithand zuordnen.";
+      gruppe.append(hinweis);
+    }
+    wahl("Erlerntes Talent",[
+      [0,"Keines"],[1,"Kampf mit zwei Waffen"],[2,"Verbesserter Kampf mit zwei Waffen"],[3,"Mächtiger Kampf mit zwei Waffen"]
+    ],cfg.talent,wert=>speichern(cfg,{talent:Number(wert)}));
+    const doppelschnitt = document.createElement("label");
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = cfg.talent > 0 && cfg.doppelschnitt;
+    check.disabled = cfg.talent === 0;
+    check.title = "Setzt Kampf mit zwei Waffen voraus";
+    check.addEventListener("change",()=>speichern(cfg,{doppelschnitt:check.checked}));
+    doppelschnitt.append(check," Doppelschnitt");
+    gruppe.append(doppelschnitt);
+    const zweit = auswahl.find(a=>a.id===zweitId);
+    if (zweit) {
+      const konfig = zweiwaffenKombination(charakter,angriff,zweit);
+      const waffe = ausruestungsWaffeFuerAngriff(charakter,angriffe.indexOf(zweit));
+      if (konfig.leicht === null || (!waffe || zweit.zweithandKlasse)) {
+        wahl("Zweitwaffe einordnen",[["","Automatisch"],["leicht","Leicht"],["nicht-leicht","Nicht leicht"]],
+          zweit.zweithandKlasse,wert=>speichern(zweit,{zweithandKlasse:wert}));
+      }
+      const hinweis = document.createElement("small");
+      hinweis.textContent = konfig.leicht === null ? "Bitte die Zweitwaffe einordnen."
+        : `Zweitwaffe ${konfig.leicht?"leicht":"nicht leicht"} · Haupthand ${vorzeichen(zweiwaffenMalus(angriff,charakter,konfig))} · Zweithand ${vorzeichen(zweiwaffenMalus(zweit,charakter,konfig))}`;
+      gruppe.append(hinweis);
+    }
+    return gruppe;
+  }
+
   function kritWerteDerWaffe(waffe){
     const roh=String(waffe?.waffenwerte?.Kritisch||'').replace(/\s/g,'');
     if(!roh)return null;
@@ -648,14 +804,20 @@
       const name = document.createElement("input");
       name.type = "text";
       name.className = "angriff-name";
-      name.value = zugewieseneWaffe && !angriff.nameManuell && /^Angriff\s*\d+$/i.test(angriff.name)
-        ? zugewieseneWaffe.name : angriff.name;
+      const paar = zweiwaffenPaar(charakter);
+      const hand = paar?.haupt === angriff ? "Haupthand" : paar?.zweit === angriff ? "Zweithand" : "";
+      const zusatz = hand ? ` (Zweiwaffenkampf, ${hand})` : "";
+      const anzeigename = () => angriffsAnzeigename(angriff,zugewieseneWaffe);
+      name.value = anzeigename() + zusatz;
+      name.title = name.value;
+      name.addEventListener("focus",()=>{name.value=anzeigename();});
+      name.addEventListener("blur",()=>{name.value=anzeigename()+zusatz;name.title=name.value;});
       name.maxLength = 60;
       name.setAttribute("aria-label", `Name von Angriff ${index + 1}`);
       name.addEventListener("change", () => {
-        angriff.name = name.value.trim() || `Angriff ${index + 1}`;
-        angriff.nameManuell = !!name.value.trim();
-        name.value = angriff.name;
+        const eingabe = zusatz && name.value.endsWith(zusatz) ? name.value.slice(0,-zusatz.length) : name.value;
+        angriff.name = eingabe.trim() || `Angriff ${index + 1}`;
+        angriff.nameManuell = !!eingabe.trim();
         speichereCharaktere();
       });
 
@@ -699,6 +861,10 @@
 
       const kampfSchnell51=document.createElement("div");
       kampfSchnell51.className="angriff-schnellzeile-51";
+      if (istHaupthand(angriff) && (charakter.zweiwaffen.hauptId === angriff.id ||
+          charakter.kampfwerte.angriffe.some(a=>a.modus==="zweithand"))) {
+        kampfSchnell51.append(zweiwaffenOptionen(charakter,angriff));
+      }
 
       if(angriff.art==="Fern"){
         const reichGrid=document.createElement("div");
@@ -1059,13 +1225,6 @@
         }
       }
 
-      if(angriff.modus==="zweithand"){
-        optionen46.appendChild(checkboxOption46("Doppelschnitt","doppelschnitt"));
-        optionen46.appendChild(
-          checkboxOption46("Verbesserter Kampf mit zwei Waffen","verbesserterZweiwaffenkampf")
-        );
-      }
-
       if(energieVerfuegbar){
         const label=document.createElement("label");
         label.className="angriff-eidolon-energie-6203";
@@ -1157,19 +1316,18 @@
       if(angriff.art==="Fern" && angriff.fernkampfWaffentyp==="wurfwaffe"){
         const info=document.createElement("div");
         info.className="angriff-iterativ-info-41";
-        const st=nativerAttributModifikator("ST");
-        info.textContent=`Wurfwaffe: voller ST-Modifikator ${vorzeichen(st)} auf Schaden`;
+        const wurfStaerke = staerkeSchadenModifikator46(angriff,charakter);
+        info.textContent=`Wurfwaffe: ST auf Schaden ${vorzeichen(wurfStaerke)}`;
         felder.appendChild(info);
       }
 
       if(angriff.modus==="zweithand"){
         const info=document.createElement("div");
         info.className="angriff-iterativ-info-41";
-        const gab=typeof charakterGAB==="function"?charakterGAB(charakter):Number(charakter.gab||0);
         const st=staerkeSchadenModifikator46(angriff,charakter);
-        info.textContent=angriff.verbesserterZweiwaffenkampf && gab>=6
-          ?`Zweithand: ST-Schaden ${vorzeichen(st)} · 1 Zusatzangriff mit −5`
-          :`Zweithand: ST-Schaden ${vorzeichen(st)} · Angriffsmali über Grund-Angriff`;
+        info.textContent = paar?.zweit === angriff
+          ? `Zweithand: ST auf Schaden ${vorzeichen(st)} · ${folge.length} Angriff(e)`
+          : `Zweithand: ST auf Schaden ${vorzeichen(st)}`;
         felder.appendChild(info);
       }
 
@@ -1314,6 +1472,9 @@
   window.angriffsAttributKey46 = angriffsAttributKey46;
   window.staerkeSchadenModifikator46 = staerkeSchadenModifikator46;
   window.angriffsGrundMalus46 = angriffsGrundMalus46;
+  window.zweiwaffenMalus = zweiwaffenMalus;
+  window.zweiwaffenDoppelschnitt = (angriff,charakter) =>
+    zweiwaffenPaar(charakter)?.zweit === angriff && zweiwaffenDoppelschnitt(charakter);
   window.reichweitenAbzug51 = reichweitenAbzug51;
   window.kompositbogenAngriffsmalus49 = kompositbogenAngriffsmalus49;
   window.aktualisiereAngriffeAnsicht = aktualisiereAngriffeAnsicht;

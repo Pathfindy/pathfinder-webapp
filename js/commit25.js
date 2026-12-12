@@ -144,7 +144,10 @@
 
         if(ziel==="Schaden Fern"){
           if(angriff.fernkampfWaffentyp==="wurfwaffe"){
-            attributText="ST-Modifikator (Wurfwaffe)";
+            attributText=angriff.modus==="zweithand" && window.zweiwaffenMalus(angriff,charakter) &&
+              !window.zweiwaffenDoppelschnitt(angriff,charakter)
+              ? "½ ST-Modifikator (Wurfwaffe, Zweithand)"
+              : "ST-Modifikator (Wurfwaffe)";
           }else if(angriff.fernkampfWaffentyp==="kompositbogen"){
             attributText=`ST-Modifikator (Kompositbogen, max. +${Number(angriff.kompositStaerkeauslegung)||0})`;
           }else{
@@ -152,13 +155,13 @@
               ?"ST-Malus (Bogen)"
               :"ST-Modifikator (Bogen: positiver Bonus entfällt)";
           }
-        }else if(angriff.modus==="zweithand" && !angriff.doppelschnitt){
+        }else if(angriff.modus==="zweithand" && !window.zweiwaffenDoppelschnitt(angriff,charakter)){
           attributText="½ ST-Modifikator (Zweithand)";
         }else if(angriff.modus==="sekundaer"){
           attributText="½ ST-Modifikator (Sekundärangriff)";
         }else if(
           (angriff.modus==="haupthand" || angriff.modus==="haupthand_zusatz") &&
-          angriff.waffeZweihand
+          angriff.waffeZweihand && !window.zweiwaffenMalus(angriff,charakter)
         ){
           attributText="1,5 × ST-Modifikator (zweihändig)";
         }else if(angriff.modus==="primaer" && angriff.einzigerNatuerlicherAngriff){
@@ -181,7 +184,9 @@
         :0;
     const istAngriff = ziel === "Angriff Nah" || ziel === "Angriff Fern";
     const manuelleModi = istAngriff ? Number(angriff?.grundAngriff || 0) : 0;
-    const gesamt = Number(grundwert) + manuelleModi + attributWert + groesseWert + modusMalus + bonusGesamt;
+    const zweiwaffen = istAngriff ? window.zweiwaffenMalus(angriff,charakter) : 0;
+    const zweiwaffenText = zweiwaffen ? ` + Zweiwaffenkampf ${formatWert(zweiwaffen)}` : "";
+    const gesamt = Number(grundwert) + manuelleModi + attributWert + groesseWert + modusMalus + zweiwaffen + bonusGesamt;
 
     dialog.querySelector("#bonusDetailTitel").textContent = titel;
     const inhalt = dialog.querySelector("#bonusDetailInhalt");
@@ -193,7 +198,7 @@
       ? `Grundwert (GAB) ${formatWert(grundwert)} + Manuelle Modi. ${formatWert(manuelleModi)}`
       : `Grundwert ${formatWert(grundwert)}`;
     summe.textContent = attributText
-      ? `${basis} + ${attributText} ${formatWert(attributWert)} + Größe ${formatWert(groesseWert)} + Modus ${formatWert(modusMalus)} + sonstige Boni ${formatWert(bonusGesamt)} = ${formatWert(gesamt)}`
+      ? `${basis} + ${attributText} ${formatWert(attributWert)} + Größe ${formatWert(groesseWert)} + Modus ${formatWert(modusMalus)}${zweiwaffenText} + sonstige Boni ${formatWert(bonusGesamt)} = ${formatWert(gesamt)}`
       : `${basis} + Boni ${formatWert(bonusGesamt)} = ${formatWert(gesamt)}`;
     inhalt.appendChild(summe);
 
