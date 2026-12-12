@@ -268,3 +268,67 @@ button.charakter-attribut-aktuell-44:focus-visible{
     font-size:.68rem;
   }
 }
+
+#charaktere .kampagnen-verwalten-6203 {
+  margin-bottom: .75rem;
+}
+#charaktere .kampagnen-verwalten-6203 summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+#charaktere .kampagnen-verwalten-6203[open] summary {
+  margin-bottom: .65rem;
+}
+#charaktere .kampagnen-verwalten-6203 .charakter-datei-aktionen,
+#charaktere .kampagnen-verwalten-6203 .kampagne-neu-zeile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-bottom: .45rem;
+}
+#charaktere .kampagne-neu-zeile input,
+#charaktere .kampagnen-charakter-kopf > * {
+  min-width: 0;
+}
+#charaktere .kampagnen-charakter-kopf .kampagnen-zuweisung,
+#charaktere .kampagnen-charakter-kopf .kampagnen-zuweisung select {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  box-sizing: border-box;
+}
+#charaktere .kampagnen-charakter-kopf .kampagnen-charakter-name {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+@media (max-width: 600px) {
+  #charaktere .kampagnen-charakter-kopf .kampagnen-zuweisung {
+    grid-column: 1 / -1;
+  }
+}
+
+.angriff-wurfpfeil-bestand-6203 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+.angriff-eidolon-energie-6203 {
+  display: grid;
+  gap: .25rem;
+  min-width: 0;
+}
+.angriff-eidolon-energie-6203 select {
+  max-width: 100%;
+}
+
+#charaktere .kampagnen-charakter-kopf .kampagnen-zuweisung {
+  width: min(100%, 14rem);
+}
+#charaktere input.kampagnen-charakter-name {
+  padding: .3rem .45rem;
+  border: 1px solid currentColor;
+  border-radius: .35rem;
+  cursor: text;
+}
