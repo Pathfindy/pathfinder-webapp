@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.00";
+const APP_VERSION="0.62.01";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -228,6 +228,7 @@ function normalisiereCharakter(charakter={}){
    gab:Number.isFinite(Number(charakter.gab))
      ?Math.max(0,Math.min(99,Math.trunc(Number(charakter.gab))))
      :0,
+   klassenkampfwerteManuell:charakter.klassenkampfwerteManuell===true,
    ausruestung:Array.isArray(charakter.ausruestung) ? charakter.ausruestung : [],
    // v0.61.39: Charaktergebundene Silhouette bleibt bei Laden, Export,
    // Import und den vorhandenen lokalen Sicherheitskopien erhalten.
@@ -252,21 +253,99 @@ function charakterGesamtstufe(charakter=aktiverCharakter()){
    .reduce((summe,eintrag)=>summe+Number(eintrag.stufe||0),0);
 }
 
+// Klassen-Stufentabellen (GAB pro vier Stufen, gute Rettungswürfe).
+const PF_KLASSEN_KAMPFPROGRESSION=new Map([
+ ["Alchemist", [3, "ZR"]],
+ ["Antipaladin", [4, "ZW"]],
+ ["Arkanist", [2, "W"]],
+ ["Attentäter", [4, "ZR"]],
+ ["Barbar", [4, "Z"]],
+ ["Barde", [3, "RW"]],
+ ["Blutwüter", [4, "Z"]],
+ ["Draufgänger", [4, "R"]],
+ ["Druide", [3, "ZW"]],
+ ["Ermittler", [3, "RW"]],
+ ["Gestaltwandler", [4, "ZR"]],
+ ["Hexe", [2, "W"]],
+ ["Hexenmeister", [2, "W"]],
+ ["Inquisitor", [3, "ZW"]],
+ ["Jäger", [3, "ZR"]],
+ ["Kampfmagus", [3, "ZW"]],
+ ["Kämpfer", [4, "Z"]],
+ ["Kinetiker", [3, "ZR"]],
+ ["Kleriker", [3, "ZW"]],
+ ["Kriegspriester", [3, "ZW"]],
+ ["Magier", [2, "W"]],
+ ["Medium", [3, "W"]],
+ ["Mönch", [3, "ZRW"]],
+ ["Mystiker", [3, "W"]],
+ ["Ninja", [3, "R"]],
+ ["Okkultist", [3, "ZW"]],
+ ["Paladin", [4, "ZW"]],
+ ["Paktmagier", [3, "W"]],
+ ["Raufbold", [4, "ZR"]],
+ ["Ritter", [4, "Z"]],
+ ["Schamane", [3, "W"]],
+ ["Schütze", [4, "ZR"]],
+ ["Schurke", [3, "R"]],
+ ["Skalde", [3, "ZW"]],
+ ["Waldläufer", [4, "ZR"]]
+].map(([name,progression])=>[name.toLocaleLowerCase("de"),progression]));
+
+function klassenkampfwerte(charakter){
+ const stufen=new Map();
+ for(const {name,stufe} of normalisiereKlassen(charakter?.klassen)){
+   if(stufe===0) continue;
+   const key=name.toLocaleLowerCase("de");
+   stufen.set(key,(stufen.get(key)||0)+stufe);
+ }
+ if(!stufen.size) return null;
+
+ const summe={gab:0,zaehigkeit:0,reflex:0,wille:0};
+ for(const [name,stufe] of stufen){
+   const progression=PF_KLASSEN_KAMPFPROGRESSION.get(name);
+   if(!progression || stufe>20) return null;
+   const [gabProVier,guteRw]=progression;
+   const gut=2+Math.floor(stufe/2);
+   const schlecht=Math.floor(stufe/3);
+   summe.gab+=Math.floor(gabProVier*stufe/4);
+   summe.zaehigkeit+=guteRw.includes("Z")?gut:schlecht;
+   summe.reflex+=guteRw.includes("R")?gut:schlecht;
+   summe.wille+=guteRw.includes("W")?gut:schlecht;
+ }
+ return summe;
+}
+
+function automatischeKlassenkampfwerte(charakter){
+ return charakter?.klassenkampfwerteManuell ? null : klassenkampfwerte(charakter);
+}
+
 function charakterGAB(charakter=aktiverCharakter()){
  if(!charakter) return 0;
+ const automatisch=automatischeKlassenkampfwerte(charakter);
+ if(automatisch) return automatisch.gab;
  const wert=Number(charakter.gab);
  return Number.isFinite(wert)?Math.max(0,Math.trunc(wert)):0;
 }
 
 function setzeCharakterGAB(id,wert){
  const charakter=findeCharakter(id);
- if(!charakter) return false;
+ if(!charakter || automatischeKlassenkampfwerte(charakter)) return false;
  charakter.gab=Math.max(0,Math.min(99,Math.trunc(Number(wert)||0)));
  speichereCharaktere();
  if(id===aktiverCharakterId && typeof baueEffektliste==="function") baueEffektliste();
- if(typeof berechneWerte==="function") berechneWerte();
- if(typeof window.aktualisiereAlleAnsichten==="function") window.aktualisiereAlleAnsichten();
+ aktualisiereAlleAnsichten();
  return true;
+}
+
+function setzeKlassenkampfwerteManuell(id,manuell){
+ const charakter=findeCharakter(id);
+ if(!charakter) return;
+ charakter.klassenkampfwerteManuell=manuell;
+ speichereCharaktere();
+ if(id===aktiverCharakterId) baueEffektliste();
+ aktualisiereAlleAnsichten();
+ window.rendereKampagnenBaum?.();
 }
 
 

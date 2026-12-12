@@ -691,14 +691,16 @@
         gabFeld.max = "99";
         gabFeld.step = "1";
         gabFeld.inputMode = "numeric";
-        gabFeld.value = String(Number(charakter.gab) || 0);
+        const klassenwerte = klassenkampfwerte(charakter);
+        const automatisch = !!klassenwerte && !charakter.klassenkampfwerteManuell;
+        gabFeld.value = String(charakterGAB(charakter));
+        gabFeld.readOnly = automatisch;
         gabFeld.setAttribute("aria-label", `GAB für ${charakter.name}`);
         const speichereGab = () => {
           if (typeof setzeCharakterGAB === "function") {
             setzeCharakterGAB(charakter.id, gabFeld.value);
           }
         };
-        gabFeld.addEventListener("input", speichereGab);
         gabFeld.addEventListener("change", speichereGab);
         gabZeile.append(gabText, gabFeld);
         const groesseZeile45=document.createElement("label");
@@ -746,7 +748,21 @@
 
         const gabHinweis = document.createElement("p");
         gabHinweis.className = "charakter-gab-hinweis";
-        gabHinweis.textContent = "GAB-Wert hat Einfluss auf GAB-abhängige Effekte und beeinflusst deine Angriffswerte.";
+        const manuellLabel = document.createElement("label");
+        const manuell = document.createElement("input");
+        manuell.type = "checkbox";
+        manuell.checked = charakter.klassenkampfwerteManuell;
+        manuell.addEventListener("change", () => {
+          setzeKlassenkampfwerteManuell(charakter.id, manuell.checked);
+        });
+        manuellLabel.append(manuell, " GAB und Grundrettungswürfe manuell eingeben");
+        klassenBereich.appendChild(manuellLabel);
+
+        gabHinweis.textContent = automatisch
+          ? "GAB und Grundrettungswürfe stammen aus den jeweiligen Klassenstufen."
+          : !klassenwerte && !manuell.checked
+            ? "Für diese Klassen und Stufen stehen keine vollständigen Tabellenwerte zur Verfügung. Die App verwendet deine manuellen Werte."
+            : "Die App verwendet deine manuellen Werte auf der Charakter- und Kampfseite.";
         klassenBereich.appendChild(gabHinweis);
 
         const notiz = document.createElement("textarea");

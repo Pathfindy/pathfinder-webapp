@@ -336,6 +336,10 @@
       return ganzeZahl(eintrag.festerGrundwert);
     }
     const pfad = eintrag.eingabe ? eintrag.key : eintrag.basisKey;
+    if (pfad.startsWith("rw.")) {
+      const automatisch = automatischeKlassenkampfwerte(charakter);
+      if (automatisch) return automatisch[pfad.slice(3)];
+    }
     return ganzeZahl(lesePfad(charakter?.kampfwerte, pfad));
   }
 
@@ -587,7 +591,7 @@
 
               input.addEventListener("change", () => {
                 const charakter = aktiverCharakter();
-                if (!charakter) return;
+                if (!charakter || input.readOnly) return;
 
                 const wert = ganzeZahl(input.value);
                 input.value = String(wert);
@@ -929,6 +933,7 @@
       }
     });
 
+    const automatisch = !!automatischeKlassenkampfwerte(charakter);
     document.querySelectorAll(".grundwert-zeile-26")
       .forEach(zeile => {
         const eintrag = WERTE.find(
@@ -953,6 +958,12 @@
 
         if (input) {
           input.disabled = false;
+          if (eintrag.key.startsWith("rw.")) {
+            input.readOnly = automatisch;
+            input.title = automatisch
+              ? "Automatischer Grundwert aus den Klassenstufen. Manuelle Eingabe auf der Charakterseite aktivieren."
+              : "Manueller Grundwert des Rettungswurfs";
+          }
           input.value = String(
             grundwertFuer(eintrag, charakter)
           );
