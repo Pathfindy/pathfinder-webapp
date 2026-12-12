@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="css/commit26.css?v=48">
     <link rel="stylesheet" href="css/commit27.css?v=27">
     <link rel="stylesheet" href="css/commit28.css?v=28">
-    <link rel="stylesheet" href="css/commit29.css?v=45.1">
+    <link rel="stylesheet" href="css/commit29.css?v=62.03">
     <link rel="stylesheet" href="css/commit30.css?v=30">
     <link rel="stylesheet" href="css/leben.css?v=53">
     <link rel="stylesheet" href="css/vermoegen.css?v=42">
@@ -69,7 +69,7 @@
 
 <header>
 
-    <h1>Das azlantische Helferlein <small class="app-version">v0.62.02</small></h1>
+    <h1>Das azlantische Helferlein <small class="app-version">v0.62.03</small></h1>
 
 </header>
 
@@ -403,20 +403,17 @@
                 <h2>Charaktere</h2>
                 
             </div>
-            <button type="button" id="btnNeuerCharakter">+ Neuer Charakter</button>
         </div>
 
-        <section class="kampagnen-verwaltung" aria-labelledby="kampagnenTitel">
-            <div class="kampagnen-verwaltung-kopf">
-                <div>
-                    <h3 id="kampagnenTitel">Kampagnen</h3>
-                    <p class="kampagnen-hinweis-602">Charaktere werden ihrer Kampagne untergeordnet angezeigt. Es werden auf den folge Seiten nur Charakter der aktiven Kampagne zur Auswahl gestellt.</p>
-                </div>
+        <section class="kampagnen-verwaltung" aria-label="Kampagnen und Charaktere">
+            <details class="kampagnen-verwalten-6203">
+                <summary>Verwaltung Kampagne und Charakter</summary>
+                <div id="charakterVerwaltungsaktionen"><button type="button" id="btnNeuerCharakter">+ Neuer Charakter</button></div>
                 <div class="kampagne-neu-zeile">
-                    <input id="neueKampagneName" type="text" maxlength="60" placeholder="Neue Kampagne">
+                    <input id="neueKampagneName" type="text" maxlength="60" placeholder="Neue Kampagne" aria-label="Name der neuen Kampagne">
                     <button type="button" id="btnKampagneHinzufuegen">+ Kampagne</button>
                 </div>
-            </div>
+            </details>
             <div id="kampagnenBaum" class="kampagnen-baum" aria-live="polite"></div>
         </section>
 </section>
@@ -455,9 +452,9 @@
 </main>
 <script>document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("btnZauberExport616");if(b)b.addEventListener("click",()=>{if(typeof window.pfZauberDatenExport616==="function")window.pfZauberDatenExport616();else alert("Zauberdatenbank wird noch geladen.")})});</script>
 
-<script src="js/app.js?v=62.02"></script>
-<script src="js/munition.js?v=62.00"></script>
-<script src="js/charakterwerte.js?v=61.38"></script>
+<script src="js/app.js?v=62.03"></script>
+<script src="js/munition.js?v=62.03"></script>
+<script src="js/charakterwerte.js?v=62.03"></script>
 <script src="js/leben.js?v=53"></script>
 <script src="js/vermoegen.js?v=42.1"></script>
 <script src="js/filter.js"></script>
@@ -466,12 +463,12 @@
 <script src="js/makros.js"></script>
 <script src="js/speicher.js"></script>
 <script src="js/commit21.js?v=61.44"></script>
-<script src="js/commit22.js?v=42"></script>
+<script src="js/commit22.js?v=62.03"></script>
 <script src="js/commit23.js?v=23"></script>
 <script src="js/commit24.js?v=42.8"></script>
 <script src="js/commit25.js?v=50.4"></script>
 <script src="js/commit26.js?v=62.02"></script>
-<script src="js/commit29.js?v=62.02"></script>
+<script src="js/commit29.js?v=62.03"></script>
 <script src="js/commit41.js?v=54.2"></script>    
 
 <dialog id="effektDialog">
@@ -564,7 +561,7 @@ Stufenabhängigen Wert verwenden
 <script src="js/schriftrollen.js?v=62.00"></script>
 <script src="js/zauberstaebe.js?v=62.00"></script>
 <script src="js/zaubergegenstandinfo52.js?v=61.59"></script>
-<script src="js/ausruestung.js?v=62.00"></script>
+<script src="js/ausruestung.js?v=62.03"></script>
 </body>
 
 </html>
