@@ -161,7 +161,8 @@
           attributText="½ ST-Modifikator (Sekundärangriff)";
         }else if(
           (angriff.modus==="haupthand" || angriff.modus==="haupthand_zusatz") &&
-          angriff.waffeZweihand && !window.zweiwaffenMalus(angriff,charakter)
+          (angriff.waffeZweihand || window.doppelwaffeZweihaendig(angriff,charakter)) &&
+          !window.zweiwaffenMalus(angriff,charakter)
         ){
           attributText="1,5 × ST-Modifikator (zweihändig)";
         }else if(angriff.modus==="primaer" && angriff.einzigerNatuerlicherAngriff){
