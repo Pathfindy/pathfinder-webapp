@@ -58,7 +58,22 @@
     return window.PF_ZG46.minZS(klasse,grad);
   }
   function optionen(z) {
-    return window.PF_ZG46.optionen(z).filter(o=>o.grad<=3);
+    const rezept=z?.arkTrankrezept;
+    if(!rezept)return window.PF_ZG46.optionen(z).filter(o=>o.grad<=3);
+    const passend=window.PF_ZG46.roheOptionen(z).filter(o=>o.grad===rezept.grad&&o.zs<=rezept.zs);
+    const klasse=passend[0]?.klasse||'ARK-Tabelle';
+    return [{klasse,grad:rezept.grad,zs:rezept.zs,tabelle:rezept}];
+  }
+  function trankauswahl(daten) {
+    const nachId=new Map(daten.map(z=>[String(z.id),z]));
+    const rezepte=window.PF_PREIS59.trankrezepte.flatMap(rezept=>{
+      const zauber=nachId.get(rezept.zauberId);
+      if(!zauber)return [];
+      const eintrag={...zauber,...rezept.zauberdaten,arkTrankrezept:rezept,auswahlId:rezept.id};
+      return optionen(eintrag).length?[eintrag]:[];
+    });
+    const offiziell=new Set(rezepte.map(z=>String(z.id)));
+    return [...rezepte,...daten.filter(z=>!offiziell.has(String(z.id)))];
   }
   function zielart(z) {
     const ziel=norm(z.ziel), rw=norm(z.reichweite);
@@ -79,6 +94,7 @@
   }
   function eignung(z) {
     if(!optionen(z).length)return {ok:false,grund:'Kein verfügbarer Zaubergrad bis 3.'};
+    if(z.arkTrankrezept)return {ok:true,art:z.arkTrankrezept.art};
     if(!zeitOK(z))return {ok:false,grund:'Zauberzeit nicht unter 1 Minute oder nicht eindeutig.'};
     const art=zielart(z);
     if(!art)return {ok:false,grund:'Kein eindeutig geeignetes Ziel (Kreatur/Objekt) oder persönliche Reichweite.'};
@@ -138,27 +154,29 @@
     if(!Number.isInteger(zs)||zs<o.zs||zs>30)throw new Error('Ungültige ZS (mindestens '+o.zs+', höchstens 30).');
     if(!Number.isFinite(komponentenGM)||komponentenGM<0)throw new Error('Ungültige Komponentenkosten.');
     const preisGrad=o.grad===0?0.5:o.grad;
-    const grund=preisGrad*zs*50;
+    const rezept=z.arkTrankrezept;
+    const grund=rezept&&zs===rezept.zs?rezept.preis-rezept.material:preisGrad*zs*50;
     const preis=Math.round((grund+komponentenGM)*100)/100;
     const kosten=Math.round((grund/2+komponentenGM)*100)/100;
     const werte=wirkungen(z,zs);
     const info=window.PF_ZG52?.daten(z,zs,o.grad,art);
     const beschreibung=werte.map(([k,v])=>k+': '+v).join(' · ');
-    const titel=(art==='Öl'?'Öl':'Trank')+': '+z.name;
+    const titel=(art==='Öl'?'Öl':'Trank')+': '+(rezept?.name||z.name);
     return {
-      id:'zaubertrank45-'+String(z.id||norm(z.name)),name:titel,name_en:'',
+      id:'zaubertrank45-'+String(z.id||norm(z.name))+(rezept?'-'+rezept.id:''),name:titel,name_en:'',
       kategorie:art,ausruestungsplatz:'',preis_gm:preis,
-      preis_original:komma(preis)+' GM',erschaffungskosten_gm:kosten,
+      preis_original:komma(preis)+' GM',erschaffungskosten_gm:kosten,materialkosten_gm:komponentenGM,
       einzelgewicht_pfd:0.1,gewicht:'0,1 Pfd.',zs,
-      aura:'',quelle:z.regelwerk?String(z.regelwerk):'Zauberdatenbank',eigen:true,
+      aura:'',quelle:rezept?'ARK S. '+rezept.page+' / Tabelle 7–'+rezept.t:(z.regelwerk?String(z.regelwerk):'Zauberdatenbank'),eigen:true,
       erschaffungsvoraussetzungen:'Trank brauen (ZS mindestens 3); '+z.name+' ('+klasse+', Grad '+o.grad+')',
       beschreibung:beschreibung||'Keine automatisch berechenbaren Zahlenwerte vorhanden.',
       zauberKurzInfo52:info||null,
       dynamischerTrank45:{schema:1,zauberId:String(z.id||''),zauberName:z.name,
-        art,klasse,grad:o.grad,zs,komponentenGM,werte,
+        art,klasse,grad:o.grad,zs,komponentenGM,werte,...(rezept?{arkRezeptId:rezept.id}:{}),
         zauberBeschreibung:String(z.beschreibung||''),
         hinweis:werte.some(([k])=>k==='Wirkung')?'':'Weitere Zauberwirkungen sind nicht automatisch aufgelöst.'}
     };
   }
-  window.PF_ZG45=Object.freeze({load,optionen,eignung,berechne,minZS,dauer,reichweite,wirkungen,EINSCHRAENKUNG});
+  window.PF_ZG45=Object.freeze({load,trankauswahl,optionen,eignung,berechne,minZS,dauer,reichweite,wirkungen,EINSCHRAENKUNG});
 })();
+

@@ -39,7 +39,7 @@
     if (typeof komponentenGM!=='number' || !Number.isFinite(komponentenGM) || komponentenGM<0)
       throw new Error('Ungültige Kosten für Materialkomponenten.');
     validiereLadungen(ladungen);
-    const grund = (o.grad===0?.5:o.grad)*zs*750;
+    const grund=window.PF_PREIS59.grundpreis(o,zs,true);
     const zusatz = 50*komponentenGM;
     const vollpreis = runde(grund+zusatz);
     const vollkosten = runde(grund/2+zusatz);
@@ -66,3 +66,4 @@
   }
   window.PF_ZG48=Object.freeze({load,optionen,berechne,aktualisieren,validiereLadungen,hilfe});
 })();
+

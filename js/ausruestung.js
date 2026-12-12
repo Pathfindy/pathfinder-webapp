@@ -118,10 +118,15 @@
     label.append(wahl);feld.parentElement.after(label,info);label.hidden=true;
     wahl.addEventListener('change',()=>{feld.value=wahl.value;feld.dispatchEvent(new Event('input'));});
     let vorher;
-    return (z,initial,o,stab)=>{const id=(z?.id||z?.name)+'|'+(o?.klasse||'');if(id===vorher)return;vorher=id;
-      const tab=window.PF_PREIS59?.material(z,o,stab)||[];const m=tab.length?{werte:[...new Set(tab)],hinweis:'Materialkosten aus ARK-Tabellenpreis abgeleitet.'}:window.PF_ZG52.material58(z);info.textContent=z?m.hinweis:'';
-      wahl.replaceChildren(...m.werte.map(v=>new Option(formatGm638(v)+' GM',String(v))));label.hidden=m.werte.length<2;
-      feld.value=String(initial&&!o?.tabelle&&String(z?.id)===String(initial.zauberId)?initial.komponentenGM||0:m.werte[0]||0);
+    return (z,initial,o,stab)=>{const id=[z?.auswahlId||z?.id||z?.name,o?.klasse,o?.grad,o?.zs].join('|');if(id===vorher)return;vorher=id;
+      const rezept=z?.arkTrankrezept;
+      const tab=rezept?[rezept.material]:(window.PF_PREIS59?.material(z,o,stab)||[]);const m=tab.length?{werte:[...new Set(tab)],hinweis:'Materialkosten aus ARK-Tabellenpreis abgeleitet.'}:window.PF_ZG52.material58(z);info.textContent=z?m.hinweis:'';
+      wahl.replaceChildren(...m.werte.map(v=>{
+        const variante=window.PF_PREIS59?.variantenname(z,o,stab,v);
+        const betrag=formatGm638(v)+' GM';
+        return new Option(variante?variante+' · '+betrag:betrag,String(v));
+      }));label.hidden=m.werte.length<2;
+      feld.value=String(initial&&String(z?.id)===String(initial.zauberId)&&(z?.arkTrankrezept?.id||'')===(initial.arkRezeptId||'')?initial.komponentenGM||0:m.werte[0]||0);
       if(m.werte.includes(Number(feld.value)))wahl.value=feld.value;
     };
   }
@@ -166,7 +171,9 @@
     });
     wrap.append(speichern);
     // Nicht sofort den gesamten Zauberkatalog als 1.280 Optionen darstellen.
-    const byId=new Map(daten.map((z,i)=>[String(z.id||'user-'+i),z]));
+    const katalog=api.trankauswahl(daten);
+    const auswahlId=z=>String(z.auswahlId||z.id);
+    const byId=new Map([...daten,...katalog].map(z=>[auswahlId(z),z]));
     const initial=bestehend?.gegenstand?.dynamischerTrank45;
     const materialSetzen=materialFeld58(komponente);
     const artFuer=z=>api.eignung(z).art;
@@ -210,12 +217,16 @@
     };
     const setZauber=(ausgang=null)=>{
       const term=norm(suche.value.trim());
-      const matches=term?daten.filter(z=>
-        (norm(z.name)+' '+norm(z.name_en)).includes(term)&&api.eignung(z).ok&&!!window.PF_ZG52?.minimal(z,api)
+      const matches=term?katalog.filter(z=>
+        (norm(z.arkTrankrezept?.name||z.name)+' '+norm(z.name_en)).includes(term)&&api.eignung(z).ok&&!!window.PF_ZG52?.minimal(z,api)
       ).slice(0,100):[];
       // Ein bereits konfigurierter Zauber bleibt auch bei leerer Suche sichtbar.
-      if(ausgang&&!matches.some(z=>String(z.id)===ausgang)&&byId.has(ausgang))matches.unshift(byId.get(ausgang));
-      auswahl(zauberWahl,matches.map(z=>[String(z.id),z.name+(z.name_en?' / '+z.name_en:'')]),ausgang||'');
+      if(ausgang&&!matches.some(z=>auswahlId(z)===ausgang)&&byId.has(ausgang))matches.unshift(byId.get(ausgang));
+      auswahl(zauberWahl,matches.map(z=>{
+        const rezept=z.arkTrankrezept;
+        const titel=rezept?rezept.name+' · ARK Grad '+rezept.grad:z.name;
+        return [auswahlId(z),titel+(z.name_en?' / '+z.name_en:'')];
+      }),ausgang||'');
       if(!matches.length)zauberWahl.replaceChildren(new Option(term?'Kein geeigneter Zauber gefunden':'Bitte Suchbegriff eingeben',''));
       setKlasse();
     };
@@ -227,7 +238,7 @@
     if(initial){
       suche.value=initial.zauberName||'';
       komponente.value=String(initial.komponentenGM||0);
-      setZauber(initial.zauberId);
+      setZauber(initial.arkRezeptId||initial.zauberId);
       setKlasse(initial.klasse+'::'+initial.grad,initial.zs);
     }else setZauber();
   }
@@ -903,12 +914,33 @@
     }).catch(()=>{});
   }
 
-  function zeigeGegenstand(x, hinzufuegen = true, inventarEintrag = null) {
+  function gegenstandsvariante(basis, id) {
+    const variante=basis.varianten62?.find(v=>v.id===id);
+    if(!variante)return basis;
+    return {...basis,name:variante.anzeigeName||basis.name+' ('+variante.name+')',preis_gm:variante.preis_gm,
+      preis_original:format(variante.preis_gm)+' GM',erschaffungskosten_gm:variante.erschaffungskosten_gm,
+      gewicht:variante.gewicht??basis.gewicht,
+      ...(variante.munitionsTyp?{munitionsTyp:variante.munitionsTyp}:{}),
+      erschaffungsvoraussetzungen:variante.erschaffungsvoraussetzungen,beschreibung:variante.beschreibung,
+      ausgewählteVariante62:variante.id};
+  }
+  function zeigeGegenstand(basis, hinzufuegen = true, inventarEintrag = null, varianteId = null) {
+    const x=gegenstandsvariante(basis,varianteId);
     const d = dialog();
     const el = d.querySelector('#ausruestungPergamentText625');
     el.replaceChildren();
     el.append(text('h2', x.name));
     if (x.name_en) el.append(text('p', x.name_en, 'zauber-pergament-englisch-600'));
+    if(hinzufuegen && basis.varianten62?.length){
+      const beschriftung=text('label','Variante','ausr-eigen-feld');
+      const auswahl=document.createElement('select');
+      auswahl.append(new Option('Bitte auswählen',''));
+      for(const v of basis.varianten62)auswahl.append(new Option(v.name,v.id));
+      auswahl.value=x.ausgewählteVariante62||'';
+      auswahl.addEventListener('change',()=>zeigeGegenstand(basis,hinzufuegen,inventarEintrag,auswahl.value));
+      beschriftung.append(auswahl);
+      el.append(beschriftung);
+    }
     const dl = document.createElement('dl');
     const felder = [
       ['Quelle', quellenText(x)],
@@ -968,9 +1000,10 @@
         }]);
         if (ok) d.close();
       });
-      b.disabled = !c || !charakterSpeicherBereit;
+      b.disabled = !c || !charakterSpeicherBereit || (!!basis.varianten62?.length&&!x.ausgewählteVariante62);
       el.append(b);
-      if (!istMunition(x) && /^Gewöhnlich/.test(x.kategorie||'') && /Waffe|Rüstung|Schild/.test(x.kategorie||'') && !/pfeil|bolzen|munition|doppel|shuriken/i.test(x.name) && !/doppel/i.test(JSON.stringify(x.waffenwerte||{})) && typeof x.preis_gm==='number' && Number.isFinite(x.preis_gm)) {
+      const doppelwaffe=x.doppelwaffe62??(/doppel/i.test(x.name)||/doppel/i.test(JSON.stringify(x.waffenwerte||{})));
+      if (!istMunition(x) && /^Gewöhnlich/.test(x.kategorie||'') && /Waffe|Rüstung|Schild/.test(x.kategorie||'') && !/pfeil|bolzen|munition|shuriken/i.test(x.name) && !doppelwaffe && typeof x.preis_gm==='number' && Number.isFinite(x.preis_gm)) {
         el.append(aktion('Konfigurieren',()=>konfigurieren(x,c)));
       }
       if(istMunition(x) && String(x.id||'').startsWith('ark38-')) {
@@ -1059,7 +1092,8 @@
   function istFernkampfwaffe(x) { return /Fernkampfwaffen/i.test(x.waffenwerte?.Art||'') || /armbrust|bogen|schleuder|blasrohr/i.test(x.name||''); }
   function eigenschaftenFuer(x) {
     const w=istWaffe(x), schild=/schild/i.test(x.kategorie||''), art=w?'waffe':schild?'schild':'ruestung';
-    return eigenschaftKatalog.filter(e => (e.art===art || (e.art==='beide' && art!=='waffe')) &&
+    return [...eigenschaftKatalog,...eigenschaftenAusDaten].filter(e => (e.art===art || (e.art==='beide' && art!=='waffe')) &&
+      (!e.schildLeichtOderSchwer || /^(Leichter|Schwerer)\s+(Holz|Stahl)schild$/i.test(x.name||'')) &&
       (!e.nah || !istFernkampfwaffe(x)) &&
       (!e.fern || istFernkampfwaffe(x)) &&
       (!e.nichtSchwer || !/^Schwere/i.test(String(x.ruestungswerte?.Art||''))) &&
@@ -1103,7 +1137,8 @@
     // Grundgegenstand erzeugt. Die gelisteten Beispiele behalten ihre exakten
     // Buchgewichte und Namen (bei Mithral können diese von Gewicht/2 abweichen).
     const quellvariante60=m==='Standardmaterial'?null:gegenstaende.find(v=>
-      v.konfigurationsalias60?.basisId===x.id && v.konfigurationsalias60.material===m);
+      v.konfigurationsalias60?.basisId===x.id && v.konfigurationsalias60.material===m &&
+      (!v.konfigurationsalias60.qualitaet || mw));
     if(quellvariante60){
       g.name=quellvariante60.name+(n?' +'+n:'')+(eigText?', '+eigText:'');
       g.gewicht=quellvariante60.gewicht;
@@ -1163,7 +1198,7 @@
     checks.forEach(([,cb])=>cb.addEventListener('change',berechnen));
     berechnen();if(!d.open)d.showModal();
   }
-  function inventarDetails(e){const x=gegenstaende.find(v=>v.id===e.grundId);if(x&&e.qualitaet&&typeof x.preis_gm==='number')return modifizieren(x,e.qualitaet,Number(e.verbesserungsbonus)||0,e.material||'Standardmaterial',e.eigenschaften||[]);return e.gegenstand;}
+  function inventarDetails(e){const x=inventarDaten.get(e.grundId);if(x&&e.qualitaet&&typeof x.preis_gm==='number')return modifizieren(x,e.qualitaet,Number(e.verbesserungsbonus)||0,e.material||'Standardmaterial',e.eigenschaften||[]);return e.gegenstand;}
   // Dynamisch skalierende magische Gegenstände, unabhängig von Waffen/Rüstungsqualität.
   function magischenGegenstandKonfigurieren(x,c,bestehend=null) {
     if(!c || !window.PF_AUSR) return;
@@ -1308,11 +1343,16 @@
       return;
     }
     const gefunden = gegenstaende.filter(x => {
-      if(!norm(`${x.name || ''} ${x.name_en || ''}`).includes(suche))return false;
+      if(!norm(`${x.name || ''} ${x.name_en || ''} ${x.varianten62?.map(v=>v.name).join(' ')||''}`).includes(suche))return false;
       // Materialvarianten nicht zusätzlich zum Grundgegenstand unter normalen
       // Waffen-/Rüstungsbegriffen anbieten. Bei Materialsuche bleiben sie als
       // Einstieg in die passende Konfiguration auffindbar.
-      if(x.konfigurationsalias60 && !/^(adamant|mithral)/.test(suche))return false;
+      if(x.konfigurationsalias60){
+        const {suchpraefix,suchbegriffe}=x.konfigurationsalias60;
+        if(suchbegriffe){
+          if(!suchbegriffe.some(begriff=>suche.includes(begriff)))return false;
+        }else if(suchpraefix?!suche.startsWith(suchpraefix):!/^(adamant|mithral)/.test(suche))return false;
+      }
       return true;
     }).sort((a,b) => String(a.name || '').localeCompare(String(b.name || ''), 'de'));
     anzahl.textContent = `${gefunden.length} Treffer`;
@@ -1382,16 +1422,24 @@
     trefferAktualisieren();
   }
 
+  let inventarDaten = new Map();
+  let eigenschaftenAusDaten = [];
+
   async function laden() {
     if (ladeversuch) return ladeversuch;
     root.innerHTML = '<p class="ausr-hinweis">Ausrüstungsdaten werden geladen …</p>';
     ladeversuch = (async () => {
       try {
-        const antwort = await fetch('data/ausruestung.json?v=61.60');
+        const antwort = await fetch('data/ausruestung.json?v=62.00');
         if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
         const daten = await antwort.json();
         if (!Array.isArray(daten.gegenstaende)) throw new Error('Ungültiges Datenformat');
         gegenstaende = daten.gegenstaende;
+        eigenschaftenAusDaten = gegenstaende.flatMap(x => x.magischeKonfiguration62 ? [x.magischeKonfiguration62] : []);
+        inventarDaten = new Map([
+          ...(daten.archivierte_gegenstaende || []),
+          ...gegenstaende
+        ].map(x => [x.id, x]));
         oberflaeche();
       } catch (fehler) {
         root.replaceChildren(text('p', `Ausrüstungsdaten konnten nicht geladen werden: ${fehler.message}`, 'ausr-hinweis'));
@@ -1415,3 +1463,4 @@
     const result = vorher.apply(this,args); inventarRendern(); return result;
   };
 })();
+

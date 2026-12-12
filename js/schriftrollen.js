@@ -79,7 +79,7 @@
     if(!o)throw Error('Klasse oder Zaubergrad für Schriftrollen nicht verfügbar.');
     if(!Number.isInteger(zs)||zs<o.zs||zs>30)throw Error('Zauberstufe muss zwischen '+o.zs+' und 30 liegen.');
     if(typeof komponentenGM!=='number'||!Number.isFinite(komponentenGM)||komponentenGM<0)throw Error('Ungültige Materialkosten.');
-    const grund=(o.grad||.5)*zs*25;
+    const grund=window.PF_PREIS59.grundpreis(o,zs,false);
     const preis=runde(grund+komponentenGM),kosten=runde(grund/2+komponentenGM);
     const werte=wirkungen(z,zs);
     const info=window.PF_ZG52?.daten(z,zs,o.grad);
@@ -116,3 +116,4 @@
   }
   window.PF_ZG46=Object.freeze({load,optionen,roheOptionen,minZS,berechne,wirkungen,kompatibel,anwenderZS,anwenderKlassen,hilfe});
 })();
+

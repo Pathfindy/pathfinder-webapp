@@ -5,7 +5,20 @@
     bolzen: {name:'Bolzen', menge:10, preis:0.1, gewicht:0.1},
     pfeil: {name:'Pfeil', menge:20, preis:0.05, gewicht:0.15},
     schleuderkugel: {name:'Schleuderkugel', menge:10, preis:0.01, gewicht:0.5},
-    blasrohrnadel: {name:'Blasrohrnadel', menge:10, preis:0.1, gewicht:0.1}
+    blasrohrnadel: {name:'Blasrohrnadel', menge:10, preis:0.05, gewicht:null},
+    atlatl: {name:'Atlatlwurfpfeil', menge:1, preis:1, gewicht:2},
+    pfeilroehre: {name:'Bambusschaftpfeil', menge:10, preis:0.1, gewicht:0.05},
+    kestros: {name:'Kestroswurfpfeil', menge:10, preis:0.5, gewicht:0.5},
+    repetierbolzen: {name:'Repetierarmbrustbolzen', menge:5, preis:0.2, gewicht:0.2},
+    feuerwaffenkugel: {name:'Feuerwaffenkugel'},
+    papierkartusche: {name:'Papierkartusche'},
+    papierschrot: {name:'Papierkartusche mit Schrot'},
+    blendkartusche: {name:'Blendkartusche'},
+    schrot: {name:'Schrotkugeln'},
+    streukartusche: {name:'Streukartusche'},
+    metallpatrone: {name:'Patrone'},
+    metallschrot: {name:'Schrotpatrone'},
+    pulver: {name:'Schwarzpulver'}
   });
   const SCHADENSARTEN = Object.freeze({
     aufflammen:'Feuer', flammeninferno:'Feuer',
@@ -32,7 +45,7 @@
   function norm(s) { return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
   function typMunition(x) {
     if (!x || typeof x!=='object') return null;
-    if (TYPEN[x.munitionsTyp]) return x.munitionsTyp;
+    if (Object.hasOwn(TYPEN,x.munitionsTyp)) return x.munitionsTyp;
     const n=norm(x.name);
     // Spezifische magische Pfeile und Bolzen bleiben Munition, keine anlegbare Waffe.
     if (/(^|\W)bolzen(\W|$)|bolzen$/.test(n)) return 'bolzen';
@@ -44,13 +57,22 @@
   function typWaffe(x) {
     const n=norm(x?.name);
     if (!x || typMunition(x)) return null;
+    if (Array.isArray(x.munitionsTypen62)) return x.munitionsTypen62[0]||null;
+    if (/repetier(?:hand)?armbrust/.test(n)) return 'repetierbolzen';
     if (/armbrust/.test(n)) return 'bolzen';
+    if (/(^|\W)atlatl(\W|$)/.test(n)) return 'atlatl';
+    if (/(^|\W)kestros(\W|$)/.test(n)) return 'kestros';
+    if (/pfeilrohre/.test(n)) return 'pfeilroehre';
     if (/(^|\W)bogen|langbogen|kurzbogen/.test(n)) return 'pfeil';
     if (/schleuder/.test(n)) return 'schleuderkugel';
     if (/blasrohr/.test(n)) return 'blasrohrnadel';
     return null;
   }
-  function kompatibel(w,m) { return !!typWaffe(w) && typWaffe(w)===typMunition(m); }
+  function kompatibel(w,m) {
+    const typ=typMunition(m);
+    if(!typ || !typWaffe(w)) return false;
+    return Array.isArray(w.munitionsTypen62)?w.munitionsTypen62.includes(typ):typWaffe(w)===typ;
+  }
   function istGeschosswaffe(x) { return !!typWaffe(x); }
   function ziffer(x) {
     if (typeof x==='number') return Number.isFinite(x)?x:null;
@@ -137,7 +159,7 @@
       (auswahl.length?' ('+auswahl.map(e=>e.name).join(', ')+')':'');
     return {...basis,name:beschriftung,kategorie:'Munition',preis_gm:Math.round(preis*10000)/10000,
       preis_original:preis.toLocaleString('de-DE',{maximumFractionDigits:4})+' GM / Stück',
-      gewicht: (TYPEN[typ].gewicht.toLocaleString('de-DE')+' Pfd. / Stück'),
+      gewicht: TYPEN[typ].gewicht===null?'–':TYPEN[typ].gewicht.toLocaleString('de-DE')+' Pfd. / Stück',
       einzelgewicht_pfd:TYPEN[typ].gewicht, munitionsTyp:typ,
       munitionsKonfiguration:{qualitaet,bonus:n,material,eigenschaften:eigenschaftIds},
       magischeEigenschaften:auswahl.map(e=>({...e,hinweis:'+1W6 '+SCHADENSARTEN[e.id]+' bei Treffer (nicht bei Krit. multipliziert).'})),
@@ -148,3 +170,4 @@
     reichweiteMeter,verbesserung,angriffsbonus,schadenHinweise,kritZusatz,schadenModifikator,
     eigenschaften:MUNITIONSEIGENSCHAFTEN,konfiguriereMunition});
 })();
+
