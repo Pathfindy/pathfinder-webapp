@@ -600,6 +600,35 @@
 
         klassenBereich.append(klassenListe, klasseNeu);
 
+        const istEidolon = charakter.klassen.some(k => k.name.toLocaleLowerCase("de") === "eidolon");
+        const istTiergefaehrte = charakter.klassen.some(k => k.name.toLocaleLowerCase("de") === "tiergefährte");
+        if (istEidolon) {
+          const label = document.createElement("label");
+          label.className = "charakter-groesse-zeile-45";
+          const select = document.createElement("select");
+          select.append(new Option("Grundform wählen", ""));
+          for (const [key, form] of PF_EIDOLON_GRUNDFORMEN) {
+            select.append(new Option(form.label, key));
+          }
+          select.value = charakter.eidolonGrundform;
+          select.addEventListener("change", () => {
+            if (!setzeEidolonGrundform(charakter.id, select.value)) {
+              select.value = charakter.eidolonGrundform;
+            }
+          });
+          label.append("Eidolon-Grundform", select);
+          klassenBereich.appendChild(label);
+        }
+
+        if (istEidolon || istTiergefaehrte) {
+          const hinweis = document.createElement("p");
+          hinweis.className = "charakter-gab-hinweis";
+          hinweis.textContent = istEidolon
+            ? "Beim Eidolon als Stufe die Paktmagierstufe eintragen."
+            : "Beim Tiergefährten als Stufe die effektive Tiergefährtenstufe eintragen.";
+          klassenBereich.appendChild(hinweis);
+        }
+
         const attributeBereich=document.createElement("details");
         attributeBereich.className="charakter-attribute-44";
         const attributeTitel=document.createElement("summary");
@@ -758,11 +787,15 @@
         manuellLabel.append(manuell, " GAB und Grundrettungswürfe manuell eingeben");
         klassenBereich.appendChild(manuellLabel);
 
-        gabHinweis.textContent = automatisch
-          ? "GAB und Grundrettungswürfe stammen aus den jeweiligen Klassenstufen."
-          : !klassenwerte && !manuell.checked
-            ? "Für diese Klassen und Stufen stehen keine vollständigen Tabellenwerte zur Verfügung. Die App verwendet deine manuellen Werte."
-            : "Die App verwendet deine manuellen Werte auf der Charakter- und Kampfseite.";
+        if (automatisch && klassenwerte.wille == null) {
+          gabHinweis.textContent = "Der GAB stammt aus der Eidolon-Tabelle. Wähle die Grundform für automatische Rettungswürfe.";
+        } else if (automatisch) {
+          gabHinweis.textContent = "GAB und Grundrettungswürfe stammen aus den jeweiligen Stufentabellen.";
+        } else if (!manuell.checked) {
+          gabHinweis.textContent = "Für diese Klassen und Stufen fehlen Tabellenwerte. Die App verwendet deine manuellen Werte.";
+        } else {
+          gabHinweis.textContent = "Die App verwendet deine manuellen Werte auf der Charakter- und Kampfseite.";
+        }
         klassenBereich.appendChild(gabHinweis);
 
         const notiz = document.createElement("textarea");

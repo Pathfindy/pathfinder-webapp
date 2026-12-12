@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.01";
+const APP_VERSION="0.62.02";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -229,6 +229,7 @@ function normalisiereCharakter(charakter={}){
      ?Math.max(0,Math.min(99,Math.trunc(Number(charakter.gab))))
      :0,
    klassenkampfwerteManuell:charakter.klassenkampfwerteManuell===true,
+   eidolonGrundform:normalisiereEidolonGrundform(charakter.eidolonGrundform),
    ausruestung:Array.isArray(charakter.ausruestung) ? charakter.ausruestung : [],
    // v0.61.39: Charaktergebundene Silhouette bleibt bei Laden, Export,
    // Import und den vorhandenen lokalen Sicherheitskopien erhalten.
@@ -292,6 +293,49 @@ const PF_KLASSEN_KAMPFPROGRESSION=new Map([
  ["Waldläufer", [4, "ZR"]]
 ].map(([name,progression])=>[name.toLocaleLowerCase("de"),progression]));
 
+const PF_EIDOLON_GRUNDFORMEN = new Map([
+ ["zweibeinig", {label:"Zweibeinig", guteRw:"ZW"}],
+ ["vierbeinig", {label:"Vierbeinig", guteRw:"ZR"}],
+ ["schlange", {label:"Schlange", guteRw:"RW"}]
+]);
+
+// Paktmagierstufe 1–20, Advanced Player's Guide (englisch).
+const PF_EIDOLON_KAMPFWERTE = {
+ gab:     [1,2,3,3,4,5,6,6,7,8,9,9,10,11,12,12,13,14,15,15],
+ gut:     [2,3,3,3,4,4,5,5,5,6,6,6,7,7,8,8,8,9,9,9],
+ schlecht:[0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5]
+};
+
+// Effektive Tiergefährtenstufe 1–20, Grundregelwerk.
+const PF_TIERGEFAEHRTE_KAMPFWERTE = {
+ gab:     [1,2,2,3,3,4,4,5,6,6,6,7,8,9,9,9,10,11,11,12],
+ zaehRef: [3,3,3,4,4,5,5,5,6,6,6,7,7,8,8,8,9,9,9,10],
+ wille:   [0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5]
+};
+
+function normalisiereEidolonGrundform(form){
+ return PF_EIDOLON_GRUNDFORMEN.has(form)?form:"";
+}
+
+function begleiterKampfwerte(name,stufe,grundform){
+ if(stufe<1 || stufe>20) return null;
+ const index=stufe-1;
+ if(name==="eidolon"){
+   const t=PF_EIDOLON_KAMPFWERTE;
+   const form=PF_EIDOLON_GRUNDFORMEN.get(grundform);
+   const werte={gab:t.gab[index]};
+   if(!form) return werte;
+   return {
+     ...werte,
+     zaehigkeit:form.guteRw.includes("Z")?t.gut[index]:t.schlecht[index],
+     reflex:form.guteRw.includes("R")?t.gut[index]:t.schlecht[index],
+     wille:form.guteRw.includes("W")?t.gut[index]:t.schlecht[index]
+   };
+ }
+ const t=PF_TIERGEFAEHRTE_KAMPFWERTE;
+ return {gab:t.gab[index],zaehigkeit:t.zaehRef[index],reflex:t.zaehRef[index],wille:t.wille[index]};
+}
+
 function klassenkampfwerte(charakter){
  const stufen=new Map();
  for(const {name,stufe} of normalisiereKlassen(charakter?.klassen)){
@@ -300,6 +344,12 @@ function klassenkampfwerte(charakter){
    stufen.set(key,(stufen.get(key)||0)+stufe);
  }
  if(!stufen.size) return null;
+ if(stufen.size===1){
+   const [[name,stufe]]=stufen;
+   if(name==="eidolon" || name==="tiergefährte"){
+     return begleiterKampfwerte(name,stufe,charakter.eidolonGrundform);
+   }
+ }
 
  const summe={gab:0,zaehigkeit:0,reflex:0,wille:0};
  for(const [name,stufe] of stufen){
@@ -335,6 +385,20 @@ function setzeCharakterGAB(id,wert){
  speichereCharaktere();
  if(id===aktiverCharakterId && typeof baueEffektliste==="function") baueEffektliste();
  aktualisiereAlleAnsichten();
+ return true;
+}
+
+function setzeEidolonGrundform(id,grundform){
+ const charakter=findeCharakter(id);
+ if(!charakter) return false;
+ const vorher=charakter.eidolonGrundform;
+ charakter.eidolonGrundform=normalisiereEidolonGrundform(grundform);
+ if(!speichereCharaktere()){
+   charakter.eidolonGrundform=vorher;
+   return false;
+ }
+ aktualisiereAlleAnsichten();
+ window.rendereKampagnenBaum?.();
  return true;
 }
 
