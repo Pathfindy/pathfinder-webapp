@@ -153,3 +153,24 @@
   font-weight:400;
   color:#6b7786;
 }
+
+.spiegelbilder-6204:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem .8rem;
+  margin-top: .55rem;
+  padding: .5rem;
+  border: 1px solid currentColor;
+  border-radius: .45rem;
+}
+.spiegelbilder-anzahl-6204 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+.spiegelbilder-anzahl-6204 input {
+  width: 3.25rem;
+  max-width: 100%;
+}
