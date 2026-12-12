@@ -67,6 +67,7 @@
     const b = text('button', label, 'ausr-inv-aktion'); b.type = 'button'; b.addEventListener('click', fn); return b;
   }
   const koerperplaetze = ['Kopf','Stirn','Augen','Hals','Schultern','Brust','Körper','Rüstung','Handgelenke','Hände','Gürtel','Füße','Ring links','Ring rechts','Schild'];
+  const istWurfpfeil = x => !!window.PF_MUNITION?.istWurfpfeil(x);
   const istMunition = x => !!window.PF_MUNITION?.typMunition(x);
   const istWaffe = x => !istMunition(x) && /^(Gewöhnliche|Magische) Waffe$/.test(x.kategorie || '');
   function rune(b, datei) {
@@ -512,17 +513,25 @@
       if(konflikte.length&&!confirm('Angriffszuordnung bei '+konflikte.map(v=>v.gegenstand.name).join(', ')+' ersetzen?'))return;
       // Geschosswaffen verwenden die Fernkampfrechnung. Alle Veränderungen
       // werden zusammen mit dem Inventar in EINEM sicheren Schreibvorgang gespeichert.
-      const alteArten=[];
+      const vorher=[];
       const erfolgreich=inventarAendern(c.id,l=>{
-        if(window.PF_MUNITION?.istGeschosswaffe(e.gegenstand)) {
-          for(const ziel of ziele){const idx=Number(ziel.slice(1))-1;
-            const a=aktuell.kampfwerte?.angriffe?.[idx];
-            if(a && a.art!=='Fern'){alteArten.push([a,a.art]);a.art='Fern';}
-          }
+        const wurfpfeil=istWurfpfeil(e.gegenstand);
+        const geschosswaffe=window.PF_MUNITION?.istGeschosswaffe(e.gegenstand);
+        const betroffeneZiele=new Set([...ziele,...(l.find(v=>v.id===e.id)?.angriffe||[])]);
+        for(const ziel of betroffeneZiele){
+          const a=aktuell.kampfwerte?.angriffe?.[Number(ziel.slice(1))-1];
+          if(!a)continue;
+          const alt=l.find(v=>istWaffe(v.gegenstand)&&(v.angriffe||[]).includes(ziel));
+          const neu=ziele.includes(ziel);
+          vorher.push([a,{art:a.art,fernkampfWaffentyp:a.fernkampfWaffentyp,kritWaffenId:a.kritWaffenId}]);
+          if(!neu || alt?.id!==e.id)a.kritWaffenId=null;
+          if(neu && (wurfpfeil || geschosswaffe))a.art='Fern';
+          if(neu && wurfpfeil)a.fernkampfWaffentyp='wurfwaffe';
+          else if(neu && istWurfpfeil(alt?.gegenstand) && a.fernkampfWaffentyp==='wurfwaffe')a.fernkampfWaffentyp='';
         }
         return l.map(v=>v.id===e.id?{...v,angriffe:ziele,angelegt:!!ziele.length,belegtePlaetze:[]}:konflikte.some(k=>k.id===v.id)?{...v,angriffe:v.angriffe.filter(z=>!ziele.includes(z)),angelegt:v.angriffe.some(z=>!ziele.includes(z)),belegtePlaetze:[]}:v);
       });
-      if(!erfolgreich)alteArten.forEach(([a,art])=>a.art=art);
+      if(!erfolgreich)vorher.forEach(([a,werte])=>Object.assign(a,werte));
       if(erfolgreich)d.close();
     }); b.title='Bestätigen'; b.setAttribute('aria-label','Bestätigen'); el.append(rune(b,'Bestaetigung')); if(!d.open)d.showModal();
   }
@@ -840,10 +849,11 @@
           verbrauch.setAttribute('aria-label','Eine Ladung verbrauchen: '+e.gegenstand.name);
           controls.append(rune(verbrauch,'Zauber'));
         }else{
-        const menge = document.createElement('input'); menge.type='number'; menge.min=(istMunition(e.gegenstand)||inventarKategorie(e.gegenstand)==='Schriftrollen')?'0':'1'; menge.max='999999'; menge.step='1'; menge.value=e.anzahl; menge.setAttribute('aria-label',`Anzahl ${e.gegenstand.name}`);
+        const mindestmenge=(istMunition(e.gegenstand)||istWurfpfeil(e.gegenstand)||inventarKategorie(e.gegenstand)==='Schriftrollen')?0:1;
+        const menge = document.createElement('input'); menge.type='number'; menge.min=String(mindestmenge); menge.max='999999'; menge.step='1'; menge.value=e.anzahl; menge.setAttribute('aria-label',`Anzahl ${e.gegenstand.name}`);
         menge.addEventListener('change',()=>{
           const n=Number(menge.value);
-          if(!Number.isInteger(n)||n<((istMunition(e.gegenstand)||inventarKategorie(e.gegenstand)==='Schriftrollen')?0:1)||n>999999){menge.value=e.anzahl;return;}
+          if(!Number.isInteger(n)||n<mindestmenge||n>999999){menge.value=e.anzahl;return;}
           const geaendert=[];
           const ok=inventarAendern(c.id,l=>{
             if(n===0 && istMunition(e.gegenstand)){

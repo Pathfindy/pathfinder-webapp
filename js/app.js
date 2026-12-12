@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.02";
+const APP_VERSION="0.62.03";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -230,6 +230,8 @@ function normalisiereCharakter(charakter={}){
      :0,
    klassenkampfwerteManuell:charakter.klassenkampfwerteManuell===true,
    eidolonGrundform:normalisiereEidolonGrundform(charakter.eidolonGrundform),
+   eidolonEnergieangriff:Object.hasOwn(PF_EIDOLON_ENERGIEARTEN,charakter.eidolonEnergieangriff)
+     ?charakter.eidolonEnergieangriff:"",
    ausruestung:Array.isArray(charakter.ausruestung) ? charakter.ausruestung : [],
    // v0.61.39: Charaktergebundene Silhouette bleibt bei Laden, Export,
    // Import und den vorhandenen lokalen Sicherheitskopien erhalten.
@@ -292,6 +294,10 @@ const PF_KLASSEN_KAMPFPROGRESSION=new Map([
  ["Skalde", [3, "ZW"]],
  ["Waldläufer", [4, "ZR"]]
 ].map(([name,progression])=>[name.toLocaleLowerCase("de"),progression]));
+
+const PF_EIDOLON_ENERGIEARTEN = Object.freeze({
+ elektrizitaet:"Elektrizität", feuer:"Feuer", kaelte:"Kälte", saeure:"Säure"
+});
 
 const PF_EIDOLON_GRUNDFORMEN = new Map([
  ["zweibeinig", {label:"Zweibeinig", guteRw:"ZW"}],
@@ -644,9 +650,14 @@ function erstelleCharakter(name){
  if(!bereinigterName) return null;
 
  const charakter=normalisiereCharakter({name:bereinigterName,kampagne:aktiveKampagne()});
+ const vorher=aktiverCharakterId;
  charaktere.push(charakter);
  aktiverCharakterId=charakter.id;
- speichereCharaktere();
+ if(!speichereCharaktere()){
+   charaktere.pop();
+   aktiverCharakterId=vorher;
+   return null;
+ }
  rendereCharaktere();
  aktualisiereAktivenCharakterHinweis();
  return charakter;
@@ -670,8 +681,12 @@ function benenneCharakterUm(id,name){
  const bereinigterName=String(name||"").trim();
  if(!charakter || !bereinigterName) return false;
 
+ const vorher=charakter.name;
  charakter.name=bereinigterName;
- speichereCharaktere();
+ if(!speichereCharaktere()){
+   charakter.name=vorher;
+   return false;
+ }
  rendereCharaktere();
  aktualisiereAktivenCharakterHinweis();
  return true;
@@ -2942,8 +2957,11 @@ function initialisiereApp(){
   if(neuerCharakterButton && !neuerCharakterButton.dataset.bound){
     neuerCharakterButton.dataset.bound="1";
     neuerCharakterButton.addEventListener("click",()=>{
-      const name=prompt("Name des neuen Charakters:","Neuer Charakter");
-      if(name!==null) erstelleCharakter(name);
+      const charakter=erstelleCharakter("Neuer Charakter");
+      if(charakter){
+        aktualisiereAlleAnsichten();
+        window.fokussiereCharaktername?.(charakter);
+      }
     });
   }
 

@@ -608,9 +608,9 @@
       ladeEffekte();
     }
 
-    const seitenkopf = document.querySelector("#charaktere .seitenkopf");
+    const verwaltung = document.getElementById("charakterVerwaltungsaktionen");
     const neuerCharakter = document.getElementById("btnNeuerCharakter");
-    if (!seitenkopf || !neuerCharakter || document.getElementById("btnCharakterExport")) return;
+    if (!verwaltung || !neuerCharakter || document.getElementById("btnCharakterExport")) return;
 
     const aktionen = document.createElement("div");
     aktionen.className = "charakter-datei-aktionen";
@@ -640,7 +640,7 @@
     importButton.addEventListener("click", () => dateiFeld.click());
 
     aktionen.append(exportButton, importButton, neuerCharakter, dateiFeld);
-    seitenkopf.appendChild(aktionen);
+    verwaltung.appendChild(aktionen);
     erstelleImportDialog();
   }
 

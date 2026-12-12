@@ -43,8 +43,14 @@
     {id:'saeureexplosion', name:'Säureexplosion', bonus:2, gruppe:'saeure'}
   ].sort((a,b)=>a.name.localeCompare(b.name,'de')));
   function norm(s) { return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
+  function istWurfpfeil(x) {
+    return !!x && (
+      ['ark29-0493','ark29-0512'].includes(x.id) ||
+      (!['atlatl','kestros'].includes(x.munitionsTyp) && /^(?:wuschu[- ]?)?wurfpfeil(?:$|[\s,(+])/i.test(String(x.name||'').trim()))
+    );
+  }
   function typMunition(x) {
-    if (!x || typeof x!=='object') return null;
+    if (!x || typeof x!=='object' || istWurfpfeil(x)) return null;
     if (Object.hasOwn(TYPEN,x.munitionsTyp)) return x.munitionsTyp;
     const n=norm(x.name);
     // Spezifische magische Pfeile und Bolzen bleiben Munition, keine anlegbare Waffe.
@@ -166,7 +172,7 @@
       erschaffungskosten_gm: magisch? Math.round((preis - TYPEN[typ].preis)*.5*10000)/10000 : null,
       beschreibung:basis.beschreibung};
   }
-  window.PF_MUNITION=Object.freeze({typen:TYPEN,typMunition,typWaffe,kompatibel,istGeschosswaffe,
+  window.PF_MUNITION=Object.freeze({istWurfpfeil,typen:TYPEN,typMunition,typWaffe,kompatibel,istGeschosswaffe,
     reichweiteMeter,verbesserung,angriffsbonus,schadenHinweise,kritZusatz,schadenModifikator,
     eigenschaften:MUNITIONSEIGENSCHAFTEN,konfiguriereMunition});
 })();

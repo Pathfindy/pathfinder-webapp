@@ -420,35 +420,35 @@
         const info = document.createElement("div");
         info.className = "kampagnen-charakter-info";
 
-        const name = document.createElement("button");
-        name.type = "button";
+        const name = document.createElement("input");
+        name.type = "text";
         name.className = "kampagnen-charakter-name";
-        name.textContent = charakter.name;
-        name.addEventListener("click", () => {
+        name.dataset.charakterName = charakter.id;
+        name.value = charakter.name;
+        name.setAttribute("aria-label", "Charaktername");
+        name.addEventListener("change", () => {
+          if (name.value.trim() !== charakter.name && benenneCharakterUm(charakter.id, name.value)) {
+            window.aktualisiereGlobaleCharakterauswahl?.();
+          }
+          name.value = charakter.name;
+        });
+        name.addEventListener("keydown", event => {
+          if (event.key === "Escape") name.value = charakter.name;
+          if (event.key === "Enter" || event.key === "Escape") name.blur();
+        });
+
+        const status = document.createElement("button");
+        status.type = "button";
+        status.textContent = charakter.id === aktiverCharakterId ? "Aktiv" : "Auswählen";
+        status.disabled = charakter.id === aktiverCharakterId && kampagnenName === aktive;
+        status.addEventListener("click", () => {
           if (typeof setzeAktiveKampagne === "function") setzeAktiveKampagne(kampagnenName);
           if (typeof waehleCharakter === "function") waehleCharakter(charakter.id);
           rendereKampagnenBaum();
         });
 
-        const status = document.createElement("small");
-        status.textContent = charakter.id === aktiverCharakterId ? "Aktiv" : "Charakter";
-
         const aktionen = document.createElement("div");
         aktionen.className = "kampagnen-charakter-aktionen";
-
-        const bearbeiten = document.createElement("button");
-        bearbeiten.type = "button";
-        bearbeiten.className = "icon-button";
-        bearbeiten.innerHTML = '<img src="assets/runes/Bearbeiten.png" alt="" aria-hidden="true" class="bearbeiten-rune-0585">';
-        bearbeiten.title = "Charakter umbenennen";
-        bearbeiten.setAttribute("aria-label", `${charakter.name} umbenennen`);
-        bearbeiten.addEventListener("click", () => {
-          const neuerName = prompt("Neuer Charaktername:", charakter.name);
-          if (neuerName !== null && typeof benenneCharakterUm === "function") {
-            benenneCharakterUm(charakter.id, neuerName);
-            rendereKampagnenBaum();
-          }
-        });
 
         const loeschen = document.createElement("button");
         loeschen.type = "button";
@@ -467,8 +467,8 @@
           }
         });
 
-        aktionen.append(bearbeiten, loeschen);
-        info.append(name, status, aktionen);
+        aktionen.append(status, loeschen);
+        info.append(name, aktionen);
 
         const zuweisung = document.createElement("label");
         zuweisung.className = "kampagnen-zuweisung";
@@ -826,6 +826,15 @@
   }
 
   window.rendereKampagnenBaum = rendereKampagnenBaum;
+  window.fokussiereCharaktername = charakter => {
+    const offen = ladeOffeneKampagnen();
+    offen.add(charakter.kampagne);
+    speichereOffeneKampagnen(offen);
+    rendereKampagnenBaum();
+    const input = document.querySelector(`[data-charakter-name="${CSS.escape(charakter.id)}"]`);
+    input?.focus();
+    input?.select();
+  };
 
   function initialisiereKampagnenVerwaltung() {
     const input = document.getElementById("neueKampagneName");

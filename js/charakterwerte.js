@@ -33,7 +33,7 @@
         ? angriff.id
         : `angriff-${Date.now()}-${index}-${Math.random().toString(36).slice(2)}`,
       nameManuell: !!angriff.nameManuell,
-      kritAusgeschaltet: !!angriff.kritAusgeschaltet,
+      kritWaffenId: typeof angriff.kritWaffenId === "string" ? angriff.kritWaffenId : null,
       name: typeof angriff.name === "string" && angriff.name.trim()
         ? angriff.name.trim()
         : `Angriff ${index + 1}`,
@@ -519,10 +519,35 @@
     if(typeof window.aktualisiereAlleAnsichten==='function')window.aktualisiereAlleAnsichten();
     else aktualisiereAngriffeAnsicht();
   }
-  function ausruestungsWaffeFuerAngriff(charakter,index){
+  function ausruestungsWaffenEintrag(charakter,index){
     const ziel=`A${index+1}`;
     return (charakter?.ausruestung||[]).find(e=>Array.isArray(e.angriffe)&&e.angriffe.includes(ziel)&&
-      (/Waffe/i.test(e.gegenstand?.kategorie||'')||e.gegenstand?.ausruestungsplatz==='Waffenhand'))?.gegenstand||null;
+      !window.PF_MUNITION?.typMunition(e.gegenstand)&&
+      (/Waffe/i.test(e.gegenstand?.kategorie||'')||e.gegenstand?.ausruestungsplatz==='Waffenhand'));
+  }
+
+  function ausruestungsWaffeFuerAngriff(charakter,index){
+    return ausruestungsWaffenEintrag(charakter,index)?.gegenstand||null;
+  }
+
+  function wurfpfeileRegulieren(charakter,index,id,delta){
+    if(aktiverCharakter()!==charakter || !charakterSpeicherBereit)return;
+    const eintrag=ausruestungsWaffenEintrag(charakter,index);
+    if(eintrag?.id!==id || !window.PF_MUNITION?.istWurfpfeil(eintrag.gegenstand))return;
+    const vorher=eintrag.anzahl;
+    const anzahl=(Number(vorher)||0)+delta;
+    if(!Number.isInteger(anzahl)||anzahl<0||anzahl>999999)return;
+    eintrag.anzahl=anzahl;
+    if(!speichereCharaktere()){
+      eintrag.anzahl=vorher;
+      return;
+    }
+    window.aktualisiereAlleAnsichten();
+  }
+
+  function eidolonEnergieVerfuegbar(charakter,angriff,waffe){
+    return charakterKlassenstufe(charakter,"Eidolon")>=5 &&
+      !waffe && angriff.art==="Nah" && ["primaer","sekundaer"].includes(angriff.modus);
   }
   function kritWerteDerWaffe(waffe){
     const roh=String(waffe?.waffenwerte?.Kritisch||'').replace(/\s/g,'');
@@ -553,11 +578,16 @@
     const globaleBoni = aktuelleBonuswerte();
 
     angriffe.forEach((angriff, index) => {
-      const zugewieseneWaffe=ausruestungsWaffeFuerAngriff(charakter,index);
+      const waffenEintrag=ausruestungsWaffenEintrag(charakter,index);
+      const zugewieseneWaffe=waffenEintrag?.gegenstand||null;
+      const energieVerfuegbar=eidolonEnergieVerfuegbar(charakter,angriff,zugewieseneWaffe);
+      const energie=energieVerfuegbar?PF_EIDOLON_ENERGIEARTEN[charakter.eidolonEnergieangriff]:null;
       const waffenKrit=kritWerteDerWaffe(zugewieseneWaffe);
       const munitionsEintrag=munitionFuerAngriff638(charakter,angriff,zugewieseneWaffe);
       const aktiveMunition=munitionsEintrag?.gegenstand||null;
-      const kritOverride=waffenKrit&&!angriff.kritAusgeschaltet?waffenKrit.mult:waffenKrit?1:Number(angriff.kritMultiplikator);
+      const kritOverride=waffenEintrag
+        ? angriff.kritWaffenId===waffenEintrag.id ? (waffenKrit?.mult||angriff.kritMultiplikator) : 1
+        : Number(angriff.kritMultiplikator);
       const boni = typeof berechneBonusErgebnisFuerAngriff === "function"
         ? berechneBonusErgebnisFuerAngriff(
             typeof effekte !== "undefined" ? effekte : [],
@@ -639,6 +669,7 @@
       // Elementare Zusatzwürfel werden NICHT multipliziert.
       // Explosions-Eigenschaften erhalten bei einem Krit. eigene W10.
       const extras=window.PF_MUNITION?.schadenHinweise(zugewieseneWaffe,aktiveMunition)||[];
+      if(energie)extras.push(`+1W6 ${energie}`);
       const kritExtras=kritAktiv && window.PF_MUNITION?.kritZusatz
         ? window.PF_MUNITION.kritZusatz(zugewieseneWaffe,aktiveMunition,kritOverride):[];
       const schadenText=grundSchaden + (extras.length?' '+extras.join(' '):'')+
@@ -736,6 +767,28 @@
         kampfSchnell51.appendChild(reichGrid);
       }
 
+      if(window.PF_MUNITION?.istWurfpfeil(zugewieseneWaffe)){
+        const gruppe=document.createElement("div");
+        gruppe.className="angriff-munition-gruppe-638";
+        const zeile=document.createElement("div");
+        zeile.className="angriff-wurfpfeil-bestand-6203";
+        const bestand=Math.max(0,Number(waffenEintrag.anzahl)||0);
+        const label=document.createElement("strong");
+        label.textContent=`Wurfpfeile · ${bestand} St.`;
+        zeile.append(label);
+        for(const delta of [-1,1]){
+          const button=document.createElement("button");
+          button.type="button";
+          button.textContent=delta<0?"−":"+";
+          button.disabled=delta<0?bestand<=0:bestand>=999999;
+          button.setAttribute("aria-label",delta<0?"Einen Wurfpfeil abziehen":"Einen Wurfpfeil hinzufügen");
+          button.addEventListener("click",()=>wurfpfeileRegulieren(charakter,index,waffenEintrag.id,delta));
+          zeile.append(button);
+        }
+        gruppe.append(zeile);
+        kampfSchnell51.append(gruppe);
+      }
+
       if(angriff.art==='Fern' && window.PF_MUNITION?.typWaffe(zugewieseneWaffe)){
         const api=window.PF_MUNITION;
         const gruppe=document.createElement('div');gruppe.className='angriff-munition-gruppe-638';
@@ -793,18 +846,20 @@
         button.textContent=`x${mult}`;
         button.setAttribute(
           "aria-label",
-          Number(angriff.kritMultiplikator)===mult
+          kritOverride===mult
             ?`Kritischen Schaden x${mult} ausschalten`
             :`Kritischen Schaden x${mult} anzeigen`
         );
         button.addEventListener("click",()=>{
-          if(waffenKrit){
-            if(mult!==waffenKrit.mult)return;
-            angriff.kritAusgeschaltet=!angriff.kritAusgeschaltet;
+          const vorher={kritWaffenId:angriff.kritWaffenId,kritMultiplikator:angriff.kritMultiplikator};
+          if(waffenKrit && mult!==waffenKrit.mult)return;
+          if(waffenEintrag){
+            angriff.kritWaffenId=kritOverride===mult?null:waffenEintrag.id;
+            if(!waffenKrit && kritOverride!==mult)angriff.kritMultiplikator=mult;
           }else{
-            angriff.kritMultiplikator=Number(angriff.kritMultiplikator)===mult?1:mult;
+            angriff.kritMultiplikator=kritOverride===mult?1:mult;
           }
-          speichereCharaktere();
+          if(!speichereCharaktere())Object.assign(angriff,vorher);
           aktualisiereAngriffeAnsicht();
         });
         kritGruppe.appendChild(button);
@@ -980,6 +1035,25 @@
         optionen46.appendChild(
           checkboxOption46("Verbesserter Kampf mit zwei Waffen","verbesserterZweiwaffenkampf")
         );
+      }
+
+      if(energieVerfuegbar){
+        const label=document.createElement("label");
+        label.className="angriff-eidolon-energie-6203";
+        const select=document.createElement("select");
+        select.append(new Option("Keine", ""));
+        for(const [id,name] of Object.entries(PF_EIDOLON_ENERGIEARTEN)){
+          select.append(new Option(name,id));
+        }
+        select.value=charakter.eidolonEnergieangriff;
+        select.addEventListener("change",()=>{
+          const vorher=charakter.eidolonEnergieangriff;
+          charakter.eidolonEnergieangriff=select.value;
+          if(!speichereCharaktere())charakter.eidolonEnergieangriff=vorher;
+          aktualisiereAngriffeAnsicht();
+        });
+        label.append("Energieangriff · alle natürlichen Angriffe", select);
+        optionen46.append(label);
       }
 
       if(angriff.modus==="primaer"){
