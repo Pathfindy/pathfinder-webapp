@@ -414,6 +414,9 @@
   }
 
   function grundwertFuer(eintrag, charakter) {
+    if (eintrag.ziel === "KMB" || eintrag.ziel === "KMV") {
+      return charakterGAB(charakter) + (eintrag.festerGrundwert ?? 0);
+    }
     if (Number.isFinite(Number(eintrag.festerGrundwert))) {
       return ganzeZahl(eintrag.festerGrundwert);
     }
@@ -425,17 +428,15 @@
     return ganzeZahl(lesePfad(charakter?.kampfwerte, pfad));
   }
 
-  function basisGesamtFuer(eintrag, charakter, ergebnis) {
-    const grundwert = grundwertFuer(eintrag, charakter);
-    const basisZiel = eintrag.eingabe ? eintrag.ziel : eintrag.basisZiel;
-    return grundwert + bonusFuerZiel(basisZiel, ergebnis);
+  function manuelleManoeverModi(eintrag, charakter) {
+    return eintrag.ziel === "KMB" ? ganzeZahl(charakter?.kampfwerte?.kmb) : 0;
   }
 
   function gesamtwertFuer(eintrag, charakter, ergebnis) {
     const grundwert = grundwertFuer(eintrag, charakter);
 
     if (eintrag.eingabe) {
-      return grundwert +
+      return grundwert + manuelleManoeverModi(eintrag,charakter) +
         attributModFuerWert26(eintrag,charakter) +
         groessenModFuerWert45(eintrag,charakter) +
         bonusFuerZiel(eintrag.ziel, ergebnis);
@@ -655,7 +656,7 @@
               const basis=document.createElement("span");
               basis.className="fester-grundwert-442";
               basis.textContent=String(eintrag.festerGrundwert);
-              basis.title="Fester Pathfinder-Grundwert";
+              basis.title=eintrag.ziel==="KMV"?"Grundwert der KMV (10 + GAB)":"Fester Pathfinder-Grundwert";
               mitte=basis;
             } else if (eintrag.eingabe) {
               const input = document.createElement("input");
@@ -909,7 +910,8 @@
       ? groessenModFuerWert45(eintrag,charakter)
       : 0;
     const bonusGesamt = bonusFuerZiel(eintrag.ziel, ergebnis);
-    const gesamt = grundwert + attributGesamt + groesseGesamt + bonusGesamt;
+    const manuelleModi = manuelleManoeverModi(eintrag,charakter);
+    const gesamt = grundwert + manuelleModi + attributGesamt + groesseGesamt + bonusGesamt;
 
     const dialog = detailDialog();
     dialog.querySelector("#bonusDetailTitel").textContent =
@@ -922,8 +924,11 @@
     summe.className = "bonus-detail-summe";
 
     if (eintrag.eingabe) {
+      const basisLabel = eintrag.ziel === "KMB" ? "Grundwert (GAB)"
+        : eintrag.ziel === "KMV" ? "Grundwert (10 + GAB)" : "Grundwert";
+      const modiText = eintrag.ziel === "KMB" ? `+ Manuelle Modi. ${formatiereBonus(manuelleModi)} ` : "";
       summe.textContent =
-        `Grundwert ${formatiereGesamt(grundwert)} ` +
+        `${basisLabel} ${formatiereGesamt(grundwert)} ` + modiText +
         `+ Attribut ${formatiereBonus(attributGesamt)} ` +
         `+ Größe ${formatiereBonus(groesseGesamt)} ` +
         `+ sonstige Boni ${formatiereBonus(bonusGesamt)} ` +
@@ -1049,8 +1054,11 @@
               : "Manueller Grundwert des Rettungswurfs";
           }
           input.value = String(
-            grundwertFuer(eintrag, charakter)
+            eintrag.ziel === "KMB" ? manuelleManoeverModi(eintrag,charakter) : grundwertFuer(eintrag, charakter)
           );
+        }
+        if (eintrag.ziel === "KMV") {
+          zeile.querySelector(".fester-grundwert-442").textContent = String(grundwertFuer(eintrag,charakter));
         }
 
         gesamt.disabled = false;

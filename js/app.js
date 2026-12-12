@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.04";
+const APP_VERSION="0.62.05";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -383,6 +383,12 @@ function charakterGAB(charakter=aktiverCharakter()){
  if(automatisch) return automatisch.gab;
  const wert=Number(charakter.gab);
  return Number.isFinite(wert)?Math.max(0,Math.trunc(wert)):0;
+}
+
+function gabGrundwertFuerZiel(ziel){
+ return ["Angriff Nah","Angriff Fern","KMB","KMV"].includes(ziel)
+   ?charakterGAB()
+   :null;
 }
 
 function setzeCharakterGAB(id,wert){
@@ -1503,27 +1509,38 @@ function istEntfallenerAttributEffekt44(effekt){
  return ENTFALLENE_ATTRIBUT_EFFEKTE_44.has(String(effekt?.name||"").trim());
 }
 
-function bereinigeAlteAttributEffekte44(){
+const ALTER_GAB_EFFEKT_ID = "standard-admin-c714ccc7-71df-4ac5-ae7a-24ff6b0632b8";
+
+function istEntfallenerGabEffekt(effekt){
+ return effekt?.id===ALTER_GAB_EFFEKT_ID ||
+   /^gab\s*\(dynamik\)$/i.test(String(effekt?.name||"").trim());
+}
+
+function istEntfallenerGrundwertEffekt(effekt){
+ return istEntfallenerAttributEffekt44(effekt) || istEntfallenerGabEffekt(effekt);
+}
+
+function bereinigeAlteGrundwertEffekte(){
  const aenderungen=ladeAdminStandardAenderungen();
  let aenderungenGeaendert=false;
  Object.entries(aenderungen).forEach(([id,effekt])=>{
-   if(istEntfallenerAttributEffekt44(effekt) || ENTFALLENE_ATTRIBUT_EFFEKT_IDS_44.has(String(id))){
+   if(istEntfallenerGrundwertEffekt(effekt) || id===ALTER_GAB_EFFEKT_ID || ENTFALLENE_ATTRIBUT_EFFEKT_IDS_44.has(String(id))){
      delete aenderungen[id];
      aenderungenGeaendert=true;
    }
  });
  if(aenderungenGeaendert) speichereAdminStandardAenderungen(aenderungen);
 
- const neue=ladeAdminStandardNeu().filter(effekt=>!istEntfallenerAttributEffekt44(effekt));
+ const neue=ladeAdminStandardNeu().filter(effekt=>!istEntfallenerGrundwertEffekt(effekt));
  speichereAdminStandardNeu(neue);
 
- const benutzer=ladeBenutzerEffekte().filter(effekt=>!istEntfallenerAttributEffekt44(effekt));
+ const benutzer=ladeBenutzerEffekte().filter(effekt=>!istEntfallenerGrundwertEffekt(effekt));
  speichereBenutzerEffekte(benutzer);
 }
 
 async function ladeEffekte(){
  try{
-   bereinigeAlteAttributEffekte44();
+   bereinigeAlteGrundwertEffekte();
    const antwort=await fetch(
      `data/effekte.json?v=${encodeURIComponent(APP_VERSION)}`,
      {cache:"default"}
@@ -1539,7 +1556,7 @@ async function ladeEffekte(){
    const standardBasis=dedupliziereEffekte31(
      standardEffekte
        .map(effekt=>normalisiereEffekt({...effekt,standard:true}))
-       .filter(effekt=>!geloeschteStandardIds.has(String(effekt.id)))
+       .filter(effekt=>!istEntfallenerGabEffekt(effekt) && !geloeschteStandardIds.has(String(effekt.id)))
        .map(effekt=>angewendeterStandardEffekt(effekt))
    );
 
@@ -1565,7 +1582,7 @@ async function ladeEffekte(){
    speichereBenutzerEffekte(benutzer);
 
    effekte=dedupliziereEffekte31([...standardGesamt,...benutzer])
-     .filter(effekt=>!istEntfallenerAttributEffekt44(effekt));
+     .filter(effekt=>!istEntfallenerGrundwertEffekt(effekt));
    effekte.forEach(effekt=>{
      if(effekt.sonderlogik==="kampfmagus-waffenverstaerkung"){
        effekt.angriffZuweisbar=true; effekt.kategorie="Klassenmerkmale"; effekt.dauer="1 Min."; effekt.gebiet="selbst";

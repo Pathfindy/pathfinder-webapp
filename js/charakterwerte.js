@@ -281,7 +281,7 @@
     return malus;
   }
 
-  function angriffsBonus(angriff, boni = aktuelleBonuswerte(), angriffsIndex = 0) {
+  function angriffsBonus(angriff, boni = aktuelleBonuswerte()) {
     const ziel = angriff.art === "Fern" ? "Angriff Fern" : "Angriff Nah";
     const attributKey = angriffsAttributKey46(angriff);
     const groesse=typeof groessenModifikatorAngriffRk==="function"
@@ -673,7 +673,8 @@
 
       const ergebnis = document.createElement("div");
       ergebnis.className = "angriff-ergebnis";
-      const gesamtAngriff = angriff.grundAngriff + angriffsBonus(angriff, boni, index);
+      const gab = charakterGAB(charakter);
+      const gesamtAngriff = gab + angriff.grundAngriff + angriffsBonus(angriff, boni);
       const folge=angriffsfolge(angriff,charakter,gesamtAngriff);
       const angriffsText=formatiereAngriffsfolge(folge);
       const waffenschadenAktuell=waffenschaden(zugewieseneWaffe,charakter,angriff);

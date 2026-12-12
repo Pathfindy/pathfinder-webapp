@@ -313,12 +313,11 @@
   function detailsWert616(label,teile,effektZiel){
     const alle=typeof sammleAktiveBoni==="function"?sammleAktiveBoni(typeof effekte!=="undefined"?effekte:[]).filter(b=>b.ziel===effektZiel):[];
     const boni=typeof berechneBonusErgebnis==="function"?berechneBonusErgebnis(typeof effekte!=="undefined"?effekte:[]):{};
-    const gabDynamik=(effektZiel==="Angriff Nah"||effektZiel==="Angriff Fern")&&alle.some(b=>/GAB\s*\(Dynamik\)/i.test(b.effektName||""));
-    const effektWert=Number(boni[effektZiel]||0)-(gabDynamik?Number(teile.find(t=>t[0]==="Grundangriffsbonus")?.[1]||0):0), basis=teile.reduce((sum,p)=>sum+Number(p[1]||0),0),sum=basis+effektWert;
+    const effektWert=Number(boni[effektZiel]||0), basis=teile.reduce((sum,p)=>sum+Number(p[1]||0),0),sum=basis+effektWert;
     const fmtNum=v=>fmt(Number(v||0));
     const summary=teile.map(([name,w])=>`${esc(name)} ${fmtNum(w)}`).join(" · ")+` · Effekte ${fmtNum(effektWert)} = ${fmtNum(sum)}`;
     const komponenten=teile.map(([name,w])=>`<div class="bonus-detail-zeile"><strong>${fmtNum(w)}</strong><span>Grundwert</span><span>${esc(name)}</span><small>berücksichtigt</small></div>`).join("");
-    const effe=alle.filter(b=>!(gabDynamik&&/GAB\s*\(Dynamik\)/i.test(b.effektName||""))).map(b=>`<div class="bonus-detail-zeile"><strong>${fmtNum(b.wert)}</strong><span>${esc(b.bonusart)}</span><span>${esc(b.effektName||"Effekt")}</span><small>Aktiver Effekt – Stapelregeln gelten</small></div>`).join("");
+    const effe=alle.map(b=>`<div class="bonus-detail-zeile"><strong>${fmtNum(b.wert)}</strong><span>${esc(b.bonusart)}</span><span>${esc(b.effektName||"Effekt")}</span><small>Aktiver Effekt – Stapelregeln gelten</small></div>`).join("");
     return {sum,html:`<p class="bonus-detail-summe">${summary}</p><div class="bonus-detail-liste">${komponenten}${effe||'<p>Keine weiteren aktiven Effekte.</p>'}</div>`};
   }
   function renderWerte(c,k,x){

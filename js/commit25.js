@@ -179,7 +179,9 @@
       typeof window.angriffsGrundMalus46==="function"
         ?Number(window.angriffsGrundMalus46(angriff)||0)
         :0;
-    const gesamt = Number(grundwert) + attributWert + groesseWert + modusMalus + bonusGesamt;
+    const istAngriff = ziel === "Angriff Nah" || ziel === "Angriff Fern";
+    const manuelleModi = istAngriff ? Number(angriff?.grundAngriff || 0) : 0;
+    const gesamt = Number(grundwert) + manuelleModi + attributWert + groesseWert + modusMalus + bonusGesamt;
 
     dialog.querySelector("#bonusDetailTitel").textContent = titel;
     const inhalt = dialog.querySelector("#bonusDetailInhalt");
@@ -187,9 +189,12 @@
 
     const summe = document.createElement("p");
     summe.className = "bonus-detail-summe";
+    const basis = istAngriff
+      ? `Grundwert (GAB) ${formatWert(grundwert)} + Manuelle Modi. ${formatWert(manuelleModi)}`
+      : `Grundwert ${formatWert(grundwert)}`;
     summe.textContent = attributText
-      ? `Grundwert ${formatWert(grundwert)} + ${attributText} ${formatWert(attributWert)} + Größe ${formatWert(groesseWert)} + Modus ${formatWert(modusMalus)} + sonstige Boni ${formatWert(bonusGesamt)} = ${formatWert(gesamt)}`
-      : `Grundwert ${formatWert(grundwert)} + Boni ${formatWert(bonusGesamt)} = ${formatWert(gesamt)}`;
+      ? `${basis} + ${attributText} ${formatWert(attributWert)} + Größe ${formatWert(groesseWert)} + Modus ${formatWert(modusMalus)} + sonstige Boni ${formatWert(bonusGesamt)} = ${formatWert(gesamt)}`
+      : `${basis} + Boni ${formatWert(bonusGesamt)} = ${formatWert(gesamt)}`;
     inhalt.appendChild(summe);
 
     if (attributText) {
@@ -303,7 +308,7 @@
       karte.tabIndex = 0;
       karte.setAttribute("role", "button");
       karte.setAttribute("aria-label", `${karte.querySelector("h3")?.textContent || ziel}: Bonusdetails anzeigen`);
-      const oeffnen = () => zeigeBonusDetails(karte.querySelector("h3")?.textContent || ziel, ziel);
+      const oeffnen = () => zeigeBonusDetails(karte.querySelector("h3")?.textContent || ziel, ziel, gabGrundwertFuerZiel(ziel));
       karte.addEventListener("click", oeffnen);
       karte.addEventListener("keydown", event => {
         if (event.key === "Enter" || event.key === " ") {
@@ -327,7 +332,7 @@
         felder[0].classList.add("bonus-klickbar");
         felder[0].addEventListener("click", () => {
           const ziel = angriff.art === "Fern" ? "Angriff Fern" : "Angriff Nah";
-          zeigeBonusDetailsFuerAngriff(`${angriff.name}: Angriff`, ziel, angriff.grundAngriff, index, angriff);
+          zeigeBonusDetailsFuerAngriff(`${angriff.name}: Angriff`, ziel, charakterGAB(charakter), index, angriff);
         });
       }
       if (felder[1]) {

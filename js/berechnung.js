@@ -173,7 +173,8 @@ function sammleAktiveBoni(effektListe = []) {
     const alleEffekte = effektListe.concat(ausruestungsEffekte);
 
     return alleEffekte
-        .filter(effekt => effekt && effekt.aktiv)
+        .filter(effekt => effekt && effekt.aktiv &&
+            (typeof istEntfallenerGabEffekt !== "function" || !istEntfallenerGabEffekt(effekt)))
         .flatMap(effekt => {
             if (!Array.isArray(effekt.boni)) return [];
 
@@ -341,7 +342,8 @@ function aktualisiereDashboard(ergebnis = {}) {
     Object.entries(DASHBOARD_ZIELE).forEach(([ziel, elementId]) => {
         const element = document.getElementById(elementId);
         if (element) {
-            element.textContent = formatiereDashboardWert(ergebnis[ziel] ?? 0);
+            const gab = typeof gabGrundwertFuerZiel === "function" ? gabGrundwertFuerZiel(ziel) : null;
+            element.textContent = formatiereDashboardWert((ergebnis[ziel] ?? 0) + (gab ?? 0));
         }
     });
 
