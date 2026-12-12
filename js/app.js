@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.03";
+const APP_VERSION="0.62.04";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -229,6 +229,7 @@ function normalisiereCharakter(charakter={}){
      ?Math.max(0,Math.min(99,Math.trunc(Number(charakter.gab))))
      :0,
    klassenkampfwerteManuell:charakter.klassenkampfwerteManuell===true,
+   spiegelbilder:Math.min(8,Math.max(0,Math.trunc(Number(charakter.spiegelbilder)||0))),
    eidolonGrundform:normalisiereEidolonGrundform(charakter.eidolonGrundform),
    eidolonEnergieangriff:Object.hasOwn(PF_EIDOLON_ENERGIEARTEN,charakter.eidolonEnergieangriff)
      ?charakter.eidolonEnergieangriff:"",

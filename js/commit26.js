@@ -331,6 +331,88 @@
   }
 
 
+  let spiegelbilderIds;
+  let spiegelbilderLadevorgang;
+
+  function istSpiegelbilder(name) {
+    return /^(spiegelbilder|mirror image)$/i.test(String(name ?? "").trim());
+  }
+
+  function spiegelbilderSchriftrolle(charakter) {
+    return (charakter.ausruestung || []).some(({gegenstand:g,anzahl}) => {
+      if (!g || !(Number(anzahl) > 0)) return false;
+      if (g.dynamischeSchriftrolle46) return istSpiegelbilder(g.dynamischeSchriftrolle46.zauberName);
+      if (!/^schriftrolle(n)?$/i.test(g.kategorie || "")) return false;
+      return /^(?:schriftrolle\s*[:–-]?\s*(?:des zaubers\s+)?|scroll of\s+)?(?:spiegelbilder|mirror image)(?:\s*\([^)]*\))?$/i.test(String(g.name ?? "").trim());
+    });
+  }
+
+  function gelernteZauberIds(charakter) {
+    return (charakter.klassen || []).flatMap(({name,stufe}) => {
+      const cfg = stufe > 0 ? charakter.zauberklassen?.[name] : null;
+      if (!cfg) return [];
+      return [
+        ...Object.values(cfg.gelernt || {}).filter(Array.isArray).flat(),
+        ...(Array.isArray(cfg.vorbereitungen) ? cfg.vorbereitungen.map(v=>v?.zid) : []),
+        ...Object.values(cfg.vorbereitungenMigriert5510 ? {} : cfg.vorbereitet || {}).flatMap(grad =>
+          Object.entries(grad || {}).filter(([,anzahl])=>Number(anzahl)>0).map(([id])=>id))
+      ].filter(id=>id!=null).map(String);
+    });
+  }
+
+  function rendereSpiegelbilder(charakter) {
+    const banner = document.getElementById("spiegelbilder6204");
+    if (!banner) return;
+    const anzahl = charakter?.spiegelbilder || 0;
+    const ids = charakter ? gelernteZauberIds(charakter) : [];
+    const verfuegbar = !!charakter && (spiegelbilderSchriftrolle(charakter) ||
+      ids.some(id => spiegelbilderIds?.has(id)));
+    const laden = window.PF_ZG45?.load;
+    if (ids.length && !verfuegbar && !spiegelbilderIds && !spiegelbilderLadevorgang && laden) {
+      spiegelbilderLadevorgang = laden().then(zauber => {
+        spiegelbilderIds = new Set(zauber.filter(z=>istSpiegelbilder(z.name) || istSpiegelbilder(z.name_en)).map(z=>String(z.id)));
+        rendereSpiegelbilder(aktiverCharakter());
+      }).catch(() => { spiegelbilderLadevorgang = null; });
+    }
+
+    banner.hidden = !verfuegbar && !anzahl;
+    if (banner.hidden) return;
+    const rk = rkWert47(charakter);
+    banner.querySelector("[data-spiegelbereich]").textContent = `Knapper Fehlschlag: ${rk-5}–${rk-1} bei RK ${rk}`;
+    banner.querySelector("input").value = String(anzahl);
+    banner.querySelector("[data-spiegeldelta='-1']").disabled = anzahl <= 0;
+    banner.querySelector("[data-spiegeldelta='1']").disabled = anzahl >= 8;
+  }
+
+  function erstelleSpiegelbilderBanner() {
+    const banner = document.createElement("section");
+    banner.id = "spiegelbilder6204";
+    banner.className = "spiegelbilder-6204";
+    banner.hidden = true;
+    banner.innerHTML = `
+      <strong>Spiegelbilder</strong>
+      <span data-spiegelbereich></span>
+      <div class="spiegelbilder-anzahl-6204">
+        <button type="button" data-spiegeldelta="-1" aria-label="Ein Spiegelbild abziehen">−</button>
+        <label>Anzahl <input type="number" min="0" max="8" step="1" inputmode="numeric"></label>
+        <button type="button" data-spiegeldelta="1" aria-label="Ein Spiegelbild hinzufügen">+</button>
+      </div>`;
+    function setzeAnzahl(ermittleAnzahl) {
+      const charakter = aktiverCharakter();
+      if (!charakter || banner.hidden) return;
+      const vorher = charakter.spiegelbilder;
+      charakter.spiegelbilder = Math.max(0, Math.min(8, ganzeZahl(ermittleAnzahl(vorher || 0))));
+      if (!speichereCharaktere()) charakter.spiegelbilder = vorher;
+      rendereSpiegelbilder(charakter);
+    }
+    const input = banner.querySelector("input");
+    input.addEventListener("change", () => setzeAnzahl(() => input.value));
+    banner.querySelectorAll("[data-spiegeldelta]").forEach(button => {
+      button.addEventListener("click", () => setzeAnzahl(alt => alt + Number(button.dataset.spiegeldelta)));
+    });
+    return banner;
+  }
+
   function grundwertFuer(eintrag, charakter) {
     if (Number.isFinite(Number(eintrag.festerGrundwert))) {
       return ganzeZahl(eintrag.festerGrundwert);
@@ -530,6 +612,7 @@
             rkRaster.appendChild(karte);
           });
           gruppe.appendChild(rkRaster);
+          gruppe.appendChild(erstelleSpiegelbilderBanner());
           gruppe.appendChild(maxGeZeile);
           bereich.appendChild(gruppe);
           return;
@@ -933,6 +1016,7 @@
       }
     });
 
+    rendereSpiegelbilder(charakter);
     const automatischeWerte = automatischeKlassenkampfwerte(charakter);
     document.querySelectorAll(".grundwert-zeile-26")
       .forEach(zeile => {
@@ -1003,6 +1087,7 @@
   function initialisiereCommit27() {
     erstelleBereich();
     aktualisiereAnsicht();
+    document.getElementById("btnCharakterwerte")?.addEventListener("click", aktualisiereAnsicht);
 
     const alteWahl =
       typeof waehleCharakter === "function"

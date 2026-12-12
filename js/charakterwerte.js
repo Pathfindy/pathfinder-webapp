@@ -2,7 +2,7 @@
 (() => {
   const TP_MAX = 9999;
   const ANGRIFF_MAX = 12;
-  const WUERFELSEITEN = [0, 3, 4, 6, 8, 10, 12, 20];
+  const WUERFELSEITEN = [0, 2, 3, 4, 6, 8, 10, 12, 20];
 
   function ganzeZahl(wert, minimum = 0, maximum = TP_MAX) {
     const zahl = Number(wert);
@@ -297,11 +297,24 @@
       staerkeSchadenModifikator46(angriff);
   }
 
-  function formatiereSchaden(angriff, boni = aktuelleBonuswerte()) {
-    const grundwert = angriff.schadenModifikator === null ? 0 : angriff.schadenModifikator;
-    const modifikator = grundwert + schadenBonus(angriff, boni);
-    const wuerfel = angriff.wuerfelAnzahl > 0 && angriff.wuerfelSeiten > 0
-      ? `${angriff.wuerfelAnzahl}W${angriff.wuerfelSeiten}`
+  function waffenschaden(waffe, charakter, angriff) {
+    const groesse = charakterGroesse(charakter);
+    if (groesse !== "Klein" && groesse !== "Mittelgroß") return null;
+    const schluessel = groesse === "Klein" ? "Schaden (klein)" : "Schaden (mittel)";
+    const werte = String(waffe?.waffenwerte?.[schluessel] ?? "").split("/");
+    const roh = (angriff.modus === "zweithand" && werte[1] ? werte[1] : werte[0]).trim();
+    const treffer = /^(\d+)\s*[wWdD]\s*(\d+)$/.exec(roh);
+    if (treffer) return {anzahl:Number(treffer[1]), seiten:Number(treffer[2]), fest:0};
+    return /^\d+$/.test(roh) ? {anzahl:0, seiten:0, fest:Number(roh)} : null;
+  }
+
+  function formatiereSchaden(angriff, boni, waffe) {
+    const grundwert = angriff.schadenModifikator ?? 0;
+    const modifikator = grundwert + schadenBonus(angriff, boni) + (waffe?.fest ?? 0);
+    const anzahl = waffe?.anzahl ?? angriff.wuerfelAnzahl;
+    const seiten = waffe?.seiten ?? angriff.wuerfelSeiten;
+    const wuerfel = anzahl > 0 && seiten > 0
+      ? `${anzahl}W${seiten}`
       : "";
 
     if (!wuerfel) return String(modifikator);
@@ -663,7 +676,8 @@
       const gesamtAngriff = angriff.grundAngriff + angriffsBonus(angriff, boni, index);
       const folge=angriffsfolge(angriff,charakter,gesamtAngriff);
       const angriffsText=formatiereAngriffsfolge(folge);
-      const normalSchadenText=formatiereSchaden(angriff, boni);
+      const waffenschadenAktuell=waffenschaden(zugewieseneWaffe,charakter,angriff);
+      const normalSchadenText=formatiereSchaden(angriff, boni, waffenschadenAktuell);
       const kritAktiv=[2,3,4].includes(kritOverride);
       const grundSchaden=kritischerSchadenText51({...angriff,kritMultiplikator:kritOverride}, normalSchadenText);
       // Elementare Zusatzwürfel werden NICHT multipliziert.
@@ -940,13 +954,20 @@
       wuerfelLabel.innerHTML = "<span>Schadenswürfel</span>";
       const wuerfelZeile = document.createElement("div");
       wuerfelZeile.className = "wuerfel-zeile";
-      const anzahl = erstelleZahlenfeld(angriff.wuerfelAnzahl, "Anzahl Schadenswürfel", 0, 20);
+      const anzahl = erstelleZahlenfeld(waffenschadenAktuell?.anzahl ?? angriff.wuerfelAnzahl, "Anzahl Schadenswürfel", 0, 20);
       const seiten = document.createElement("select");
-      WUERFELSEITEN.forEach(wert => {
+      const aktuelleSeiten = waffenschadenAktuell?.seiten ?? angriff.wuerfelSeiten;
+      const seitenAuswahl = [...new Set([...WUERFELSEITEN, aktuelleSeiten])].sort((a,b)=>a-b);
+      if (waffenschadenAktuell) {
+        anzahl.readOnly = true;
+        seiten.disabled = true;
+        wuerfelLabel.title = "Grundschaden aus der zugeordneten Waffe und der Charaktergröße";
+      }
+      seitenAuswahl.forEach(wert => {
         const option = document.createElement("option");
         option.value = String(wert);
         option.textContent = wert === 0 ? "–" : `W${wert}`;
-        option.selected = angriff.wuerfelSeiten === wert;
+        option.selected = aktuelleSeiten === wert;
         seiten.appendChild(option);
       });
       anzahl.addEventListener("change", () => speichereAngriffsfeld(angriff, anzahl, "wuerfelAnzahl", 0, 20));
@@ -955,7 +976,14 @@
         speichereCharaktere();
         aktualisiereAngriffeAnsicht();
       });
-      wuerfelZeile.append(anzahl, seiten);
+      if (waffenschadenAktuell?.fest && !waffenschadenAktuell.anzahl) {
+        const fest = document.createElement("output");
+        fest.textContent = String(waffenschadenAktuell.fest);
+        wuerfelLabel.firstElementChild.textContent = "Grundschaden (Waffe)";
+        wuerfelZeile.append(fest);
+      } else {
+        wuerfelZeile.append(anzahl, seiten);
+      }
       wuerfelLabel.appendChild(wuerfelZeile);
 
       const schadenLabel = document.createElement("label");
@@ -1188,6 +1216,8 @@
     });
   }
 
+  window.erstelleStandardAngriff = index => normalisiereAngriff({}, index);
+
   function fuegeAngriffHinzu() {
     const charakter = aktiverCharakter();
     if (!charakter) return;
@@ -1197,7 +1227,7 @@
       return;
     }
 
-    charakter.kampfwerte.angriffe.push(normalisiereAngriff({}, charakter.kampfwerte.angriffe.length));
+    charakter.kampfwerte.angriffe.push(window.erstelleStandardAngriff(charakter.kampfwerte.angriffe.length));
     speichereCharaktere();
     zeigeAngriffeMeldung();
     aktualisiereAngriffeAnsicht();

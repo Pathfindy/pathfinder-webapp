@@ -501,20 +501,34 @@
 
   function waffeZuweisen(c,e) {
     const d=dialog(), el=d.querySelector('#ausruestungPergamentText625');
-    el.replaceChildren(text('h2',e.gegenstand.name),text('p','Angriffe auswählen. Die Hand wird auf der Kampfseite festgelegt.'));
+    el.replaceChildren(text('h2',e.gegenstand.name),text('p','Angriffe auswählen. Fehlende Angriffsfelder werden bis zur höchsten Auswahl angelegt.'));
     const felder=[];
     for (const ziel of EFFEKT_ANGRIFFSZIELE) {
-      const label=text('label',ziel,'ausr-angriffwahl'); const input=document.createElement('input'); input.type='checkbox'; input.checked=(e.angriffe||[]).includes(ziel); label.prepend(input); el.append(label); felder.push([ziel,input]);
+      const belegt=(c.ausruestung||[]).find(v=>v.id!==e.id&&istWaffe(v.gegenstand)&&(v.angriffe||[]).includes(ziel));
+      const label=text('label',belegt?`${ziel} · belegt durch ${belegt.gegenstand.name}`:ziel,'ausr-angriffwahl');
+      const input=document.createElement('input');
+      input.type='checkbox';
+      input.checked=(e.angriffe||[]).includes(ziel);
+      label.prepend(input);
+      el.append(label);
+      felder.push([ziel,input]);
     }
     const b=aktion('Bestätigen',()=>{
       const ziele=felder.filter(([z,i])=>i.checked).map(([z])=>z);
       const aktuell=aktiverCharakter(); if(!aktuell||aktuell.id!==c.id)return;
       const konflikte=(aktuell.ausruestung||[]).filter(v=>v.id!==e.id&&istWaffe(v.gegenstand)&&(v.angriffe||[]).some(z=>ziele.includes(z)));
-      if(konflikte.length&&!confirm('Angriffszuordnung bei '+konflikte.map(v=>v.gegenstand.name).join(', ')+' ersetzen?'))return;
+      if(konflikte.length){
+        const belegung=konflikte.flatMap(v=>v.angriffe.filter(z=>ziele.includes(z)).map(z=>`${z} · ${v.gegenstand.name}`));
+        if(!confirm(`Bereits zugeordnet: ${belegung.join(', ')}. Ersetzen?`))return;
+      }
       // Geschosswaffen verwenden die Fernkampfrechnung. Alle Veränderungen
       // werden zusammen mit dem Inventar in EINEM sicheren Schreibvorgang gespeichert.
+      const angriffe=aktuell.kampfwerte.angriffe;
+      const alteAnzahl=angriffe.length;
+      const benoetigt=Math.max(0,...ziele.map(z=>Number(z.slice(1))));
       const vorher=[];
       const erfolgreich=inventarAendern(c.id,l=>{
+        while(angriffe.length<benoetigt)angriffe.push(window.erstelleStandardAngriff(angriffe.length));
         const wurfpfeil=istWurfpfeil(e.gegenstand);
         const geschosswaffe=window.PF_MUNITION?.istGeschosswaffe(e.gegenstand);
         const betroffeneZiele=new Set([...ziele,...(l.find(v=>v.id===e.id)?.angriffe||[])]);
@@ -525,13 +539,16 @@
           const neu=ziele.includes(ziel);
           vorher.push([a,{art:a.art,fernkampfWaffentyp:a.fernkampfWaffentyp,kritWaffenId:a.kritWaffenId}]);
           if(!neu || alt?.id!==e.id)a.kritWaffenId=null;
-          if(neu && (wurfpfeil || geschosswaffe))a.art='Fern';
+          if(neu && (wurfpfeil || geschosswaffe || /Fernkampfwaffen/i.test(e.gegenstand.waffenwerte?.Art||'')))a.art='Fern';
           if(neu && wurfpfeil)a.fernkampfWaffentyp='wurfwaffe';
           else if(neu && istWurfpfeil(alt?.gegenstand) && a.fernkampfWaffentyp==='wurfwaffe')a.fernkampfWaffentyp='';
         }
         return l.map(v=>v.id===e.id?{...v,angriffe:ziele,angelegt:!!ziele.length,belegtePlaetze:[]}:konflikte.some(k=>k.id===v.id)?{...v,angriffe:v.angriffe.filter(z=>!ziele.includes(z)),angelegt:v.angriffe.some(z=>!ziele.includes(z)),belegtePlaetze:[]}:v);
       });
-      if(!erfolgreich)vorher.forEach(([a,werte])=>Object.assign(a,werte));
+      if(!erfolgreich){
+        vorher.forEach(([a,werte])=>Object.assign(a,werte));
+        angriffe.length=alteAnzahl;
+      }
       if(erfolgreich)d.close();
     }); b.title='Bestätigen'; b.setAttribute('aria-label','Bestätigen'); el.append(rune(b,'Bestaetigung')); if(!d.open)d.showModal();
   }
@@ -698,8 +715,6 @@
         const aktuell=aktiverCharakter();if(!aktuell||aktuell.id!==c.id)return;
         // Bestehende Mehrfachzuordnungen beibehalten, nur dieses Feld belegen.
         const neu=originalAngriffe.includes(ziel)?originalAngriffe:[...originalAngriffe,ziel];
-        const konflikte=(aktuell.ausruestung||[]).filter(v=>v.id!==e.id&&istWaffe(v.gegenstand)&&(v.angriffe||[]).includes(ziel));
-        if(konflikte.length&&!confirm(ziel+' bei '+konflikte.map(v=>v.gegenstand.name).join(', ')+' ersetzen?'))return;
         // Dieselbe, schon bestehende Funktion zur Waffenzuordnung öffnen;
         // so bleiben Fernkampfart, Prüfungen und Rollback konsistent.
         d.close();waffeZuweisen(c,{...e,angriffe:neu});
