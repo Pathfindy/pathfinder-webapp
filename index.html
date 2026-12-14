@@ -69,7 +69,7 @@
 
 <header>
 
-    <h1>Das azlantische Helferlein <small class="app-version">v0.62.08</small></h1>
+    <h1>Das azlantische Helferlein <small class="app-version">v0.62.09</small></h1>
 
 </header>
 
@@ -439,6 +439,8 @@
 
         <div id="adminWerkzeuge" class="admin-karte" hidden>
             <h3>Charakter-Notfallsicherung</h3><p>Lokale Sicherung der Charakterliste (kein vollständiger Charakterexport).</p><button type="button" id="btnCharakterBackup628">Letzten Charakterbestand wiederherstellen</button>
+            <button type="button" id="btnAusruestungAdmin6209">Ausrüstungsdatenbank bearbeiten</button>
+            <button type="button" id="btnAusruestungExport6209">Ausrüstungsdatenbank als JSON exportieren</button>
             <button type="button" id="btnZauberExport616">Zauberdatenbank als zauber.json exportieren</button>
             <h3>Standard-Effektliste</h3>
             <p>Öffne die Seite „Effekte“ und tippe bei einem Standardeffekt auf ✏️. Änderungen werden als lokaler Admin-Arbeitsstand gespeichert.</p>
@@ -452,7 +454,7 @@
 </main>
 <script>document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("btnZauberExport616");if(b)b.addEventListener("click",()=>{if(typeof window.pfZauberDatenExport616==="function")window.pfZauberDatenExport616();else alert("Zauberdatenbank wird noch geladen.")})});</script>
 
-<script src="js/app.js?v=62.08"></script>
+<script src="js/app.js?v=62.09"></script>
 <script src="js/munition.js?v=62.03"></script>
 <script src="js/charakterwerte.js?v=62.08"></script>
 <script src="js/leben.js?v=53"></script>
@@ -476,7 +478,7 @@
 <label>Name<br><input id="effektName"></label><br><br>
 <label>Kategorie<br>
 <select id="effektKategorie">
-<option>Ausrüstung</option>
+
 <option>Charakterwerte</option>
 <option>Kampf</option>
 <option>Klassenmerkmale</option>
@@ -561,7 +563,7 @@ Stufenabhängigen Wert verwenden
 <script src="js/schriftrollen.js?v=62.00"></script>
 <script src="js/zauberstaebe.js?v=62.00"></script>
 <script src="js/zaubergegenstandinfo52.js?v=61.59"></script>
-<script src="js/ausruestung.js?v=62.04"></script>
+<script src="js/ausruestung.js?v=62.09"></script>
 </body>
 
 </html>
