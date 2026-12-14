@@ -103,10 +103,11 @@
   function maxGeRk47(charakter){
     if(!charakter)return null;
     const automatisch=maxGeAusRuestung52(charakter);
-    if(automatisch!==null)return automatisch;
     const wert=charakter?.kampfwerte?.maxGeRk;
-    return wert===null || wert==="" || typeof wert==="undefined"
-      ?null:Math.max(0,ganzeZahl(wert));
+    const manuell=wert==null || wert==="" ? null : Math.max(0,ganzeZahl(wert));
+    const last=window.pfTraglast?.(charakter)?.maxGe ?? null;
+    const grenzen=[automatisch ?? manuell,last].filter(v=>v!==null);
+    return grenzen.length?Math.min(...grenzen):null;
   }
 
   function begrenzterGeMod47(charakter,aufFalschemFuss=false){
@@ -852,7 +853,7 @@
     geInfo.className="rk-detail-hinweis-47";
     geInfo.textContent=modus==="falscherFuss"
       ?"Auf dem falschen Fuß: positiver GE-Bonus und Ausweichen-Boni entfallen; ein GE-Malus bleibt bestehen."
-      :`Max. GE-Bonus: ${max===null?"keine Begrenzung":`+${max}`}.`;
+      :`Max. GE-Bonus aus Rüstung, manueller Grenze und Belastung: ${max===null?"keine Begrenzung":`+${max}`}.`;
     inhalt.appendChild(geInfo);
 
     const liste=document.createElement("div");
@@ -1006,9 +1007,8 @@
       const vonRuestung=maxGeAusRuestung52(charakter);
       maxGeInput47.disabled=!charakter||vonRuestung!==null;
       maxGeInput47.title=vonRuestung!==null?'Automatisch aus der getragenen Rüstung (max. GE +'+vonRuestung+'). Nach Ablegen wieder manuell einstellbar.':'Leer = keine Begrenzung. Negative GE-Modifikatoren bleiben bestehen.';
-      maxGeInput47.value=!charakter || maxGeRk47(charakter)===null
-        ?""
-        :String(maxGeRk47(charakter));
+      const eingabe=vonRuestung ?? charakter?.kampfwerte?.maxGeRk;
+      maxGeInput47.value=eingabe==null ? "" : String(eingabe);
     }
     document.querySelectorAll(".rk-variante-47").forEach(karte=>{
       const stark=karte.querySelector("strong");

@@ -879,6 +879,76 @@
     return sektion;
   }
 
+  function darfAufgeladenWerden(c,e) {
+    return !!e?.gegenstand && Number(e.anzahl)>0 && !istLadetraeger(e) && !tierOderFahrzeug(e.gegenstand) &&
+      !e.angelegt && !e.angriffe?.length && !e.belegtePlaetze?.length &&
+      !c.kampfwerte?.angriffe?.some(a=>a.munitionId===e.id);
+  }
+
+  function ladeRune(label,fn) {
+    const b=rune(aktion(label,fn),'Ausruestungskompendium');
+    b.title=label;
+    b.setAttribute('aria-label',label);
+    return b;
+  }
+
+  function ladeAktion(c,traegerId,id,hinein) {
+    try {
+      return inventarAendern(c.id,l=>{
+        if(hinein && !darfAufgeladenWerden(c,l.find(e=>e.id===id))) throw Error('Der Gegenstand ist zugeordnet oder ausgerüstet.');
+        return beutelVerschieben(l,traegerId,id,hinein);
+      });
+    } catch (fehler) {
+      alert(fehler.message);
+      return false;
+    }
+  }
+
+  function ladezielWaehlen(c,e,traeger) {
+    if(traeger.length===1){ladeAktion(c,traeger[0].id,e.id,true);return;}
+    const d=dialog(), el=d.querySelector('#ausruestungPergamentText625');
+    el.replaceChildren(text('h2','Ladeziel für '+e.gegenstand.name));
+    for(const ziel of traeger) {
+      const b=aktion(ziel.gegenstand.name,()=>{if(ladeAktion(c,ziel.id,e.id,true))d.close();});
+      el.append(b);
+    }
+    if(!d.open)d.showModal();
+  }
+
+  function ladezeilen(c,e) {
+    const block=document.createElement('div');
+    block.className='ausr-ladeinhalt-6211';
+    const inhalt=beutelInhalt(e), grenze=ladegrenze(e), gewicht=beutelGewicht(inhalt);
+    block.append(text('small',`Inhalt: ${gewicht===null?'unbekannt':formatGm638(gewicht)} / ${grenze===null?'ohne eingetragene Grenze':formatGm638(grenze)+' Pfd.'}`));
+    if(istTransport(e.gegenstand)) {
+      const label=text('label','Kapazität je Exemplar (Pfd.) ','ausr-eigen-feld');
+      const feld=document.createElement('input');
+      feld.type='number';feld.min='1';feld.step='any';
+      feld.value=grenze===null?'':String(grenze/Math.max(1,Number(e.anzahl)||1));
+      feld.addEventListener('change',()=>{
+        const n=Number(feld.value), anzahl=Math.max(1,Number(e.anzahl)||1);
+        if(!Number.isFinite(n)||n<=0||gewicht===null||gewicht>n*anzahl) {
+          feld.value=grenze===null?'':String(grenze/anzahl);
+          alert('Die Kapazität muss positiv sein und den vorhandenen Inhalt abdecken.');
+          return;
+        }
+        if(!inventarAendern(c.id,l=>l.map(v=>v.id===e.id?{...v,ladegrenzePfd:n}:v))) {
+          feld.value=grenze===null?'':String(grenze/anzahl);
+        }
+      });
+      label.append(feld);
+      block.append(label);
+    }
+    for(const v of inhalt) {
+      const zeile=document.createElement('div');
+      zeile.className='ausr-ladezeile-6211';
+      zeile.append(text('span',`${v.anzahl} × ${v.gegenstand.name}`),
+        ladeRune('Auspacken oder abladen: '+v.gegenstand.name,()=>ladeAktion(c,e.id,v.id,false)));
+      block.append(zeile);
+    }
+    return block;
+  }
+
   function inventarRendern() {
     const box = root.querySelector('#ausrInventar630'); if (!box) return;
     const offen = inventarKlappstatus;
@@ -889,7 +959,9 @@
     // Marktwert und Gewicht aus den tatsächlichen Stückzahlen; angelegt zählt
     // nicht ein zweites Mal. Unbekannte Preise/Gewichte werden gekennzeichnet.
     const inventarFuerSumme=Array.isArray(c.ausruestung)?c.ausruestung.filter(e=>e?.gegenstand):[];
-    let gesamtGm=0, gesamtPfd=0, unbekanntePreise=0, unbekannteGewichte=0;
+    const last=traglast(c);
+    let gesamtGm=0, unbekanntePreise=0;
+    const unbekannteGewichte=last.unbekannt;
     for(const eintrag of inventarFuerSumme){
       const anzahl=Math.max(0,Number(eintrag.anzahl)||0);
       if(!anzahl) continue;
@@ -898,13 +970,21 @@
         if(typeof preis==='number' && Number.isFinite(preis))gesamtGm+=preis*(Number(bestand.anzahl)||0);
         else if(Number(bestand.anzahl)>0)unbekanntePreise++;
       }
-      const gewicht=gewichtAlsPfund(eintrag.gegenstand);
-      if(gewicht===null)unbekannteGewichte++;
-      else gesamtPfd+=gewicht*anzahl;
     }
     const summen=document.createElement('div');summen.className='ausr-inv-summen-638';
     summen.append(text('span','Gesamtwert: '+formatGm638(gesamtGm)+' GM'+(unbekanntePreise?' *':'')),
-      text('span','Gesamtgewicht: '+formatGm638(gesamtPfd)+' Pfd.'+(unbekannteGewichte?' *':'')));
+      text('span','Getragenes Gesamtgewicht: '+formatGm638(last.gewicht)+' Pfd.'+(unbekannteGewichte?' *':'')));
+    const lastName=['Leichte Last','Mittlere Last','Schwere Last','Überlast'][last.stufe];
+    summen.append(text('span',lastName+(last.unbekannt?' · vorläufig':''),'ausr-last-'+last.stufe));
+    summen.append(text('span',`Traglast · leicht bis ${formatGm638(last.grenzen[0])} · mittel bis ${formatGm638(last.grenzen[1])} · schwer bis ${formatGm638(last.grenzen[2])} Pfd.`));
+    if(last.stufe===1 || last.stufe===2) {
+      const ruestungsmalus=(c.ausruestung||[]).filter(e=>e?.angelegt && e.gegenstand?.ruestungswerte)
+        .reduce((sum,e)=>sum+Math.min(0,zahl(e.gegenstand.ruestungswerte.Rüstungsmalus) || 0),0);
+      const malus=Math.min(last.malus,ruestungsmalus);
+      summen.append(text('span',`Belastung: max. GE +${last.maxGe} auf RK · Fertigkeitsmalus ${malus} · reduzierte Bewegung`));
+    } else if(last.stufe===3) {
+      summen.append(text('span','Über der maximalen Traglast. Unter Überlast entfällt der positive GE-Bonus auf RK.'));
+    }
     const original = Array.isArray(c.ausruestung) ? c.ausruestung : [];
     const liste = original.map(e=>e?.gegenstand && e.angelegt && !belegungGueltig(e) ? {...e,angelegt:false,belegtePlaetze:[],angriffe:[]} : e).filter(e=>e?.gegenstand);
     if(original.some(e=>e?.gegenstand && e.angelegt && !belegungGueltig(e))) {
@@ -912,6 +992,7 @@
       if(!speichereCharaktere()) {c.ausruestung=original;box.append(text('p','Ungültige Belegung konnte nicht gespeichert werden.'));}
     }
 
+    const traeger = liste.filter(istLadetraeger);
     const gestalt = silhouetteBereich39(c,liste,offen.get('__gestalt'));
     gestalt.addEventListener('toggle',()=>offen.set('__gestalt',gestalt.open));
     box.append(gestalt);
@@ -960,6 +1041,15 @@
         menge.addEventListener('change',()=>{
           const n=Number(menge.value);
           if(!Number.isInteger(n)||n<mindestmenge||n>999999){menge.value=e.anzahl;return;}
+          if (istTransport(e.gegenstand) && beutelInhalt(e).length) {
+            const neu=beutelGewicht(beutelInhalt(e));
+            const grenze=ladegrenze({...e,anzahl:n});
+            if (neu===null || grenze===null || neu>grenze+1e-8) {
+              menge.value=e.anzahl;
+              alert('Die neue Anzahl bietet zu wenig Kapazität für die vorhandene Ladung.');
+              return;
+            }
+          }
           const geaendert=[];
           const ok=inventarAendern(c.id,l=>{
             if(n===0 && istMunition(e.gegenstand)){
@@ -996,10 +1086,14 @@
         }
         if(istFaustamulett(e.gegenstand))controls.append(aktion((e.angriffe||[]).join(',')||'A–',()=>faustZuweisen(c,e)));
         const entfernen=aktion('✕',()=>{
-          if(beutelInhalt(e).length){alert('Den Beutel vor dem Entfernen leeren.');return;}
+          if(beutelInhalt(e).length){alert('Den Ladeträger vor dem Entfernen leeren.');return;}
           if(confirm(`${e.gegenstand.name} aus der Ausrüstung entfernen?`)) inventarAendern(c.id,l=>l.filter(v=>v.id!==e.id));
         }); entfernen.setAttribute('aria-label','Entfernen'); entfernen.title='Entfernen'; controls.append(rune(entfernen,'delete'));
+        if (traeger.length && darfAufgeladenWerden(c,e)) {
+          controls.append(ladeRune('Einpacken oder aufladen: '+e.gegenstand.name,()=>ladezielWaehlen(c,e,traeger)));
+        }
         zeile.append(controls); gruppe.append(zeile);
+        if(istLadetraeger(e)) gruppe.append(ladezeilen(c,e));
       }
       box.append(gruppe);
     }
@@ -1068,9 +1162,79 @@
     return x?.id===BEUTEL_ID || x?.id===FEUERBALL_ID;
   }
 
+  const TRAGLAST_ST = [0,10,20,30,40,50,60,70,80,90,100,115,130,150,175,200,230,260,300,350,400,460,520,600,700,800,920,1040,1200,1400];
+  const ZUGTIERE = new Set(['ark29-0234','ark29-0236','ark29-0244','ark29-0252','ark29-0257','ark29-0261',
+    'ark29-0267','ark29-0268','ark29-0282','ark62-pferdegreif-kampf','ark62-axtschnabel-kampf','ark62-hausrind']);
+  function istTransport(x) {
+    if (!x || x.kategorie!=='Tier / Transport') return false;
+    return ZUGTIERE.has(x.id) || /^ark29-02(?:8[4-9]|9[0-7])$/.test(x.id) ||
+      /^(?:lasttier|zugtier|reittier|transportmittel|fahrzeug)$/i.test(x.unterkategorie||'') ||
+      /^(?:esel|maultier|pferd|zugpferd|reitpferd|pony|karren|wagen|kutsche)(?:$|[ (])/i.test(x.name||'');
+  }
+  function tierOderFahrzeug(x) {
+    if (istTransport(x)) return true;
+    if (x?.kategorie!=='Tier / Transport' || /(?:-ei|\bei)$|harnisch|handschuh|sattel|geschirr|zaumzeug|käfig/i.test(x.name||'')) return false;
+    return /^ark29-02(?:2[7-9]|[3-7]\d|8[0-2])$/.test(x.id) ||
+      /haustier|vertrauter|arbeitstier/i.test(x.unterkategorie||'');
+  }
+
+  function ladegrenze(e) {
+    const x=e?.gegenstand;
+    if (!x) return null;
+    if (Number.isFinite(x.beutelKapazitaet)) return x.beutelKapazitaet;
+    if (!istTransport(x)) return null;
+    let standard=x.traglastPfd;
+    if (!Number.isFinite(standard)) {
+      if(x.id==='ark29-0236' || ['pony','kriegspony'].includes(x.ausgewählteVariante62)) standard=450;
+      if(['reitpferd','leichtes-streitross'].includes(x.ausgewählteVariante62)) standard=525;
+      if(['zugpferd','schweres-streitross'].includes(x.ausgewählteVariante62)) standard=690;
+      const wagen=/^(leichter|mittlerer|schwerer) wagen\b/i.exec(x.name||'');
+      if(wagen)standard={leichter:1000,mittlerer:2000,schwerer:4000}[wagen[1].toLowerCase()];
+    }
+    const grenze=e.ladegrenzePfd ?? standard;
+    return Number.isFinite(grenze) && grenze>0 ? grenze*Math.max(1,Number(e.anzahl)||1) : null;
+  }
+
+  function istLadetraeger(e) {
+    return !!e?.gegenstand?.beutelKapazitaet || istTransport(e?.gegenstand);
+  }
+
+  function ausruestungsLast(charakter) {
+    let gewicht=0, unbekannt=0;
+    for(const e of charakter?.ausruestung||[]) {
+      const anzahl=Number(e?.anzahl)||0;
+      if(!e?.gegenstand || anzahl<=0 || tierOderFahrzeug(e.gegenstand)) continue;
+      const einzel=gewichtAlsPfund(e.gegenstand);
+      if(!Number.isFinite(einzel) || einzel<0) unbekannt++;
+      else gewicht+=einzel*anzahl;
+    }
+    return {gewicht,unbekannt};
+  }
+
+  function traglastGrenzen(st,groesse,vierbeinig=false) {
+    st=Math.max(0,Math.floor(st));
+    const index=st<30?st:20+st%10;
+    const faktor=st<30?1:4**Math.floor((st-20)/10);
+    const groessen=vierbeinig?[.25,.5,.75,1,1.5,3,6,12,24]:[.125,.25,.5,.75,1,2,4,8,16];
+    const klasse=PF_GROESSEN.indexOf(groesse);
+    const max=TRAGLAST_ST[index];
+    const skala=faktor*(groessen[klasse] ?? groessen[4]);
+    return [Math.floor(max/3),Math.floor(max*2/3),max].map(v=>v*skala);
+  }
+
+  function traglast(charakter) {
+    const last=ausruestungsLast(charakter);
+    const st=attributAktuellerWert(charakter,'ST') ?? 10;
+    const grenzen=traglastGrenzen(st,charakterGroesse(charakter),charakter.eidolonGrundform==='vierbeinig' && charakterKlassenstufe(charakter,'Eidolon')>0);
+    const index=grenzen.findIndex(grenze=>last.gewicht<=grenze+1e-8);
+    const stufe=index<0?3:index;
+    return {...last,grenzen,stufe,maxGe:[null,3,1,0][stufe],malus:[0,-3,-6,null][stufe]};
+  }
+  window.pfTraglast=traglast;
+
   function beutelVerschieben(liste,beutelId,eintragId,hinein) {
     const beutel=liste.find(e=>e.id===beutelId);
-    if (!beutel?.gegenstand?.beutelKapazitaet) throw Error('Beutel nicht verfügbar.');
+    if (!istLadetraeger(beutel)) throw Error('Ladeträger nicht verfügbar.');
     const inhalt=beutelInhalt(beutel);
     if (!hinein) {
       const fund=inhalt.find(e=>e.id===eintragId);
@@ -1078,14 +1242,16 @@
       return [...liste.map(e=>e===beutel?{...e,beutelInhalt:inhalt.filter(v=>v!==fund)}:e),fund];
     }
     const fund=liste.find(e=>e.id===eintragId);
-    if (!fund?.gegenstand || fund===beutel || fund.gegenstand.id===BEUTEL_ID ||
+    if (!fund?.gegenstand || fund===beutel || istLadetraeger(fund) || tierOderFahrzeug(fund.gegenstand) ||
         fund.angelegt || fund.angriffe?.length || fund.belegtePlaetze?.length) {
       throw Error('Gegenstand zuerst ablegen bzw. seine Zuordnungen lösen.');
     }
     const neu=[...inhalt,fund];
     const gewicht=beutelGewicht(neu);
     if (gewicht===null) throw Error('Das Gewicht des Gegenstands oder Beutelinhalts ist unbekannt.');
-    if (gewicht>beutel.gegenstand.beutelKapazitaet+1e-8) throw Error('Der Gegenstand würde die Gewichtsgrenze des Beutels überschreiten.');
+    const grenze=ladegrenze(beutel);
+    if (grenze===null) throw Error('Bitte zuerst die Ladekapazität eintragen.');
+    if (gewicht>grenze+1e-8) throw Error('Der Gegenstand würde die Gewichtsgrenze überschreiten.');
     return liste.filter(e=>e!==fund).map(e=>e===beutel?{...e,beutelInhalt:neu}:e);
   }
 
@@ -1118,35 +1284,6 @@
         b.disabled=n<=0;
         kapsel.append(text('p',`${n} × ${w}W6 Feuer · Reflex SG 14 halbiert`),b);
       }
-    }
-    if(x.beutelKapazitaet) {
-      kapsel.append(text('h3','Beutelinhalt'));
-      const inhalt=beutelInhalt(e), gewicht=beutelGewicht(inhalt);
-      kapsel.append(text('p',`${gewicht===null?'Unbekannt':formatGm638(gewicht)} / ${formatGm638(x.beutelKapazitaet)} Pfd.`));
-      for(const v of inhalt) {
-        kapsel.append(text('p',`${v.anzahl} × ${v.gegenstand.name}`),
-          aktion(`${v.gegenstand.name} herausnehmen`,()=>aendern(l=>beutelVerschieben(l,e.id,v.id,false))));
-      }
-      const label=text('label','Gegenstand aus dem Hauptinventar','ausr-eigen-feld');
-      const select=document.createElement('select');
-      select.append(new Option('Bitte auswählen',''));
-      for(const v of c.ausruestung) {
-        if(!v?.gegenstand || v.id===e.id || v.gegenstand.id===BEUTEL_ID ||
-           v.angelegt || v.angriffe?.length || v.belegtePlaetze?.length ||
-           c.kampfwerte?.angriffe?.some(a=>a.munitionId===v.id) || !v.anzahl) continue;
-        select.append(new Option(`${v.anzahl} × ${v.gegenstand.name}`,v.id));
-      }
-      const einpacken=aktion('Einpacken',()=>{
-        if(!select.value) return;
-        aendern(l=>{
-          if(c.kampfwerte?.angriffe?.some(a=>a.munitionId===select.value)) throw Error('Die Munition ist einem Angriff zugeordnet.');
-          return beutelVerschieben(l,e.id,select.value,true);
-        });
-      });
-      einpacken.disabled=true;
-      select.addEventListener('change',()=>einpacken.disabled=!select.value);
-      label.append(select);
-      kapsel.append(label,einpacken);
     }
     kapsel.append(status);
     el.append(kapsel);
@@ -1212,7 +1349,7 @@
       dl.append(text('dt', 'Erschaf. Voraus.'), text('dd', x.erschaffungsvoraussetzungen || 'Noch nicht erfasst.'));
     }
     el.append(dl);
-    if(inventarEintrag && (x.feuerballKugeln || x.beutelKapazitaet)) ausstattungVerwalten(el,x,inventarEintrag);
+    if(inventarEintrag && x.feuerballKugeln) ausstattungVerwalten(el,x,inventarEintrag);
     if(!inventarEintrag && x.feuerballKugeln) {
       el.append(text('p',Object.entries(x.feuerballKugeln).sort(([a],[b])=>Number(b)-Number(a)).map(([w,n])=>`${n} × ${w}W6`).join(' · ')));
     }
