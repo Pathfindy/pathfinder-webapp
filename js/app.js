@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.08";
+const APP_VERSION="0.62.09";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -1604,7 +1604,6 @@ async function ladeEffekte(){
 
 
 const PF_EFFEKT_KATEGORIEN=[
- "Ausrüstung",
  "Kampf",
  "Klassenmerkmale",
  "Sonstige",
@@ -1621,7 +1620,7 @@ function istCharakterwerteEffekt(effekt){
 function normalisiereKategorie(kategorie){
  const wert=String(kategorie||"").trim();
  const alteBezeichnungen={
-   Gegenstand:"Ausrüstung",
+   Gegenstand:"Sonstige", Ausrüstung:"Sonstige",
    Talent:"Talente",
    Sonstiges:"Sonstige"
  };

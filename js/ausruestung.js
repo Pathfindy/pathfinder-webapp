@@ -6,6 +6,57 @@
   if (!btn || !root) return;
 
   let gegenstaende = [];
+  let katalogBasis;
+  const KATALOG_KEY = 'pf-ausruestung-katalog';
+  const eigeneVorlage = x => x?.eigen === true && !x.dynamischerTrank45 &&
+    !x.dynamischeSchriftrolle46 && !x.dynamischerZauberstab48;
+  const korrigiereName = x => x && /krieghammer/i.test(x.name || '')
+    ? {...x,name:x.name.replace(/Krieghammer/gi,'Kriegshammer')} : x;
+
+  const normalisiereVorKatalog = normalisiereCharakter;
+  normalisiereCharakter = function (charakter) {
+    const basis = normalisiereVorKatalog(charakter);
+    basis.ausruestung = basis.ausruestung.map(e => e?.gegenstand
+      ? {...e,gegenstand:korrigiereName(e.gegenstand)} : e);
+    return basis;
+  };
+
+  function katalogEintraege() {
+    const werte = ladeJson(KATALOG_KEY,[]);
+    return new Map((Array.isArray(werte)?werte:[]).filter(x=>x && typeof x.id==='string' && typeof x.name==='string').map(x=>[x.id,x]));
+  }
+
+  function migriereEigeneVorlagen() {
+    const eintraege = katalogEintraege();
+    let neu = false;
+    for (const charakter of charaktere) {
+      for (const {gegenstand:x} of (charakter.ausruestung || []).filter(Boolean)) {
+        if (!eigeneVorlage(x) || !x.id || eintraege.has(x.id)) continue;
+        eintraege.set(x.id,korrigiereName(x));
+        neu = true;
+      }
+    }
+    if (neu) speichereJson(KATALOG_KEY,[...eintraege.values()]);
+    return eintraege;
+  }
+
+  function katalogAufbauen(eintraege = migriereEigeneVorlagen()) {
+    const liste = new Map(katalogBasis.gegenstaende.map(x=>[x.id,korrigiereName(x)]));
+    for (const [id,x] of eintraege) liste.set(id,korrigiereName(x));
+    gegenstaende = [...liste.values()];
+    eigenschaftenAusDaten = gegenstaende.flatMap(x=>x.magischeKonfiguration62?[x.magischeKonfiguration62]:[]);
+    inventarDaten = new Map([...(katalogBasis.archivierte_gegenstaende || []),...gegenstaende].map(x=>[x.id,x]));
+  }
+
+  function katalogSpeichern(x) {
+    const eintraege = katalogEintraege();
+    eintraege.set(x.id,korrigiereName(x));
+    speichereJson(KATALOG_KEY,[...eintraege.values()]);
+    if (katalogBasis) {
+      katalogAufbauen(eintraege);
+      trefferAktualisieren();
+    }
+  }
   let ladeversuch = null;
   let suchtext = '';
   const inventarKlappstatus = new Map();
@@ -109,7 +160,10 @@
     };
     const add=aktion('Bonus / Malus hinzufügen',()=>bonusZeile());form.append(add);for(const b of x.eigeneBoni||[])bonusZeile(b);
     const save=text('button','Speichern','ausr-inv-aktion');save.type='submit';form.append(save);
-    form.addEventListener('submit',ev=>{ev.preventDefault();if(!name.value.trim())return;const num=i=>i.value===''?null:Number(i.value);const id=x.id||'eigen-'+(globalThis.crypto?.randomUUID?.()||neueCharakterId());const g={id,eigen:true,name:name.value.trim(),name_en:en.value,kategorie:kat.value,ausruestungsplatz:slot.value,preis_gm:num(preis),einzelgewicht_pfd:num(gewicht),gewicht:gewicht.value===''?'':gewicht.value+' Pfd.',zs:num(zs),erschaffungskosten_gm:num(kosten),quelle:quelle.value,aura:aura.value,erschaffungsvoraussetzungen:voraus.value,beschreibung:beschreibung.value,eigeneBoni:rows.map(r=>({ziel:r.ziel.value,bonusart:r.art.value,wert:Number(r.wert.value),wertQuelle:r.quelle.value,attributQuelle:r.attribut.value,klassenQuelle:r.klasse.value,stufenFaktor:1}))};const gleich=e&&x.kategorie===g.kategorie&&x.ausruestungsplatz===g.ausruestungsplatz;const neu={...e,id:e?.id||id,grundId:id,gegenstand:g,anzahl:e?.anzahl||1,angelegt:gleich?e.angelegt:false,belegtePlaetze:gleich?e.belegtePlaetze:[],angriffe:gleich?e.angriffe:[],boni:gegenstandsBoni(g)};if(inventarAendern(c.id,l=>e?l.map(v=>v.id===e.id?neu:v):[...l,neu]))d.close();});if(!d.open)d.showModal();
+    form.addEventListener('submit',ev=>{ev.preventDefault();if(!name.value.trim())return;const num=i=>i.value===''?null:Number(i.value);const id=x.id||'eigen-'+(globalThis.crypto?.randomUUID?.()||neueCharakterId());const g={...x,id,eigen:true,name:name.value.trim(),name_en:en.value,kategorie:kat.value,ausruestungsplatz:slot.value,preis_gm:num(preis),einzelgewicht_pfd:num(gewicht),gewicht:gewicht.value===''?'':gewicht.value+' Pfd.',zs:num(zs),erschaffungskosten_gm:num(kosten),quelle:quelle.value,aura:aura.value,erschaffungsvoraussetzungen:voraus.value,beschreibung:beschreibung.value,eigeneBoni:rows.map(r=>({ziel:r.ziel.value,bonusart:r.art.value,wert:Number(r.wert.value),wertQuelle:r.quelle.value,attributQuelle:r.attribut.value,klassenQuelle:r.klasse.value,stufenFaktor:1}))};const gleich=e&&x.kategorie===g.kategorie&&x.ausruestungsplatz===g.ausruestungsplatz;const neu={...e,id:e?.id||id,grundId:id,gegenstand:g,anzahl:e?.anzahl||1,angelegt:gleich?e.angelegt:false,belegtePlaetze:gleich?e.belegtePlaetze:[],angriffe:gleich?e.angriffe:[],boni:gegenstandsBoni(g)};if(inventarAendern(c.id,l=>e?l.map(v=>v.id===e.id?neu:v):[...l,neu])){
+      try{katalogSpeichern(g);d.close();}
+      catch(fehler){d.close();alert('Der Gegenstand wurde im Inventar gespeichert. Die Katalogvorlage konnte nicht gespeichert werden. '+fehler.message);}
+    }});if(!d.open)d.showModal();
   }
   // 0.61.45: Dynamische Tränke und Öle; bewusst ohne automatische
   // Effekte, Abstreichen oder Zeitverwaltung. Jeder Gegenstand speichert
@@ -1027,8 +1081,7 @@
       });
       b.disabled = !c || !charakterSpeicherBereit || (!!basis.varianten62?.length&&!x.ausgewählteVariante62);
       el.append(b);
-      const doppelwaffe=x.doppelwaffe62??(/doppel/i.test(x.name)||/doppel/i.test(JSON.stringify(x.waffenwerte||{})));
-      if (!istMunition(x) && /^Gewöhnlich/.test(x.kategorie||'') && /Waffe|Rüstung|Schild/.test(x.kategorie||'') && !/pfeil|bolzen|munition|shuriken/i.test(x.name) && !doppelwaffe && typeof x.preis_gm==='number' && Number.isFinite(x.preis_gm)) {
+      if (konfigurierbar(x)) {
         el.append(aktion('Konfigurieren',()=>konfigurieren(x,c)));
       }
       if(istMunition(x) && String(x.id||'').startsWith('ark38-')) {
@@ -1051,13 +1104,29 @@
   // ARK S. 48–51. Materialauswahl bewusst konservativ für bekannte Grundtypen.
   const zahl = v => /^[-+]?\d+(?:[.,]\d+)?/.test(String(v)) ? Number(String(v).match(/^[-+]?\d+(?:[.,]\d+)?/)[0].replace(',','.')) : null;
   const plus = n => (n>0?'+':'')+n;
+  const holzwaffen = new Set(('bo-stab|blasrohr|kampfstab|keule|knuppel|miri-keule|zweihandige keule|holzpflock|' +
+    'kurzbogen|langbogen|kompositkurzbogen|kompositlangbogen|kurzspeer|langspeer|speer|wurfspeer|wurfpfeil|sibat|tonfa|pfeilrohre').split('|'));
+  const metallwaffen = new Set(('bajonett|bardiche|bastardschwert|beil|chakram|dolch|dreizack|erdspalter|falcata|falchion|gladius|glefe|glefe-guisarme|guisarme|hacke|handaxt|hakenaxt|hakenlanze|hellebarde|hippe|' +
+    'hundsschnitter|hunga-munga|kama|katana|kerambit|klingenbrecherdolch|knochelaxt|kopesch|krieghammer|kriegshammer|krummsabel|krummschwert|kukri|kurzschwert|langschwert|lanze|leichter hammer|leichter streitflegel|leichter streithammer|leichter streitkolben|' +
+    'meteor-hammer|morgenstern|naginata|neunringbreitschwert|nodachi|ogerhaken|panzerhandschuh|pata|pferdeschlachter|quadrens|ranseur|rapier|rhokaschwert|rhomphaia|sai|saufeder|schang gou|schlagring|schotel|' +
+    'schwerer streitflegel|schwerer streitkolben|scizore|sense|siangham|sica|sichel|stachelhandschuh|stachelkette|sternmesser|stossdolch|streitaxt|streithammer|streitkolben|streitsprengel|tekko-kagi|tempelschwert|tigergabel|urumi|wakizashi|wurfaxt|zahnsabel|zweihander|zweihandige axt|zwergische streitaxt').split('|'));
+  function istDoppelwaffe(x) {
+    return x.doppelwaffe62 === true || /(?:^|[,;/]\s*)doppelwaffe\b/i.test(x.waffenwerte?.Speziell || '') ||
+      Object.entries(x.waffenwerte || {}).some(([k,v])=>k.startsWith('Schaden (') && /\d+\s*\/\s*\d/.test(String(v)));
+  }
+  function konfigurierbar(x) {
+    return !istMunition(x) && /^Gewöhnlich/.test(x.kategorie||'') && /Waffe|Rüstung|Schild/.test(x.kategorie||'') &&
+      !/shuriken|waffenloser schlag/i.test(x.name) && !x.konfigurationsalias60 &&
+      (!istDoppelwaffe(x) || materialien(x).includes('Schwarzholz')) && Number.isFinite(x.preis_gm);
+  }
   function materialien(x) {
-    const w=istWaffe(x), name=norm(x.name), r=x.ruestungswerte||{}, schild=/schild/i.test(x.kategorie), art=r.Art||'';
-    const metall=w?/^(langschwert|kurzschwert|dolch|rapier|zweihander|kriegshammer|streitaxt|handaxt|krummsabel|falchion|morgenstern|streitkolben)$/.test(name):/stahl|ketten|ritterrustung|brustplatte|schuppenpanzer|plattenpanzer|schienenpanzer/.test(name);
-    const holz=w?/^(kurzbogen|langbogen|kampfstab|knuppel|speer|kurzspeer|wurfspeer)$/.test(name):schild&&/holz/.test(name);
+    const w=istWaffe(x), name=norm(x.name), schild=/schild/i.test(x.kategorie);
+    const metall=w?(x.materialbasis==='Metall'||(!x.materialbasis&&metallwaffen.has(name))):/stahl|ketten|ritterrustung|brustplatte|schuppenpanzer|plattenpanzer|schienenpanzer/.test(name);
+    const holz=w?(x.materialbasis==='Holz'||(!x.materialbasis&&holzwaffen.has(name))):schild&&/holz/.test(name);
+    const gewicht=gewichtAlsPfund(x);
     const m=['Standardmaterial'];
-    if(metall){if(!schild)m.push('Adamant');if(w)m.push('Kaltes Eisen','Alchemistensilber');if(!w||zahl(x.gewicht)!==null)m.push('Mithral');}
-    if(holz&&zahl(x.gewicht)!==null)m.push('Schwarzholz');
+    if(metall && !istDoppelwaffe(x)){if(!schild)m.push('Adamant');if(w)m.push('Kaltes Eisen','Alchemistensilber');if(!w||gewicht!==null)m.push('Mithral');}
+    if(holz && gewicht!==null)m.push('Schwarzholz');
     return m;
   }
   // Teilmenge nach ARK S. 114–123 (Rüstungen/Schilde), S. 134–147 (Waffen); Kernregeln zur Befestigung ergänzend.
@@ -1144,12 +1213,12 @@
     waffenwerte.Kritisch=(neu===20?'20':neu+'-20')+'/'+(alt.match(/[x×]\s*[234]/i)?.[0]||'x2').replace('×','x');
   }
   function modifizieren(x,q,n,m,eigenschaften=[]) {
-    const w=istWaffe(x), schild=/schild/i.test(x.kategorie), r={...x.ruestungswerte}, art=r.Art||'', gewicht=zahl(x.gewicht), mw=q!=='Normal'||['Adamant','Mithral','Schwarzholz'].includes(m);
+    const w=istWaffe(x), schild=/schild/i.test(x.kategorie), r={...x.ruestungswerte}, art=r.Art||'', gewicht=gewichtAlsPfund(x), mw=q!=='Normal'||['Adamant','Mithral','Schwarzholz'].includes(m);
     const eigenschaftenAuswahl=q==='Magisch'?ausgewaehlteEigenschaften(x,eigenschaften):[];
     const eigBonus=eigenschaftenAuswahl.reduce((sum,e)=>sum+(e.bonus||0),0);
     const gesamtbonus=n+eigBonus;
     if(gesamtbonus>10) throw new RangeError('Verbesserungsbonus und Eigenschaften dürfen zusammen höchstens +10 ergeben.');
-    let kosten=x.preis_gm+(mw?(w?300:150):0)+(w?2000:1000)*gesamtbonus*gesamtbonus+eigenschaftenAuswahl.reduce((sum,e)=>sum+(e.festpreis||0),0), malus=mw?1:0, hinweise=[];
+    let kosten=x.preis_gm+(mw?(w?(istDoppelwaffe(x)?600:300):150):0)+(w?2000:1000)*gesamtbonus*gesamtbonus+eigenschaftenAuswahl.reduce((sum,e)=>sum+(e.festpreis||0),0), malus=mw?1:0, hinweise=[];
     if(m==='Adamant'){kosten+=(w?3000:/^Leichte/.test(art)?5000:/^Mittelschwere/.test(art)?10000:15000)-(w?300:150);const sr=/^Leichte/.test(art)?1:/^Mittelschwere/.test(art)?2:3;if(!w&&!schild)r.SR=sr+'/–';hinweise.push(w?'Ignoriert Härte unter 20 beim Angriff auf Gegenstände.':'SR '+sr+'/–');}
     if(m==='Kaltes Eisen'){kosten+=x.preis_gm+(n?2000:0);hinweise.push('Kaltes Eisen zur Überwindung von SR.');}
     if(m==='Alchemistensilber'){kosten+=/leicht/i.test(x.waffenwerte?.Art)?20:/zweihand/i.test(x.waffenwerte?.Art)?180:90;hinweise.push('Bei Hieb- oder Stichschaden −1 Schaden (mindestens 1).');}
@@ -1157,7 +1226,10 @@
     if(m==='Schwarzholz'){kosten+=10*gewicht;if(schild)malus=2;}
     const eigText=eigenschaftenAuswahl.map(e=>e.name).join(', ');
     const g={...x,name:(m==='Standardmaterial'?'':m+' – ')+x.name+(n?' +'+n:mw?' (Meisterarbeit)':'')+(eigText?', '+eigText:''),preis_gm:kosten,preis_original:format(kosten)+' GM',kategorie:n?(w?'Magische Waffe':schild?'Magischer Schild':'Magische Rüstung'):x.kategorie,magischeEigenschaften:eigenschaftenAuswahl.map(e=>({id:e.id,name:e.name,bonus:e.bonus||0,festpreis:e.festpreis||0,hinweis:e.hinweis,seite:e.seite||null})),effektiverBonus:gesamtbonus};
-    if(['Mithral','Schwarzholz'].includes(m)&&gewicht!==null)g.gewicht=format(gewicht/2)+' Pfd.';
+    if(['Mithral','Schwarzholz'].includes(m)&&gewicht!==null){
+      g.einzelgewicht_pfd=gewicht/2;
+      g.gewicht=format(gewicht/2)+' Pfd.';
+    }
     // v0.61.60: Offizielle reine Materialvarianten werden aus dem regulären
     // Grundgegenstand erzeugt. Die gelisteten Beispiele behalten ihre exakten
     // Buchgewichte und Namen (bei Mithral können diese von Gewicht/2 abweichen).
@@ -1298,7 +1370,7 @@
   function konfigurieren(x,c,vorlage60=null) {
     const d=dialog(), el=d.querySelector('#ausruestungPergamentText625');el.replaceChildren(text('h2',x.name));
     const q=document.createElement('select'), bonus=document.createElement('select'), mat=document.createElement('select');
-    for(const v of ['Normal','Meisterarbeit','Magisch'])q.append(new Option(v,v));
+    for(const v of istDoppelwaffe(x)?['Normal','Meisterarbeit']:['Normal','Meisterarbeit','Magisch'])q.append(new Option(v,v));
     for(let i=1;i<=5;i++)bonus.append(new Option('+'+i,String(i)));
     for(const v of materialien(x))mat.append(new Option(v,v));
     if(vorlage60 && [...mat.options].some(o=>o.value===vorlage60.material)){
@@ -1459,12 +1531,8 @@
         if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
         const daten = await antwort.json();
         if (!Array.isArray(daten.gegenstaende)) throw new Error('Ungültiges Datenformat');
-        gegenstaende = daten.gegenstaende;
-        eigenschaftenAusDaten = gegenstaende.flatMap(x => x.magischeKonfiguration62 ? [x.magischeKonfiguration62] : []);
-        inventarDaten = new Map([
-          ...(daten.archivierte_gegenstaende || []),
-          ...gegenstaende
-        ].map(x => [x.id, x]));
+        katalogBasis = daten;
+        katalogAufbauen();
         oberflaeche();
       } catch (fehler) {
         root.replaceChildren(text('p', `Ausrüstungsdaten konnten nicht geladen werden: ${fehler.message}`, 'ausr-hinweis'));
@@ -1474,6 +1542,107 @@
     return ladeversuch;
   }
 
+  async function ladeAdminKatalog() {
+    if (!istAdminEntsperrt()) return false;
+    await laden();
+    if (!istAdminEntsperrt()) return false;
+    if (!katalogBasis) {
+      alert('Die Ausrüstungsdatenbank konnte nicht geladen werden.');
+      return false;
+    }
+    try {
+      katalogAufbauen();
+      return true;
+    } catch (fehler) {
+      alert('Eigene Katalogeinträge konnten nicht geladen werden. '+fehler.message);
+      return false;
+    }
+  }
+
+  async function adminKatalogBearbeiten() {
+    if (!await ladeAdminKatalog()) return;
+    const d = dialog(), el = d.querySelector('#ausruestungPergamentText625');
+    el.replaceChildren(text('h2','Ausrüstungsdatenbank bearbeiten'));
+    const suche = document.createElement('input');
+    suche.type = 'search';
+    suche.placeholder = 'Name oder ID';
+    suche.setAttribute('aria-label','Ausrüstung im Katalog suchen');
+    const ergebnisse = document.createElement('select');
+    ergebnisse.setAttribute('aria-label','Gegenstand zum Bearbeiten');
+    const json = document.createElement('textarea');
+    json.rows = 20;
+    json.style.width = '100%';
+    json.setAttribute('aria-label','Gegenstandsdatensatz als JSON');
+    const status = text('p','');
+    status.setAttribute('role','status');
+    let id = '';
+    let neu = false;
+    function auswahlAktualisieren() {
+      const q = norm(suche.value);
+      const treffer = gegenstaende.filter(x=>x.id===id || norm(x.name).includes(q) || norm(x.id).includes(q)).slice(0,100);
+      const ausgewaehlt = gegenstaende.find(x=>x.id===id);
+      if (ausgewaehlt && !treffer.includes(ausgewaehlt)) treffer.unshift(ausgewaehlt);
+      ergebnisse.replaceChildren(new Option('Datensatz auswählen',''),...treffer.map(x=>new Option(x.name,x.id)));
+      ergebnisse.value = id;
+    }
+    suche.addEventListener('input',auswahlAktualisieren);
+    ergebnisse.addEventListener('change',()=>{
+      const x = gegenstaende.find(v=>v.id===ergebnisse.value);
+      id = x?.id || '';
+      neu = false;
+      json.value = x ? JSON.stringify(x,null,2) : '';
+      status.textContent = '';
+    });
+    const anlegen = aktion('Neuer Datensatz',()=>{
+      id = 'eigen-'+neueCharakterId();
+      neu = true;
+      ergebnisse.value = '';
+      json.value = JSON.stringify({id,eigen:true,name:'',kategorie:'Abenteurer-Ausrüstung'},null,2);
+      status.textContent = '';
+      json.focus();
+    });
+    const speichern = aktion('Datensatz speichern',()=>{
+      if (!istAdminEntsperrt() || !id) return;
+      try {
+        const x = JSON.parse(json.value);
+        if (!x || Array.isArray(x) || x.id!==id || typeof x.name!=='string' || !x.name.trim() ||
+            typeof x.kategorie!=='string' || !x.kategorie.trim()) {
+          throw new Error('ID beibehalten und Name sowie Kategorie angeben.');
+        }
+        const eintrag = {...x,name:x.name.trim(),...(neu?{eigen:true}:{})};
+        katalogSpeichern(eintrag);
+        neu = false;
+        json.value = JSON.stringify(eintrag,null,2);
+        auswahlAktualisieren();
+        status.textContent = 'Gespeichert.';
+      } catch (fehler) {
+        status.textContent = 'Speichern fehlgeschlagen. '+fehler.message;
+      }
+    });
+    el.append(suche,ergebnisse,anlegen,text('p','Materialbasis für Waffen bei Bedarf als materialbasis mit Metall oder Holz angeben.'),json,speichern,status);
+    auswahlAktualisieren();
+    if (!d.open) d.showModal();
+  }
+
+  async function adminKatalogExportieren() {
+    if (!await ladeAdminKatalog()) return;
+    const daten = {...katalogBasis,gegenstaende};
+    if (Array.isArray(daten.archivierte_gegenstaende)) {
+      daten.archivierte_gegenstaende = daten.archivierte_gegenstaende.map(korrigiereName);
+    }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(daten,null,2)+'\n'],{type:'application/json'}));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'ausruestung.json';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+
+  document.getElementById('btnAusruestungAdmin6209')?.addEventListener('click',adminKatalogBearbeiten);
+  document.getElementById('btnAusruestungExport6209')?.addEventListener('click',adminKatalogExportieren);
+
   btn.addEventListener('click', () => {
     zeigeSeite('ausruestung');
     document.querySelectorAll('nav button').forEach(element => element.classList.remove('active'));
@@ -1481,7 +1650,26 @@
     if (!ladeversuch) void laden();
     else inventarRendern();
   });
-  document.addEventListener('pf-charakter-importiert', inventarRendern);
+  function aktualisiereEigeneVorlagen() {
+    try {
+      const vorlagen = migriereEigeneVorlagen();
+      if (katalogBasis) {
+        katalogAufbauen(vorlagen);
+        trefferAktualisieren();
+      }
+    } catch (fehler) {
+      console.warn('Eigene Ausrüstungsvorlagen konnten nicht übernommen werden.',fehler);
+    }
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded',aktualisiereEigeneVorlagen,{once:true});
+  } else {
+    aktualisiereEigeneVorlagen();
+  }
+  document.addEventListener('pf-charakter-importiert',()=>{
+    aktualisiereEigeneVorlagen();
+    inventarRendern();
+  });
   // Auch globale Charakterwechsel berücksichtigen, ohne die Suchansicht neu aufzubauen.
   const vorher = window.aktualisiereAlleAnsichten;
   window.aktualisiereAlleAnsichten = function(...args) {
