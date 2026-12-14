@@ -4318,9 +4318,9 @@
   {
     "id": "standard-admin-08ed045d-59a5-475b-aa28-8815e355d181",
     "name": "Standarte von Damien (9m Reichweite)",
-    "kategorie": "Ausrüstung",
+    "kategorie": "Sonstige",
     "aktiv": false,
-    "beschreibung": "Abenteuer Die Maske der Mumie.",
+    "beschreibung": "Abenteuer Die Maske der Mumie. NSC-Standarte (Damien), Wirkt im Umkreis von 9m.",
     "quelle": "",
     "angriffZuweisbar": false,
     "nutzerBonus": {
