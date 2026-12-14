@@ -217,3 +217,11 @@ nav #btnCharaktere{order:1}nav #btnCharakterwerte{order:2}nav #btnLeben{order:3}
 #ausrInventar630 input.ausr-ladungen48{width:54px!important;max-width:65px!important;min-width:54px!important;box-sizing:border-box;text-align:center;min-height:44px;font-size:16px;}
 
 .ausr-nutzung53 { font-size:.88em; color:#a01818; border-left:2px solid #a68a58; padding:.3em .65em; margin:.6em 0; background:rgba(166,138,88,.10); }
+
+.ausr-last-0 { color: #145323; }
+.ausr-last-1 { color: #854000; }
+.ausr-last-2, .ausr-last-3 { color: #8d1915; font-weight: 800; }
+.ausr-ladeinhalt-6211 { margin: .15rem 0 .45rem .8rem; padding-left: .55rem; border-left: 1px solid currentColor; }
+.ausr-ladezeile-6211 { display: flex; gap: .45rem; align-items: center; flex-wrap: wrap; }
+.ausr-ladeinhalt-6211 .ausr-inv-aktion { padding: .1rem; }
+.ausr-ladeinhalt-6211 input { max-width: 7rem; }
