@@ -40,10 +40,45 @@
     return eintraege;
   }
 
+  const FEUERBALL_ID = 'ak-0274', BEUTEL_ID = 'ak-0640';
+  const ROEMISCH = ['I','II','III','IV','V','VI','VII'];
+  const FEUERBALL_TYPEN = [
+    {5:1,3:2},{6:1,4:2,2:2},{7:1,5:2,3:4},{8:1,6:2,4:2,2:4},
+    {9:1,7:2,5:2,3:2},{10:1,8:2,6:2,4:4},{10:1,9:2,7:2,5:2,3:2}
+  ];
+  const BEUTEL_TYPEN = [[15,250,2500],[25,500,5000],[35,1000,7400],[60,1500,10000]];
+
+  function sondergegenstandKatalog(x) {
+    if (x.id !== FEUERBALL_ID && x.id !== BEUTEL_ID) return x;
+    const halskette = x.id === FEUERBALL_ID;
+    const voraus = halskette ? 'Wundersamen Gegenstand herstellen, Feuerball'
+      : 'Wundersamen Gegenstand herstellen, Geheime Truhe';
+    const beschreibung = halskette
+      ? 'Der Träger kann eine Kugel lösen und bis zu 21 m weit werfen. Sie verursacht Feuerschaden entsprechend ihrer Stärke (Reflex SG 14 halbiert). Misslingt dem Träger ein Rettungswurf gegen magisches Feuer, muss die Kette mit +7 retten. Bei einem Fehlschlag detonieren alle übrigen Kugeln.'
+      : 'Der extradimensionale Inhalt erhöht das Eigengewicht des Beutels nicht. Überlast oder Durchstechen kann den Beutel zerstören und den Inhalt unrettbar verlieren lassen.';
+    const varianten = (halskette ? FEUERBALL_TYPEN : BEUTEL_TYPEN).map((daten,i)=>{
+      const preis = halskette ? Object.entries(daten).reduce((sum,[w,n])=>sum+Number(w)*n*150,0) : daten[2];
+      return {
+        id:'typ-'+ROEMISCH[i].toLowerCase(),name:'Typ '+ROEMISCH[i],preis_gm:preis,
+        gewicht:(halskette?1:daten[0])+' Pfd.',erschaffungskosten_gm:preis/2,
+        erschaffungsvoraussetzungen:voraus,beschreibung,
+        ...(halskette?{feuerballKugeln:daten}:{beutelKapazitaet:daten[1]})
+      };
+    });
+    const {pruefstatus,...basis}=x;
+    return {
+      ...basis,ausruestungsplatz:'Keiner',name_en:halskette?'Necklace of Fireballs':'Bag of Holding',
+      zs:x.zs ?? (halskette?10:9),aura:x.aura || (halskette?'Durchschnittlich Hervorrufung':'Durchschnittlich Beschwörung'),
+      erschaffungsvoraussetzungen:x.erschaffungsvoraussetzungen || voraus,
+      beschreibung:x.beschreibung || beschreibung,
+      varianten62:x.varianten62?.length?x.varianten62:varianten
+    };
+  }
+
   function katalogAufbauen(eintraege = migriereEigeneVorlagen()) {
     const liste = new Map(katalogBasis.gegenstaende.map(x=>[x.id,korrigiereName(x)]));
     for (const [id,x] of eintraege) liste.set(id,korrigiereName(x));
-    gegenstaende = [...liste.values()];
+    gegenstaende = [...liste.values()].map(sondergegenstandKatalog);
     eigenschaftenAusDaten = gegenstaende.flatMap(x=>x.magischeKonfiguration62?[x.magischeKonfiguration62]:[]);
     inventarDaten = new Map([...(katalogBasis.archivierte_gegenstaende || []),...gegenstaende].map(x=>[x.id,x]));
   }
@@ -858,9 +893,11 @@
     for(const eintrag of inventarFuerSumme){
       const anzahl=Math.max(0,Number(eintrag.anzahl)||0);
       if(!anzahl) continue;
-      const preis=eintrag.gegenstand.preis_gm;
-      if(typeof preis==='number' && Number.isFinite(preis))gesamtGm+=preis*anzahl;
-      else unbekanntePreise++;
+      for(const bestand of [eintrag,...beutelInhalt(eintrag)]) {
+        const preis=bestand.gegenstand.preis_gm;
+        if(typeof preis==='number' && Number.isFinite(preis))gesamtGm+=preis*(Number(bestand.anzahl)||0);
+        else if(Number(bestand.anzahl)>0)unbekanntePreise++;
+      }
       const gewicht=gewichtAlsPfund(eintrag.gegenstand);
       if(gewicht===null)unbekannteGewichte++;
       else gesamtPfd+=gewicht*anzahl;
@@ -934,6 +971,10 @@
           });
           if(!ok){geaendert.forEach(a=>a.munitionId=e.id);menge.value=e.anzahl;}
         });
+        if(inventarSondergegenstand(e.gegenstand) && (e.gegenstand.feuerballKugeln || e.gegenstand.beutelKapazitaet)) {
+          menge.disabled=true;
+          menge.title='Jede Halskette und jeder Beutel wird einzeln verwaltet';
+        }
         controls.append(menge);
         if(inventarKategorie(e.gegenstand)==='Schriftrollen'){
           const abstreichen=aktion('–',()=>{
@@ -954,7 +995,10 @@
           tragen.classList.add('ausr-tragen'); tragen.setAttribute('aria-label',e.angelegt?'Ablegen':'Anlegen'); tragen.title=e.angelegt?'Ablegen':'Anlegen'; tragen.setAttribute('aria-pressed',String(!!e.angelegt)); controls.append(rune(tragen,'activate'));
         }
         if(istFaustamulett(e.gegenstand))controls.append(aktion((e.angriffe||[]).join(',')||'A–',()=>faustZuweisen(c,e)));
-        const entfernen=aktion('✕',()=>{if(confirm(`${e.gegenstand.name} aus der Ausrüstung entfernen?`)) inventarAendern(c.id,l=>l.filter(v=>v.id!==e.id));}); entfernen.setAttribute('aria-label','Entfernen'); entfernen.title='Entfernen'; controls.append(rune(entfernen,'delete'));
+        const entfernen=aktion('✕',()=>{
+          if(beutelInhalt(e).length){alert('Den Beutel vor dem Entfernen leeren.');return;}
+          if(confirm(`${e.gegenstand.name} aus der Ausrüstung entfernen?`)) inventarAendern(c.id,l=>l.filter(v=>v.id!==e.id));
+        }); entfernen.setAttribute('aria-label','Entfernen'); entfernen.title='Entfernen'; controls.append(rune(entfernen,'delete'));
         zeile.append(controls); gruppe.append(zeile);
       }
       box.append(gruppe);
@@ -1000,17 +1044,125 @@
       preis_original:format(variante.preis_gm)+' GM',erschaffungskosten_gm:variante.erschaffungskosten_gm,
       gewicht:variante.gewicht??basis.gewicht,
       ...(variante.munitionsTyp?{munitionsTyp:variante.munitionsTyp}:{}),
+      ...(variante.feuerballKugeln?{feuerballKugeln:{...variante.feuerballKugeln}}:{}),
+      ...(variante.beutelKapazitaet?{beutelKapazitaet:variante.beutelKapazitaet}:{}),
       erschaffungsvoraussetzungen:variante.erschaffungsvoraussetzungen,beschreibung:variante.beschreibung,
       ausgewählteVariante62:variante.id};
   }
+  function beutelGewicht(inhalt) {
+    let gesamt=0;
+    for (const e of inhalt) {
+      const masse=gewichtAlsPfund(e.gegenstand);
+      const anzahl=Number(e.anzahl);
+      if (!Number.isFinite(masse) || masse<0 || !Number.isInteger(anzahl) || anzahl<0) return null;
+      gesamt+=masse*anzahl;
+    }
+    return gesamt;
+  }
+
+  function beutelInhalt(e) {
+    return Array.isArray(e?.beutelInhalt)?e.beutelInhalt:[];
+  }
+
+  function inventarSondergegenstand(x) {
+    return x?.id===BEUTEL_ID || x?.id===FEUERBALL_ID;
+  }
+
+  function beutelVerschieben(liste,beutelId,eintragId,hinein) {
+    const beutel=liste.find(e=>e.id===beutelId);
+    if (!beutel?.gegenstand?.beutelKapazitaet) throw Error('Beutel nicht verfügbar.');
+    const inhalt=beutelInhalt(beutel);
+    if (!hinein) {
+      const fund=inhalt.find(e=>e.id===eintragId);
+      if (!fund || liste.some(e=>e.id===eintragId)) throw Error('Gegenstand kann nicht entnommen werden.');
+      return [...liste.map(e=>e===beutel?{...e,beutelInhalt:inhalt.filter(v=>v!==fund)}:e),fund];
+    }
+    const fund=liste.find(e=>e.id===eintragId);
+    if (!fund?.gegenstand || fund===beutel || fund.gegenstand.id===BEUTEL_ID ||
+        fund.angelegt || fund.angriffe?.length || fund.belegtePlaetze?.length) {
+      throw Error('Gegenstand zuerst ablegen bzw. seine Zuordnungen lösen.');
+    }
+    const neu=[...inhalt,fund];
+    const gewicht=beutelGewicht(neu);
+    if (gewicht===null) throw Error('Das Gewicht des Gegenstands oder Beutelinhalts ist unbekannt.');
+    if (gewicht>beutel.gegenstand.beutelKapazitaet+1e-8) throw Error('Der Gegenstand würde die Gewichtsgrenze des Beutels überschreiten.');
+    return liste.filter(e=>e!==fund).map(e=>e===beutel?{...e,beutelInhalt:neu}:e);
+  }
+
+  function ausstattungVerwalten(el,x,e) {
+    const c=aktiverCharakter();
+    const kapsel=document.createElement('section');
+    function aendern(fn) {
+      if (!c || aktiverCharakter()!==c) return;
+      try {
+        if (!inventarAendern(c.id,fn)) return;
+        const aktuell=c.ausruestung.find(v=>v.id===e.id);
+        if(aktuell)zeigeGegenstand(aktuell.gegenstand,false,aktuell);
+      } catch(fehler) {
+        status.textContent=fehler.message;
+      }
+    }
+    const status=text('p','');
+    status.setAttribute('role','status');
+    if (x.feuerballKugeln) {
+      kapsel.append(text('h3','Verbleibende Feuerballkugeln'));
+      for (const [w,n] of Object.entries(x.feuerballKugeln).sort(([a],[b])=>Number(b)-Number(a))) {
+        const b=aktion(`Eine Kugel mit ${w}W6 abstreichen`,()=>aendern(l=>l.map(v=>{
+          if(v.id!==e.id) return v;
+          const kugeln=v.gegenstand.feuerballKugeln;
+          if (!kugeln || Number(kugeln[w])<=0) return v;
+          const feuerballKugeln={...kugeln,[w]:Number(kugeln[w])-1};
+          const preis_gm=Object.entries(feuerballKugeln).reduce((sum,[wuerfel,anzahl])=>sum+Number(wuerfel)*Number(anzahl)*150,0);
+          return {...v,gegenstand:{...v.gegenstand,feuerballKugeln,preis_gm,preis_original:format(preis_gm)+' GM'}};
+        })));
+        b.disabled=n<=0;
+        kapsel.append(text('p',`${n} × ${w}W6 Feuer · Reflex SG 14 halbiert`),b);
+      }
+    }
+    if(x.beutelKapazitaet) {
+      kapsel.append(text('h3','Beutelinhalt'));
+      const inhalt=beutelInhalt(e), gewicht=beutelGewicht(inhalt);
+      kapsel.append(text('p',`${gewicht===null?'Unbekannt':formatGm638(gewicht)} / ${formatGm638(x.beutelKapazitaet)} Pfd.`));
+      for(const v of inhalt) {
+        kapsel.append(text('p',`${v.anzahl} × ${v.gegenstand.name}`),
+          aktion(`${v.gegenstand.name} herausnehmen`,()=>aendern(l=>beutelVerschieben(l,e.id,v.id,false))));
+      }
+      const label=text('label','Gegenstand aus dem Hauptinventar','ausr-eigen-feld');
+      const select=document.createElement('select');
+      select.append(new Option('Bitte auswählen',''));
+      for(const v of c.ausruestung) {
+        if(!v?.gegenstand || v.id===e.id || v.gegenstand.id===BEUTEL_ID ||
+           v.angelegt || v.angriffe?.length || v.belegtePlaetze?.length ||
+           c.kampfwerte?.angriffe?.some(a=>a.munitionId===v.id) || !v.anzahl) continue;
+        select.append(new Option(`${v.anzahl} × ${v.gegenstand.name}`,v.id));
+      }
+      const einpacken=aktion('Einpacken',()=>{
+        if(!select.value) return;
+        aendern(l=>{
+          if(c.kampfwerte?.angriffe?.some(a=>a.munitionId===select.value)) throw Error('Die Munition ist einem Angriff zugeordnet.');
+          return beutelVerschieben(l,e.id,select.value,true);
+        });
+      });
+      einpacken.disabled=true;
+      select.addEventListener('change',()=>einpacken.disabled=!select.value);
+      label.append(select);
+      kapsel.append(label,einpacken);
+    }
+    kapsel.append(status);
+    el.append(kapsel);
+  }
+
   function zeigeGegenstand(basis, hinzufuegen = true, inventarEintrag = null, varianteId = null) {
+    basis=sondergegenstandKatalog(basis);
     const x=gegenstandsvariante(basis,varianteId);
     const d = dialog();
     const el = d.querySelector('#ausruestungPergamentText625');
     el.replaceChildren();
     el.append(text('h2', x.name));
     if (x.name_en) el.append(text('p', x.name_en, 'zauber-pergament-englisch-600'));
-    if(hinzufuegen && basis.varianten62?.length){
+    const altbestand = inventarEintrag && inventarSondergegenstand(basis) &&
+      !basis.feuerballKugeln && !basis.beutelKapazitaet;
+    if((hinzufuegen || altbestand) && basis.varianten62?.length){
       const beschriftung=text('label','Variante','ausr-eigen-feld');
       const auswahl=document.createElement('select');
       auswahl.append(new Option('Bitte auswählen',''));
@@ -1019,6 +1171,20 @@
       auswahl.addEventListener('change',()=>zeigeGegenstand(basis,hinzufuegen,inventarEintrag,auswahl.value));
       beschriftung.append(auswahl);
       el.append(beschriftung);
+      if (altbestand) {
+        const c=aktiverCharakter();
+        const b=aktion('Typ für diesen Inventareintrag übernehmen',()=>{
+          if (!c || Number(inventarEintrag.anzahl)!==1) return;
+          if(inventarAendern(c.id,l=>l.map(v=>v.id===inventarEintrag.id
+            ? {...v,gegenstand:x,angelegt:false,belegtePlaetze:[],angriffe:[]} : v))) {
+            const neu=c.ausruestung.find(v=>v.id===inventarEintrag.id);
+            zeigeGegenstand(neu.gegenstand,false,neu);
+          }
+        });
+        b.disabled=!x.ausgewählteVariante62 || Number(inventarEintrag.anzahl)!==1;
+        if(Number(inventarEintrag.anzahl)!==1)el.append(text('p','Den Typ bitte für jeweils ein einzelnes Exemplar festlegen.'));
+        el.append(b);
+      }
     }
     const dl = document.createElement('dl');
     const felder = [
@@ -1046,6 +1212,11 @@
       dl.append(text('dt', 'Erschaf. Voraus.'), text('dd', x.erschaffungsvoraussetzungen || 'Noch nicht erfasst.'));
     }
     el.append(dl);
+    if(inventarEintrag && (x.feuerballKugeln || x.beutelKapazitaet)) ausstattungVerwalten(el,x,inventarEintrag);
+    if(!inventarEintrag && x.feuerballKugeln) {
+      el.append(text('p',Object.entries(x.feuerballKugeln).sort(([a],[b])=>Number(b)-Number(a)).map(([w,n])=>`${n} × ${w}W6`).join(' · ')));
+    }
+    if(!inventarEintrag && x.beutelKapazitaet) el.append(text('p',`Gewichtskapazität: ${formatGm638(x.beutelKapazitaet)} Pfd.`));
     if(inventarEintrag && x.dynamischerTrank45)el.append(aktion('Zauberstufe / Klasse ändern',()=>trankKonfigurieren(aktiverCharakter(),inventarEintrag)));
     if(inventarEintrag && x.dynamischeSchriftrolle46){
       el.append(aktion('Wirkung / ZS-Anwendung anzeigen',()=>schriftrolleWirkung(aktiverCharakter(),inventarEintrag)));
