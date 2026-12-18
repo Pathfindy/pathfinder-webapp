@@ -688,16 +688,36 @@
     for(const e of x.magischeEigenschaften||[]) b.push({ziel:'Besondere Eigenschaft',bonusart:e.name,hinweis:e.hinweis,bedingt:true});
     return b;
   }
-  function anlegen(c,e) {
-    const optionen = platzOptionen(e.gegenstand);
+  function kombinationMoeglich(e, andere, plaetze) {
+    return plaetze.length===1 && andere.length>0 && [e,...andere].every(v=>
+      v.gegenstand?.kategorie==='Wundersamer Gegenstand' &&
+      v.gegenstand.ausruestungsplatz===plaetze[0]);
+  }
+
+  function anlegen(c,e,gewaehlterPlatz=null) {
+    const optionen = platzOptionen(e.gegenstand).filter(p=>!gewaehlterPlatz || p.includes(gewaehlterPlatz));
     if (!optionen.length) return;
     const d = dialog(), el = d.querySelector('#ausruestungPergamentText625');
     el.replaceChildren(text('h2',e.gegenstand.name),text('p','Ausrüstungsplatz auswählen:'));
     for (const plaetze of optionen) el.append(aktion(plaetze.join(' + ') || 'Platzlos anlegen',()=>{
       const aktuell = aktiverCharakter(); if (!aktuell || aktuell.id !== c.id) return;
       const konflikt = (aktuell.ausruestung || []).filter(v=>v.id!==e.id && v.angelegt && (v.belegtePlaetze || []).some(p=>plaetze.includes(p)));
-      if (konflikt.length && !confirm('Ablegen: '+konflikt.map(v=>v.gegenstand.name).join(', ')+'?')) return;
-      if (inventarAendern(c.id,l=>l.map(v=>v.id===e.id?{...v,angelegt:true,belegtePlaetze:plaetze}:konflikt.some(k=>k.id===v.id)?{...v,angelegt:false,belegtePlaetze:[]}:v))) d.close();
+      const live=aktuell.ausruestung.find(v=>v.id===e.id);
+      if(!live) return;
+      function speichern(kombinieren) {
+        if (inventarAendern(c.id,l=>l.map(v=>v.id===e.id
+          ? {...v,angelegt:true,belegtePlaetze:plaetze,kombinationsplatz:kombinieren?plaetze[0]:null}
+          : konflikt.some(k=>k.id===v.id)
+            ? kombinieren?{...v,kombinationsplatz:plaetze[0]}:{...v,angelegt:false,belegtePlaetze:[],kombinationsplatz:null}
+            : v))) d.close();
+      }
+      if (!konflikt.length) {speichern(false);return;}
+      el.replaceChildren(text('h2',e.gegenstand.name),
+        text('p','Bereits angelegt: '+konflikt.map(v=>v.gegenstand.name).join(', ')),
+        aktion('Vorhandene Ausrüstung ersetzen',()=>speichern(false)));
+      if(kombinationMoeglich(live,konflikt,plaetze)) {
+        el.append(aktion('Als kombinierten Gegenstand tragen',()=>speichern(true)));
+      }
     }));
     if (!d.open) d.showModal();
   }
@@ -779,14 +799,9 @@
         const live=aktiverCharakter();if(!live||live.id!==c.id||!charakterSpeicherBereit)return;
         const gegenstand=(live.ausruestung||[]).find(v=>v.id===e.id);
         if(!gegenstand||gegenstand.angelegt||!platzOptionen(gegenstand.gegenstand).some(p=>p.includes(slot)))return;
-        const belegte=platzOptionen(gegenstand.gegenstand).find(p=>p.includes(slot));
-        const konfliktnamen=(live.ausruestung||[]).filter(v=>v.id!==e.id&&v.angelegt&&(v.belegtePlaetze||[]).some(p=>belegte.includes(p))).map(v=>v.gegenstand?.name||'Gegenstand');
-        if(konfliktnamen.length&&!confirm('Ablegen: '+konfliktnamen.join(', ')+'?'))return;
-        const ok=inventarAendern(c.id,l=>l.map(v=>v.id===e.id?
-          {...v,angelegt:true,belegtePlaetze:belegte}:
-          v.angelegt&&(v.belegtePlaetze||[]).some(p=>belegte.includes(p))?
-          {...v,angelegt:false,belegtePlaetze:[]}:v));
-        if(ok)d.close();
+        d.close();
+        anlegen(c,gegenstand,slot);
+
       });
       b.classList.add('ausr-gestalt-wahlknopf');el.append(b);
     }
@@ -977,6 +992,7 @@
     const lastName=['Leichte Last','Mittlere Last','Schwere Last','Überlast'][last.stufe];
     summen.append(text('span',lastName+(last.unbekannt?' · vorläufig':''),'ausr-last-'+last.stufe));
     summen.append(text('span',`Traglast · leicht bis ${formatGm638(last.grenzen[0])} · mittel bis ${formatGm638(last.grenzen[1])} · schwer bis ${formatGm638(last.grenzen[2])} Pfd.`));
+    if(last.eselsgeschirr) summen.append(text('span','Eselsgeschirr: +8 ST für die Traglast'));
     if(last.stufe===1 || last.stufe===2) {
       const ruestungsmalus=(c.ausruestung||[]).filter(e=>e?.angelegt && e.gegenstand?.ruestungswerte)
         .reduce((sum,e)=>sum+Math.min(0,zahl(e.gegenstand.ruestungswerte.Rüstungsmalus) || 0),0);
@@ -1009,7 +1025,9 @@
       gruppe.append(text('summary', `${k} (${eintraege.length})`));
       for (const e of eintraege.sort((a,b)=>String(a.gegenstand.name).localeCompare(String(b.gegenstand.name),'de'))) {
         const zeile = document.createElement('div'); zeile.className = 'ausr-inv-zeile'+(e.angelegt?' ausr-belegt':'');
-        zeile.append(aktion(e.gegenstand.name, ()=>zeigeGegenstand(inventarDetails(e), false, e)));
+        const kombiniert=e.angelegt && e.kombinationsplatz && liste.some(v=>v.id!==e.id && v.angelegt &&
+          v.kombinationsplatz===e.kombinationsplatz && v.belegtePlaetze?.includes(e.kombinationsplatz));
+        zeile.append(aktion(e.gegenstand.name+(kombiniert?' (kombiniert)':''), ()=>zeigeGegenstand(inventarDetails(e), false, e)));
         const controls = document.createElement('div'); controls.className = 'ausr-inv-controls';
         if(e.gegenstand.dynamischerZauberstab48){
           const api=window.PF_ZG48;
@@ -1224,11 +1242,13 @@
 
   function traglast(charakter) {
     const last=ausruestungsLast(charakter);
-    const st=attributAktuellerWert(charakter,'ST') ?? 10;
+    const eselsgeschirr=(charakter.ausruestung || []).some(e=>e?.angelegt && e.belegtePlaetze?.includes('Schultern') &&
+      (e.gegenstand?.id==='ak-0250' || e.grundId==='ak-0250'));
+    const st=(attributAktuellerWert(charakter,'ST') ?? 10)+(eselsgeschirr?8:0);
     const grenzen=traglastGrenzen(st,charakterGroesse(charakter),charakter.eidolonGrundform==='vierbeinig' && charakterKlassenstufe(charakter,'Eidolon')>0);
     const index=grenzen.findIndex(grenze=>last.gewicht<=grenze+1e-8);
     const stufe=index<0?3:index;
-    return {...last,grenzen,stufe,maxGe:[null,3,1,0][stufe],malus:[0,-3,-6,null][stufe]};
+    return {...last,grenzen,stufe,eselsgeschirr,maxGe:[null,3,1,0][stufe],malus:[0,-3,-6,null][stufe]};
   }
   window.pfTraglast=traglast;
 
