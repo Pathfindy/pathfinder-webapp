@@ -901,7 +901,7 @@
   }
 
   function ladeRune(label,fn) {
-    const b=rune(aktion(label,fn),'Ausruestungskompendium');
+    const b=rune(aktion(label,fn),'Beutel');
     b.title=label;
     b.setAttribute('aria-label',label);
     return b;
