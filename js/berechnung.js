@@ -178,16 +178,18 @@ function sammleAktiveBoni(effektListe = []) {
         .flatMap(effekt => {
             if (!Array.isArray(effekt.boni)) return [];
 
-            const angriffZiele = effekt.pfAusrustung ? effekt.angriffZiele : typeof angriffszieleFuerEffekt === "function"
+            const bisherigeZiele = effekt.pfAusrustung ? effekt.angriffZiele : typeof angriffszieleFuerEffekt === "function"
                 ? angriffszieleFuerEffekt(effekt)
                 : (typeof angriffszielFuerEffekt === "function"
                     ? [angriffszielFuerEffekt(effekt)].filter(ziel => ziel && ziel !== "-")
                     : []);
 
+            const faenge=window.pfFaengeZiele?.(effekt,aktiverCharakter(),bisherigeZiele);
+            const angriffZiele=faenge?.ziele ?? bisherigeZiele;
             return effekt.boni.map(bonus => {
                 const normalisiert = normalisiereBerechnungsBonus(bonus);
                 const dynamischerWert =
-                    dynamischerBonuswert(effekt, bonus, normalisiert);
+                    faenge?.alle ? 1 : dynamischerBonuswert(effekt, bonus, normalisiert);
 
                 return {
                     ...normalisiert,
@@ -195,7 +197,7 @@ function sammleAktiveBoni(effektListe = []) {
                     effektId: effekt.id || null,
                     effektName: effekt.name || "",
                     angriffZuweisbar: !!effekt.angriffZuweisbar,
-                    angriffsModus: effektiverAngriffsModusBerechnung(effekt),
+                    angriffsModus: faenge ? "einer" : effektiverAngriffsModusBerechnung(effekt),
                     angriffZiele,
                     angriffZiel: angriffZiele[0] || "-"
                 };

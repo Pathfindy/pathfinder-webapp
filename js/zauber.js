@@ -130,6 +130,1578 @@
     });
   }
   function normZauber(z){const klassen=z?.klassen&&typeof z.klassen==="object"?z.klassen:{};return {...z,id:String(z.id||("u"+Date.now().toString(36)+Math.random().toString(36).slice(2,7))),name:String(z.name||"").trim(),name_en:String(z.name_en||"").trim(),regelwerk_en:String(z.regelwerk_en||""),seite_en:z.seite_en??null,schule:String(z.schule||""),beschreibung:String(z.beschreibung||""),zeitaufwand:String(z.zeitaufwand||""),komponenten:String(z.komponenten||""),reichweite:String(z.reichweite||""),wirkungsbereich:String(z.wirkungsbereich||""),ziel:String(z.ziel||""),dauer:String(z.dauer||""),rettungswurf:String(z.rettungswurf||""),zauberresistenz:z.zauberresistenz??"",regelwerk:String(z.regelwerk||""),seite:z.seite===""||z.seite==null?"":Number(z.seite),klassen};}
+  // Startwerte für Altinstallationen. Im Zauberdatensatz gespeicherte Werte haben Vorrang.
+  const bisherigeZauberwirkungen = {
+  "z38": {
+    "id": "standard-admin-19bb9efe-70be-40bf-b98c-515efcd374e7",
+    "name": "Andere Schützen",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "ANDEREN SCHÜTZEN\nSchule: Bannzauber; Grad: KLE 2, PAL 2\nZeitaufwand: 1 Standard-Aktion\nKomponenten: V, G, F (ein Paar Platinringe im Wert von 50 GM, \ndie von dir und dem Ziel getragen werden müssen)\nReichweite: Nah (7,50 m + 1,50 m/2 Stufen)\nZiel: Eine Kreatur\nWirkungsdauer: 1 Stunde/Stufe (A)\nRettungswurf: Willen, keine Wirkung (harmlos); Zauberresistenz: \nJa (harmlos) \nDer Zauber schützt das Ziel und erschafft ein mystisches Band \nzwischen dem Geschützten und dir, so dass einige seiner \nWunden auf dich übertragen werden. Das Ziel erhält einen \nAblenkungsbonus von +1 auf seine RK und einen Resistenzbonus \nvon +1 für Rettungswürfe. Es nimmt außerdem nur den halben \nSchaden von  Wunden und Angriffen (auch von Schaden, der durch \nbesondere Fähigkeiten verursacht wird), die Trefferpunktschaden \nverursachen. Die andere Hälfte des Schadens erleidest du. Andere \nFormen von Schaden, die nicht die Trefferpunkte betreffen, wie etwa \nBezauberungseffekte, temporärer Attributsschaden, Stufenentzug \nund Todeseffekte werden nicht geteilt. Verliert der Geschützte \nTrefferpunkte, weil seine Konstitution sinkt, wird dies nicht unter \neuch beiden aufgeteilt, da es sich nicht um Trefferpunkteschaden \nhandelt. Endet der Zauber, wird der Schaden nicht mehr zwischen \neuch aufgeteilt, allerdings wird bereits aufgeteilter Schaden auch \nnicht wieder zurückgelenkt. \nBewegt sich einer von euch beiden außerhalb der Reichweite des \nanderen, endet der Zauber.",
+    "quelle": "GRW S. 243",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Rüstungsklasse",
+        "bonusart": "Ablenkung",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Reflex",
+        "bonusart": "Resistenz",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Wille",
+        "bonusart": "Resistenz",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Zähigkeit",
+        "bonusart": "Resistenz",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "selbst",
+    "dauer": "1 Std./Stufe"
+  },
+  "z108": {
+    "id": "standard-admin-b202a69e-2c47-4ab0-a310-934466466df9",
+    "name": "Ausdauer des Ochsen (+4 KO)",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "AUSDAUER DES OCHSEN\nSchule: Verwandlung; Grad: KLE 2, DRU 2, WAL 2, HXM/MAG 2\nZeitaufwand: 1 Standard-Aktion\nKomponenten: V, G, M/GF (ein paar Haare oder ein wenig Dung \neines Ochsen)\nReichweite: Berührung\nZiel: Berührte Kreatur\nWirkungsdauer: 1 Min./Stufe\nRettungswurf: Willen, keine Wirkung (harmlos);  \nZauberresistenz: Ja \nDie betroffene Kreatur erhält eine erhöhte Lebenskraft und \nAusdauer. Der Zauber gewährt ihr einen Verbesserungsbonus \nvon +4 auf Konstitution, der auch die üblichen Vorteile auf die \nTrefferpunkte, den Zähigkeitswurf, Konstitutionswürfe usw. \nverleiht.\nTrefferpunkte, die durch diesen zeitweiligen Anstieg der \nKonstitution gewonnen wurden, gelten nicht als temporäre \nTrefferpunkte. Sie verschwinden, wenn der Konstitutionswert des \nZiels wieder auf den normalen Wert sinkt. Sie gehen nicht wie \ntemporäre Trefferpunkte zuerst verloren.",
+    "quelle": "GRW S.247",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "RW-Zähigkeit",
+        "bonusart": "Verbesserung",
+        "wert": 2,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "",
+    "dauer": "1 Min./Stufe"
+  },
+  "z119": {
+    "id": 1,
+    "name": "Bärenstärke",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "BÄRENSTÄRKE\n\nSchule: Verwandlung; Grad: KLE 2, DRU 2, PAL 2, HXM/MAG 2\nZeitaufwand: 1 Standard-Aktion\nKomponenten: V, G, M/GF (ein paar Haare oder ein wenig Dung \nvon einem Bären)\nReichweite: Berührung\nZiel: Berührte Kreatur\nWirkungsdauer: 1 Min./Stufe\nRettungswurf: Willen, keine Wirkung (harmlos);  \nZauberresistenz: Ja (harmlos) \n\nDas Ziel wird stärker. Der Zauber verleiht einen Verbesserungsbonus \nvon +4 auf Stärke, was auch die üblichen Vorteile für Nahkampf-\nangriffe, Schadenswürfe im Nahkampf und andere Verwendungen \ndes Stärkemodifikators mit sich bringt.",
+    "quelle": "GRW S.249",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Attribut ST",
+        "bonusart": "Verbesserung",
+        "wert": 4,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "",
+    "dauer": "1 Min./Stufe"
+  },
+  "z132": {
+    "id": "standard-admin-44c61dea-9fd7-47d5-bcdc-df1e125220e4",
+    "name": "Beistand",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "BEISTAND\nSchule: Verzauberung (Zwang) [Geistesbeeinflussung]; Grad: KLE 2\nZeitaufwand: 1 Standard-Aktion\nKomponenten: V, G, GF\nReichweite: Berührung\nZiel: Berührte lebende Kreatur\nWirkungsdauer: 1 Min./Stufe\nRettungswurf: Nein; Zauberresistenz: Ja (harmlos)\nBeistand verleiht dem Ziel einen Moralbonus von +1 auf Angriffs-\nwürfe und Rettungswürfe gegen Furchteffekte, so wie eine Anzahl \ntemporärer Trefferpunkte, die 1W8 + deiner Zauberstufe entspricht \n(bis zu einem Maximum von 1W8+10 temporären Trefferpunkten \nauf der 10. Zauberstufe).",
+    "quelle": "GRW S. 251",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Angriff Nah",
+        "bonusart": "Moral",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Furcht",
+        "bonusart": "Moral",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "Berührung",
+    "dauer": "1 Min./Stufe"
+  },
+  "z503": {
+    "id": 2,
+    "name": "Gebet",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "GEBET\n\nSchule: Verzauberung (Zwang) [Geistesbeeinflussung];  \nGrad: KLE 3, PAL 3\nZeitaufwand: 1 Standard-Aktion\nKomponenten: V, G, GF\nReichweite: 12 m\nWirkungsbereich: Alle Verbündeten und Feinde in einem  \nExplosionsradius von 12 m mit dir im Zentrum\nWirkungsdauer: 1 Runde/Stufe\nRettungswurf: Nein; Zauberresistenz: Ja\n\nDu verschaffst dir und deinen Verbündeten das besondere \nWohlwollen deiner Gottheit und strafst deine Feinde mit der \nMissgunst jener Gottheit. Du und alle deine Verbündeten erhalten \neinen Glücksbonus von +1 auf Angriffs-, Waffenschadens-, \nRettungs- und Fertigkeitswürfe. Deine Feinde erhalten einen \nMalus von – 1 auf dieselben Würfe.",
+    "quelle": "GRW S. 279",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Angriff Nah",
+        "bonusart": "Glück",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Angriff Fern",
+        "bonusart": "Glück",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Reflex",
+        "bonusart": "Glück",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Wille",
+        "bonusart": "Glück",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Zähigkeit",
+        "bonusart": "Glück",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Schaden Nah",
+        "bonusart": "Glück",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Schaden Fern",
+        "bonusart": "Glück",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "KMB",
+        "bonusart": "Glück",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "",
+    "dauer": "1 Runde/Stufe"
+  },
+  "z633": {
+    "id": "standard-admin-7fe36631-7d99-47be-af87-b5486e4c05c2",
+    "name": "Göttliche Gunst",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "GÖTTLICHE GUNST\nSchule: Hervorrufung; Grad: KLE 1, PAL 1\nZeitaufwand: 1 Standard-Aktion\nKomponenten: V, G, GF\nReichweite: Persönlich\nZiel: Du\nWirkungsdauer: 1 Minute\nDu rufst die Stärke und Weisheit einer Gottheit an und erhältst \ndadurch einen Glücksbonus von +1 pro drei Zauberstufen\n(mindestens +1, maximal +3) auf Angriffs- und Schadenswürfe mit \ndeiner Waffe. Der Bonus gilt nicht für Schaden, der durch Zauber \nverursacht wird.",
+    "quelle": "GRW S. 285",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": true,
+      "bezug": "manuell",
+      "klasse": "",
+      "bereiche": [
+        {
+          "min": 1,
+          "max": 3,
+          "wert": 1
+        },
+        {
+          "min": 4,
+          "max": 6,
+          "wert": 2
+        },
+        {
+          "min": 7,
+          "max": 20,
+          "wert": 3
+        }
+      ]
+    },
+    "boni": [
+      {
+        "ziel": "Angriff Nah",
+        "bonusart": "Glück",
+        "wert": 1,
+        "wertQuelle": "stufenwert",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Angriff Fern",
+        "bonusart": "Glück",
+        "wert": 1,
+        "wertQuelle": "stufenwert",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "selbst",
+    "dauer": ""
+  },
+  "pdf0038": {
+    "id": "standard-admin-75538f17-4740-4735-99e8-c72d73f5f0a0",
+    "name": "Großer Heldenmut",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "GROSSER HELDENMUT\nSchule: Verzauberung (Zwang) [Geistesbeeinflussung];  \nGrad: BAR 5, HXM/MAG 6\nWirkungsdauer: 1 Min./Stufe\nDieser Zauber funktioniert wie Heldenmut, verleiht der betroffenen \nKreatur aber einen Moralbonus von +4 auf Angriffs-, Rettungs- und \nFertigkeitswürfe, eine Immunität gegen Furchteffekte und so viele \ntemporäre Trefferpunkte, wie es deiner Zauberstufe entspricht \n(maximal 20).",
+    "quelle": "GRW S. 285",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Angriff Nah",
+        "bonusart": "Moral",
+        "wert": 4,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Angriff Fern",
+        "bonusart": "Moral",
+        "wert": 4,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Reflex",
+        "bonusart": "Moral",
+        "wert": 4,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Wille",
+        "bonusart": "Moral",
+        "wert": 4,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Zähigkeit",
+        "bonusart": "Moral",
+        "wert": 4,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "Berührung",
+    "dauer": "1 Min./Stufe"
+  },
+  "z663": {
+    "id": 3,
+    "name": "Hast",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "HAST\n\nSchule: Verwandlung; Grad: BAR 3, HXM/MAG 3\nZeitaufwand: 1 Standard-Aktion\nKomponenten: V, G, M (ein Stückchen einer Süßholzwurzel)\nReichweite: Nah (7,50 m + 1,50 m/2 Stufen)\nZiele: Eine Kreatur/Stufe, zwei beliebige Ziele dürfen nicht weiter \nals 9 m voneinander entfernt sein\nWirkungsdauer: 1 Runde/Stufe\nRettungswurf: Zähigkeit, keine Wirkung (harmlos);  \nZauberresistenz: Ja (harmlos) \n\nDie verwandelte Kreatur kann sich schneller bewegen und \nschneller handeln als normal. Diese zusätzliche Geschwindigkeit \nhat mehrere Effekte.\n Bei einer vollen Aktion kann der Betroffene einen weiteren \nzusätzlichen  Angriff mit einer natürlichen oder einer hergestellten \nWaffe ausführen. Dabei darf der volle GAB verwendet werden + \nallen Modifikatoren, die der Situation angemessen sind. (Dieser \nEffekt ist weder kumulativ mit ähnlichen Effekten, wie etwa denen \neiner Waffe der Geschwindigkeit, noch gewährt er dem Betroffenen \nwirklich eine zusätzliche Aktion. Du kannst die zweite Aktion also \nnicht dafür verwenden, einen weiteren Zauber zu wirken oder sonst \neine andere Art von zweiter Aktion in der Runde auszuführen.)\n Der Betroffene erhält außerdem einen Bonus von +1 auf Angriffs- \nund Reflexwürfe, sowie einen Ausweichbonus von +1 auf die RK. \nJeglicher Umstand, der den Verlust des Geschicklichkeitsbonus \nfür die RK mit sich bringt, lässt dich auch diese Ausweichboni \nverlieren. \n Alle Bewegungsraten der betroffenen Kreatur (also bei der \nBewegung zu Lande, sowie beim Graben, Klettern, Fliegen und \nSchwimmen) steigen um 9 m, bis zu einem Maximum, das dem \nDoppelten der jeweiligen normalen Bewegungsrate der Kreatur \nentspricht. Diese Steigerung zählt als Verbesserungsbonus und \nbetrifft auch die Sprungreichweite der Kreatur, wie es bei einer \ngesteigerten Bewegungsrate der Fall ist. \nHast ist nicht mit sich selbst kumulativ. Hast bannt und ist der \nGegenzauber zu Verlangsamen.",
+    "quelle": "GRW S. 286",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Angriff Nah",
+        "bonusart": "Namenlos",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Angriff Fern",
+        "bonusart": "Namenlos",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Rüstungsklasse",
+        "bonusart": "Ausweichen",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Reflex",
+        "bonusart": "Namenlos",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "KMB",
+        "bonusart": "Namenlos",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "KMV",
+        "bonusart": "Ausweichen",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "",
+    "dauer": "1 Runde/Stufe"
+  },
+  "z670": {
+    "id": "standard-admin-44f2d12a-01ca-4129-8b35-0ec199dcb9e5",
+    "name": "Heilige Aura",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "HEILIGE AURA \nSchule: Bannzauber [Gutes]; Grad: KLE 8\nZeitaufwand: 1 Standard-Aktion\nKomponenten: V, G, F (eine kleine Reliquie im Wert von 500 GM)\nReichweite: 6 m\nZiele: Eine Kreatur/Stufe in einem Explosionsradius von 6 m mit \ndir im Zentrum\nWirkungsdauer: 1 Runde/Stufe (A)\nRettungswurf: Siehe Text; Zauberresistenz: Ja (harmlos) \nEine leuchtende göttliche Aura umgibt das Ziel und schützt es vor \nAngriffen, verleiht ihm eine Resistenz gegen Zauber, die von bösen \nKreaturen gewirkt werden, und lässt böse Kreaturen erblinden, die \nes treffen. Der Bannzauber hat vier Effekte.\nErstens erhält jede geschützte Kreatur einen Ablenkungsbonus von \n+4 auf ihre RK und einen Resistenzbonus von +4 auf Rettungswürfe. \nIm Gegensatz zu Schutz vor Bösem gelten diese Vorteile gegen alle \nAngriffe, nicht nur gegen die von bösen Kreaturen. \nZweitens erhalten alle Geschützten eine Zauberresistenz von 25 \ngegen böse Zauber und gegen Zauber, die von bösen Kreaturen \ngewirkt werden.\nDrittens verhindert dieser Bannzauber Besessenheit und geistige \nBeeinflussung, wie es auch Schutz vor Bösem tut.\nViertens erblindet eine böse Kreatur, die einen erfolgreichen \nNahkampfangriff gegen einen Geschützten ausführt (ein \nerfolgreicher Zähigkeitswurf verhindert dies wie auch bei \nBlind- oder Taubheit verursachen, als SG für den Rettungswurf gilt \nallerdings der von Heilige Aura).",
+    "quelle": "GRW S. 286",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Rüstungsklasse",
+        "bonusart": "Ablenkung",
+        "wert": 4,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Reflex",
+        "bonusart": "Resistenz",
+        "wert": 4,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Wille",
+        "bonusart": "Resistenz",
+        "wert": 4,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Zähigkeit",
+        "bonusart": "Resistenz",
+        "wert": 4,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "",
+    "dauer": "1 Runde/Stufe"
+  },
+  "z689": {
+    "id": "standard-admin-0971dd97-ed91-4505-ad8b-0bd8fbaef78e",
+    "name": "Heldenmahl",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "HELDENMAHL\nSchule: Beschwörung [Erschaffung]; Grad: BAR 6, KLE 6\nZeitaufwand: 10 Minuten\nKomponenten: V, G, GF\nReichweite: Nah (7,50 m + 1,50 m/2 Stufen)\nEffekt: Mahlzeit für eine Kreatur/Stufe\nWirkungsdauer: 1 Stunde plus 12 Stunden; siehe Text\nRettungswurf: Nein; Zauberresistenz: Nein\n\nDu erschaffst ein großartiges Festmahl, inklusive Tisch, Stühlen, \nGeschirr, Besteck und natürlich Speisen und Getränken. Das \nVerzehren des Festmahls dauert 1 Stunde und die wohltätigen \nEffekte setzen erst ein, nachdem diese Stunde vergangen ist. \nJede Kreatur, die an dem Heldenmahl teilnimmt, wird von allen \nKrankheiten und Übelkeit geheilt, erhält die vorteilhafte Wirkung \nvon Gift neutralisieren und Krankheit kurieren und 1W8 temporäre \nTrefferpunkte + 1 pro 2 Zauberstufen (maximal +10), nachdem sie \ndie nektarartigen Getränke zu sich genommen hat, die Teil des \nFestmahls sind. Die Speisen gleichen Ambrosia und ihr Verzehr \nverleiht jeder Kreatur 12 Stunden lang einen Moralbonus von +1 \nauf Angriffs- und Willenswürfe und einen Moralbonus von +4 auf \nRettungswürfe gegen Gifte und Furchteffekte.\nWird das Festmahl aus irgendeinem Grund unterbrochen, ist der \nZauber ruiniert und alle Effekte werden aufgehoben.",
+    "quelle": "GRW S. 288",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Angriff Nah",
+        "bonusart": "Moral",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Angriff Fern",
+        "bonusart": "Moral",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Wille",
+        "bonusart": "Moral",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Gift",
+        "bonusart": "Moral",
+        "wert": 4,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Furcht",
+        "bonusart": "Moral",
+        "wert": 4,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "KMB",
+        "bonusart": "Moral",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "",
+    "dauer": ""
+  },
+  "z690": {
+    "id": "standard-admin-32579b31-6a8d-4551-93b0-fa333610addc",
+    "name": "Heldenmut",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "HELDENMUT\nSchule: Verzauberung (Zwang) [Geistesbeeinflussung];  \nGrad: BAR 2, HXM/MAG 3\nZeitaufwand: 1 Standard-Aktion\nKomponenten: V, G\nReichweite: Berührung\nZiel: Berührte Kreatur\nWirkungsdauer: 10 Min./Stufe\nRettungswurf: Willen, keine Wirkung (harmlos);  \nZauberresistenz: Ja (harmlos) \n\nDer Zauber verleiht einer Kreatur großen Mut und Kampfmoral. \nSie erhält einen Moralbonus von +2 auf Angriffs-, Rettungs- und \nFertigkeitswürfe.",
+    "quelle": "GRW S. 288",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Angriff Nah",
+        "bonusart": "Moral",
+        "wert": 2,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Angriff Fern",
+        "bonusart": "Moral",
+        "wert": 2,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Reflex",
+        "bonusart": "Moral",
+        "wert": 2,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Wille",
+        "bonusart": "Moral",
+        "wert": 2,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Zähigkeit",
+        "bonusart": "Moral",
+        "wert": 2,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "KMB",
+        "bonusart": "Moral",
+        "wert": 2,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "",
+    "dauer": "10 Min./Stufe"
+  },
+  "z770": {
+    "id": "standard-admin-0d91c5be-156a-40e9-871b-9b968d798abe",
+    "name": "Katzenhafte Anmut",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "KATZENHAFTE ANMUT\nSchule: Verwandlung; Grad: BAR 2, DRU 2, WAL 2, HXM/MAG 2\nZeitaufwand: 1 Standard-Aktion\nKomponenten: V, G, M (ein Stückchen Katzenfell)\nReichweite: Berührung \nZiel: Berührte Kreatur\nWirkungsdauer: 1 Min./Stufe\nRettungswurf: Willen, keine Wirkung (harmlos);  \nZauberresistenz: Ja \n\nDer Berührte wird anmutiger, beweglicher und kann sich \nkontrollierter bewegen. Der Zauber verleiht einen Verbesserungs-\nbonus von +4 auf Geschicklichkeit, was auch die üblichen \nVorteile für die RK, Reflexwürfe und andere Verwendungen des \nGE-Modifikators mit sich bringt.",
+    "quelle": "GRW S. 292",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Attribut GE",
+        "bonusart": "Verbesserung",
+        "wert": 4,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "",
+    "dauer": "1 Min./Stufe"
+  },
+  "z933": {
+    "id": "standard-admin-d118065c-88af-45fe-84bd-a93c39f92ac4",
+    "name": "Mächtige magische Fänge",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "MÄCHTIGE MAGISCHE FÄNGE \nSchule: Verwandlung; Grad: DRU 3, WAL 3\nReichweite: Nah (7,50 m + 1,50 m/2 Stufen)\nZiel: Eine lebende Kreatur\nWirkungsdauer: 1 Stunde/Stufe\nFunktioniert wie Magische Fänge, der Verbesserungsbonus auf \nAngriffs- und Schadenswürfe steigt aber alle 4 Zauberstufen um +1 \n(maximal +5). Der Bonus ermöglicht es natürlichen Waffen jedoch \nnicht, Schadensreduzierung außer gegen Magie zu umgehen.\nDu kannst alternativ dazu auch allen natürlichen Waffen des Ziels \neinen Verbesserungsbonus von +1 verleihen (ungeachtet deiner \nZauberstufe).\nMächtige Magische Fänge kann mit Dauerhaftigkeit permanent \ngemacht werden.",
+    "quelle": "GRW S. 302",
+    "angriffZuweisbar": true,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": true,
+      "bezug": "manuell",
+      "klasse": "",
+      "bereiche": [
+        {
+          "min": 1,
+          "max": 7,
+          "wert": 1
+        },
+        {
+          "min": 8,
+          "max": 11,
+          "wert": 2
+        },
+        {
+          "min": 12,
+          "max": 15,
+          "wert": 3
+        },
+        {
+          "min": 16,
+          "max": 19,
+          "wert": 4
+        },
+        {
+          "min": 20,
+          "max": 99,
+          "wert": 5
+        }
+      ]
+    },
+    "boni": [
+      {
+        "ziel": "Angriff Nah",
+        "bonusart": "Verbesserung",
+        "wert": 1,
+        "wertQuelle": "stufenwert",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Schaden Nah",
+        "bonusart": "Verbesserung",
+        "wert": 1,
+        "wertQuelle": "stufenwert",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "",
+    "dauer": "1 Std./Stufe",
+    "angriffsModus": "mehrere"
+  },
+  "z970": {
+    "id": "standard-admin-be4af10c-8c17-4cac-a70c-5879f7123a04",
+    "name": "Magierrüstung",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "MAGIERRÜSTUNG\nSchule: Beschwörung (Erschaffung) [Energie]; Grad: HXM/MAG 1\nZeitaufwand: 1 Standard-Aktion\nKomponenten: V, G, F (ein Stückchen gehärtetes Leder)\nReichweite: Berührung\nZiel: Berührte Kreatur\nWirkungsdauer: 1 Stunde/Stufe (A)\nRettungswurf: Willen, keine Wirkung (harmlos);  \nZauberresistenz: Nein \nEin unsichtbares aber spürbares Energiefeld umgibt das Ziel des \nZaubers und verleiht ihm einen Rüstungsbonus von +4 auf die RK. \nIm Gegensatz zu normalen Rüstungen bringt die Magierrüstung \nkeine Rüstungsmali, keine Chance für arkane Zauberpatzer und keine \nVerringerung der Bewegungsrate mit sich. Da die Magierrüstung aus \nEnergie besteht, können körperlose Kreaturen sie nicht umgehen, \nwie sie es bei normalen Rüstungen können",
+    "quelle": "GRW S.300",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Rüstungsklasse",
+        "bonusart": "Rüstung",
+        "wert": 4,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": true
+      }
+    ],
+    "gebiet": "",
+    "dauer": "1 Std./Stufe"
+  },
+  "z975": {
+    "id": "standard-admin-960d5448-ca3e-468d-8d9e-a04eccf31d4c",
+    "name": "Magische Fänge",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "MAGISCHE FÄNGE\nSchule: Verwandlung; Grad: DRU 1, WAL 1\nZeitaufwand: 1 Standard-Aktion\nKomponenten: V, G, GF\nReichweite: Berührung\nZiel: Lebende, berührte Kreatur\nWirkungsdauer: 1 Min./Stufe\nRettungswurf: Willen, keine Wirkung (harmlos);  \nZauberresistenz: Ja (harmlos)\nMagische Fänge verleiht der natürlichen Waffe oder dem \nwaffenlosen Schlag des Ziels einen Verbesserungsbonus von +1 auf \nAngriffs- und Schadenswürfe. Der Zauber wirkt auf einen Hieb, \neine Faust, einen Biss oder irgendeine andere natürliche Waffe. \nEr verwandelt jedoch nicht den nichttödlichen Schaden eines \nwaffenlosen Angriffs in tödlichen Schaden.\nMagische Fänge kann mit Dauerhaftigkeit permanent gemacht \nwerden.",
+    "quelle": "GRW S. 301",
+    "angriffZuweisbar": true,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Angriff Nah",
+        "bonusart": "Verbesserung",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Schaden Nah",
+        "bonusart": "Verbesserung",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "Berührung",
+    "dauer": "1 Min./Stufe",
+    "angriffsModus": "mehrere"
+  },
+  "z1143": {
+    "id": "standard-admin-7467bc5a-1ef2-4a89-9944-69960bcf29ef",
+    "name": "Person vergrößern",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "PERSON VERGRÖSSERN\n\nSchule: Verwandlung; Grad: HXM/MAG 1\nZeitaufwand: 1 Runde\nKomponenten: V, G, M (Eisenpulver)\nReichweite: Nah (7,50 m + 1,50 m/2 Stufen)\nZiel: Eine humanoide Kreatur\nWirkungsdauer: 1 Min./Stufe\nRettungswurf: Zähigkeit, keine Wirkung; Zauberresistenz: Ja\n\nDieser Zauber lässt eine humanoide Kreatur sofort auf das Doppelte \nihrer Größe anwachsen und achtmal so schwer werden. Die Kreatur \nwächst so um eine Größenkategorie. Sie erhält einen Größenbonus \nvon +2 auf Stärke, einen Größenmalus von – 2 auf Geschicklichkeit \n(bis zu einem Minimum von 1) und aufgrund der gesteigerten \nGröße einen Malus von – 1 auf Angriffswürfe und die RK. \nEine humanoide Kreatur, die dadurch „groß“ wird, hat eine \nAngriffsfläche von 3 m und eine natürliche Reichweite von 3 m. Die \nBewegungsrate des Ziels verändert sich nicht.\nSollte nicht genug Raum für das Wachstum vorhanden sein, \nnimmt die Kreatur die maximal mögliche Größe an und darf einen \nStärkewurf machen (mit der erhöhten Stärke), um ihr Gefängnis \nzu sprengen. Schlägt dieser Wurf fehl, wird die Kreatur von dem \nsie umgebenden Material eingeschränkt, ohne dadurch Schaden \nzu erleiden – der Zauber kann nicht verwendet werden, um eine \nKreatur aufgrund ihrer Größe zu zerquetschen.\nJegliche Ausrüstung, die von der Kreatur getragen wird, wird \nebenfalls vergrößert. Nahkampfwaffen verursachen dadurch \nmehr Schaden. Andere magische Eigenschaften werden durch den \nZauber nicht betroffen. Jeder vergrößerte Gegenstand, der den \nBesitz einer vergrößerten Kreatur verlässt (auch geworfene oder \nverschossene Projektile), nimmt sofort wieder seine ursprüngliche \nGröße an. Wurf- und Projektilwaffen verursachen also ihren \nnormalen Schaden und Projektile verursachen soviel Schaden, wie \nes die Größe der Waffe vorgibt, mit der sie abgefeuert wurden. Die \nmagischen Eigenschaften von vergrößerten Waffen werden nicht \ndurch den Zauber verbessert.\nUnterschiedliche magische Effekte, welche die Größe erhöhen, \nsind nicht kumulativ.\nPerson vergrößern bannt und ist der Gegenzauber zu Person \nverkleinern.\nPerson vergrößern kann mit Hilfe von Dauerhaftigkeit permanent \ngemacht werden.",
+    "quelle": "GRW S. 312",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Attribut ST",
+        "bonusart": "Größe",
+        "wert": 2,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Attribut GE",
+        "bonusart": "Malus",
+        "wert": -2,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Angriff Nah",
+        "bonusart": "Malus",
+        "wert": -1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Angriff Fern",
+        "bonusart": "Malus",
+        "wert": -1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Rüstungsklasse",
+        "bonusart": "Malus",
+        "wert": -1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "",
+    "dauer": ""
+  },
+  "z1144": {
+    "id": "standard-admin-d70e1442-b55d-4f08-9d4a-7b5ad3fc67df",
+    "name": "Person verkleinern",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "PERSON VERKLEINERN\nSchule: Verwandlung; Grad: HXM/MAG 1\nZeitaufwand: 1 Runde \nKomponenten: V, G, M (ein wenig Eisenpulver)\nReichweite: Nah (7,50 m + 1,50 m/2 Stufen)\nZiel: Eine humanoide Kreatur\nWirkungsdauer: 1 Min./Stufe\nRettungswurf: Zähigkeit, keine Wirkung; Zauberresistenz: Ja\n\nDieser Zauber lässt eine humanoide Kreatur sofort schrumpfen, so \ndass sie nur noch halb so groß und breit ist und nur noch ein Achtel \nsoviel wiegt. Die Größenkategorie sinkt dadurch um einen Schritt. \nDas Ziel erhält einen Größenbonus von +2 auf seine Geschicklichkeit, \neinen Größenmalus von – 2 auf seine Stärke (bis zu einem Minimum \nvon 1) und einen Bonus von +1 auf Angriffswürfe und die RK.\nEine kleine humanoide Kreatur, die durch den Zauber sehr klein \nwird, hat eine Angriffsfläche von 75 cm und eine natürliche Reichweite \nvon 0 m (was bedeutet, dass sie das Feld eines Gegners betreten \nmuss, um diesen anzugreifen). Eine große Kreatur, die durch den \nZauber mittelgroß wird, hat eine Angriffsfläche von 1,50 m und eine \nnatürliche Reichweite von 1,50 m. Die Bewegungsrate ändert sich \ndurch den Zauber nicht.\nJegliche Ausrüstung, die von dem Betroffenen getragen wird, \nwird durch den Zauber ebenfalls verkleinert.\nNahkampf- und Fernkampfwaffen verursachen weniger Schaden. \nAndere magische Eigenschaften werden durch den Zauber nicht \nbetroffen. Ein verkleinerter Gegenstand, der den Besitz einer \nverkleinerten Kreatur verlässt (auch Projektile und Wurfwaffen), \nnimmt sofort wieder seine normale Größe an. Das bedeutet, dass \nWurfwaffen normalen Schaden verursachen (Projektile hingegen \nverursachen Schaden, der auf der Größe der Waffe basiert, mit der \nsie verschossen werden).\nMehrere magische Effekte, die jemanden verkleinern, sind nicht \nkumulativ. Person verkleinern bannt und ist der Gegenzauber zu \nPerson vergrößern. \nPerson verkleinern kann mit Dauerhaftigkeit permanent gemacht \nwerden.",
+    "quelle": "GRW S.313",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Attribut GE",
+        "bonusart": "Größe",
+        "wert": 2,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Attribut ST",
+        "bonusart": "Malus",
+        "wert": -2,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Angriff Nah",
+        "bonusart": "Namenlos",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Angriff Fern",
+        "bonusart": "Namenlos",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Rüstungsklasse",
+        "bonusart": "Namenlos",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "",
+    "dauer": "1 Min./Stufe"
+  },
+  "z1221": {
+    "id": "standard-admin-d383c6c2-20d7-4bc0-92f2-a775cfcea71d",
+    "name": "Rindenhaut",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "RINDENHAUT\nSchule: Verwandlung; Grad: DRU 2, WAL 2\nZeitaufwand: 1 Standard-Aktion\nKomponenten: V, G, GF\nReichweite: Berührung\nZiel: Berührte lebende Kreatur\nWirkungsdauer: 10 Min./Stufe\nRettungswurf: Nein; Zauberresistenz: Ja (harmlos)\n\nRindenhaut macht die Haut einer Kreatur widerstandsfähiger. Der \nEffekt verleiht dem Ziel einen Verbesserungsbonus von +2 auf \neinen bereits vorhandenen natürlichen Rüstungsbonus. Dieser \nVerbesserungsbonus steigt alle 3 Zauberstufen über der dritten \num +1, bis zu einem Maximum von +5 auf der 12. Stufe.\n Der Verbesserungsbonus von Rindenhaut ist mit dem natürlichen \nRüstungsbonus des Ziels kumulativ. Eine Kreatur ohne natürliche \nRüstung hat einen effektiven natürlichen Rüstungsbonus von 0",
+    "quelle": "GRW S. 319",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": true,
+      "bezug": "manuell",
+      "klasse": "",
+      "bereiche": [
+        {
+          "min": 1,
+          "max": 5,
+          "wert": 2
+        },
+        {
+          "min": 6,
+          "max": 8,
+          "wert": 3
+        },
+        {
+          "min": 9,
+          "max": 11,
+          "wert": 4
+        },
+        {
+          "min": 12,
+          "max": 20,
+          "wert": 5
+        }
+      ]
+    },
+    "boni": [
+      {
+        "ziel": "Rüstungsklasse",
+        "bonusart": "Natürliche Rüstung",
+        "wert": 2,
+        "wertQuelle": "stufenwert",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "Berührung",
+    "dauer": "10 Min./Stufe"
+  },
+  "z1282": {
+    "id": "standard-admin-0861078d-9185-4c55-8969-5e929b1f1001",
+    "name": "Schild",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "SCHILD\nSchule: Bannzauber [Energie]; Grad: HXM/MAG 1\nZeitaufwand: 1 Standard-Aktion\nKomponenten: V, G\nReichweite: Persönlich\nZiel: Du\nWirkungsdauer: 1 Min./Stufe\n\nMit diesem Zauber erschaffst du eine unsichtbare bewegliche \nScheibe aus Energie, die vor dir in der Luft schwebt. Sie hebt \nMagische Geschosse auf, die gegen dich gerichtet sind. Außerdem \nverleiht sie dir einen Schildbonus von +4 auf deine RK. Dieser \nBonus gilt auch gegen körperlose Berührungsangriffe, da es \nsich um einen Energieeffekt handelt. Der Schild verursacht keine \nRüstungsmali und auch keine Chance für arkane Zauberpatzer.",
+    "quelle": "GRW S. 322",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Rüstungsklasse",
+        "bonusart": "Schild",
+        "wert": 4,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": true
+      }
+    ],
+    "gebiet": "selbst",
+    "dauer": "1 Min./Stufe"
+  },
+  "z1286": {
+    "id": "standard-admin-d26af6c7-0797-4ea4-a61f-a6f86e23f885",
+    "name": "Schild des Glaubens",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "SCHILD DES GLAUBENS\nSchule: Bannzauber; Grad: KLE 1\nZeitaufwand: 1 Standard-Aktion\nKomponenten: V, G, M (Pergament, auf dem ein heiliger Text \nsteht)\nReichweite: Berührung\nZiel: Berührte Kreatur\nWirkungsdauer: 1 Min./Stufe\nRettungswurf: Willen, keine Wirkung (harmlos);  \nZauberresistenz: Ja (harmlos)\n\nDieser Zauber erschafft ein schimmerndes, magisches Feld um die \nberührte Kreatur, das Angriffe ablenkt. Er verleiht dem Ziel einen \nAblenkungsbonus von +2 auf die RK +1 pro sechs Zauberstufen \n(maximaler Ablenkungsbonus von +5 auf der 18. Stufe)",
+    "quelle": "GRW S. 323",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": true,
+      "bezug": "zauberstufe",
+      "klasse": "",
+      "bereiche": [
+        {
+          "min": 1,
+          "max": 5,
+          "wert": 2
+        },
+        {
+          "min": 6,
+          "max": 11,
+          "wert": 3
+        },
+        {
+          "min": 12,
+          "max": 17,
+          "wert": 4
+        },
+        {
+          "min": 18,
+          "max": 20,
+          "wert": 5
+        }
+      ]
+    },
+    "boni": [
+      {
+        "ziel": "Rüstungsklasse",
+        "bonusart": "Ablenkung",
+        "wert": 2,
+        "wertQuelle": "stufenwert",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "",
+    "dauer": "1 Min./Stufe"
+  },
+  "z1417": {
+    "id": "standard-admin-6e5b933e-4640-4332-8078-9f060755713f",
+    "name": "Segen",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "SEGNEN\nSchule: Verzauberung (Zwang) [Geistesbeeinflussung];  \nGrad: KLE 1, PAL 1\nZeitaufwand: 1 Standard-Aktion\nKomponenten: V, G, GF\nReichweite: 15 m\nWirkungsbereich: Der Zaubernde und alle Verbündeten innerhalb \neines Explosionsradius von 15 m, der vom Zaubernden ausgeht\nWirkungsdauer: 1 Min./Stufe\nRettungswurf: Nein; Zauberresistenz: Ja (harmlos) \n\nSegnen erfüllt deine Gefährten mit Mut. Jeder Verbündete erhält \neinen Moralbonus von +1 auf Angriffswürfe und Rettungswürfe \ngegen Furchteffekte.\nSegnen bannt und ist der Gegenzauber zu Verfluchen.",
+    "quelle": "GRW S. 330",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Angriff Nah",
+        "bonusart": "Moral",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Angriff Fern",
+        "bonusart": "Moral",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Furcht",
+        "bonusart": "Moral",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "KMB",
+        "bonusart": "Moral",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "",
+    "dauer": "1 Min./Stufe"
+  },
+  "z1636": {
+    "id": "standard-admin-c7207538-3323-478b-9288-d407efda201e",
+    "name": "Unsichtbarkeit",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "UNSICHTBARKEIT\n\nSchule: Illusion (Fehlgefühl); Grad: BAR 2, HXM/MAG 2\nZeitaufwand: 1 Standard-Aktion\nKomponenten: V, G, M/GF (eine in Gummiarabikum eingelassene \nWimper)\nReichweite: Persönlich oder Berührung\nZiel: Du oder eine Kreatur oder ein Gegenstand, die nicht mehr \nals 100 Pfd./Stufe wiegen dürfen\nWirkungsdauer: 1 Min./Stufe\nRettungswurf: Willen, keine Wirkung (harmlos) oder Willen, keine \nWirkung (harmlos, Gegenstand); Zauberresistenz: Ja (harmlos) \noder ja (harmlos, Gegenstand)\n\nDie berührte Kreatur oder der berührte Gegenstand werden \nunsichtbar und verschwinden aus dem Sichtfeld. Auch getragene \nAusrüstung verschwindet. Wirkst du den Zauber auf jemand \nanderen, können weder du noch deine Verbündeten diese Kreatur \nsehen, solange du Unsichtbares nicht sehen kannst oder Magie \nbenutzt, um dies zu tun.\nGegenstände, die der Unsichtbare fallen lässt oder ablegt, \nwerden sichtbar. Gegenstände, die er aufhebt, werden unsichtbar, \nwenn er sie unter seine Kleidung oder in getragene Beutel steckt. \nLicht jedoch wird niemals unsichtbar, höchstens die Quelle des \nLichts (es wäre dann ein Licht ohne offensichtliche Quelle zu sehen). \nTrägt der Unsichtbare einen Gegenstand mit Teilen, die weiter als \n3 m abstehen, werden diese Teile sichtbar. \nDas Ziel des Zaubers steht nicht unter dem Einfluss magischer \nStille. Aber auch andere Umstände können dazu führen, dass der \nUnsichtbare entdeckt wird (etwa wenn er in Wasser schwimmt \noder in eine Pfütze tritt). Ist ein Wurf erforderlich, erhält ein \nUnsichtbarer, der sich nicht bewegt, einen Bonus von +40 auf \nWürfe auf Heimlichkeit. Bewegt die Kreatur sich, sinkt der Bonus \nauf +20. Der Zauber endet, wenn der Unsichtbare eine Kreatur \nangreift. Für die Zwecke von Unsichtbarkeit gilt auch ein gezielter \nZauber auf einen Feind oder auf ein Gebiet, in dem sich ein Gegner \naufhält, als Angriff. Wer aber nun genau als Feind gilt, hängt von der \nWahrnehmung des Charakters ab. Aktionen, die auf Gegenstände \nzielen, die nicht getragen werden, beenden den Zauber nicht. \nIndirekt Schaden zu verursachen, gilt ebenfalls nicht als Angriff. \nEin Unsichtbarer kann also Türen öffnen, sprechen, essen, Treppen \nsteigen, Monster beschwören und diese angreifen lassen, die \nSeile einer Hängebrücke zerschneiden, während sich Gegner auf \nihr befinden, ein Fallgitter öffnen, um Hunde zu befreien, die \ndann angreifen usw. Greift er aber selbst an, wird er sofort mit all \nseiner Ausrüstung sichtbar. Zauber wie Segnen, die nur Verbündete \nbetreffen, gelten hier auch nicht als Angriff, selbst wenn Feinde in \ndem betroffenen Gebiet stehen.\nUnsichtbarkeit kann mit Dauerhaftigkeit permanent gemacht \nwerden (allerdings nur für Gegenstände).\n\nIgnoriere die GE-Boni der RK beim Gegener",
+    "quelle": "GRW S. 349 / 568",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Angriff Nah",
+        "bonusart": "Situation",
+        "wert": 2,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Angriff Fern",
+        "bonusart": "Situation",
+        "wert": 2,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "KMB",
+        "bonusart": "Situation",
+        "wert": 2,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "",
+    "dauer": "1 Min./Stufe"
+  },
+  "z1772": {
+    "id": "standard-admin-a7a742e2-bebf-4a78-9b22-6dcb4cc6ffc2",
+    "name": "Weisheit der Eule (+4 WE)",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "WEISHEIT DER EULE\n\nSchule: Verwandlung;  \nGrad: KLE 2, DRU 2, PAL 2, WAL 2, HXM/MAG 2\nZeitaufwand: 1 Standard-Aktion\nKomponenten: V, G, M/GF (Federn oder Dung von einer Eule)\nReichweite: Berührung\nZiel: Berührte Kreatur\nWirkungsdauer: 1 Min./Stufe\nRettungswurf: Willen, keine Wirkung (harmlos);  \nZauberresistenz: Ja \n\nDer Verwandelte wird weiser. Der Zauber verleiht ihm einen \nVerbesserungsbonus von +4 auf Weisheit, was auch die üblichen \nVorteile für Fertigkeitswürfe mit sich bringt, die auf Weisheit basieren. \nKleriker, Druiden und Waldläufer (und andere Zauberkundige, deren \nZauberkraft von ihrer Weisheit abhängt) erhalten durch Weisheit \nder Eule keine Bonuszauber, der SG für Rettungswürfe gegen ihre \nZauber steigt jedoch.",
+    "quelle": "GRW S. 362",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Attribut WE",
+        "bonusart": "Verbesserung",
+        "wert": 4,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "",
+    "dauer": "1 Min./Stufe"
+  },
+  "z1827": {
+    "id": "standard-admin-cd552f0a-ccf7-4edb-893a-8fc4626fe9d4",
+    "name": "Wut",
+    "kategorie": "Zauber",
+    "aktiv": false,
+    "beschreibung": "WUT\nSchule: Verzauberung (Zwang) [Geistesbeeinflussung];  \nGrad: BAR 2, HXM/MAG 3\nZeitaufwand: 1 Standard-Aktion\nKomponenten: V, G\nReichweite: Mittel (30 m + 3 m/Stufe)\nZiele: Eine bereitwillige Kreatur pro 3 Stufen, keine zwei  \nbeliebigen Ziele dürfen weiter als 9 m voneinander entfernt sein\nWirkungsdauer: Konzentration + 1 Runde/Stufe (A)\nRettungswurf: Nein; Zauberresistenz: Ja \nJede betroffene Kreatur erhält einen Moralbonus von +2 auf Stärke \nund Konstitution, einen Moralbonus von +1 auf Willenswürfe und \neinen Malus von – 2 auf die RK. Der Effekt ist ansonsten mit dem\nbarbarischen Kampfrausch identisch, außer dass das Ziel am Ende \ndes Kampfrauschs nicht erschöpft ist.",
+    "quelle": "GRW S. 367",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Angriff Nah",
+        "bonusart": "Modifikator Attribut",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Schaden Nah",
+        "bonusart": "Modifikator Attribut",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "KMB",
+        "bonusart": "Modifikator Attribut",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Wille",
+        "bonusart": "Moral",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "RW-Zähigkeit",
+        "bonusart": "Modifikator Attribut",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Rüstungsklasse",
+        "bonusart": "Malus",
+        "wert": -2,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "",
+    "dauer": ""
+  }
+};
+
+  function zauberwirkung(z) {
+    return z && (Object.hasOwn(z,"wirkung") ? z.wirkung : bisherigeZauberwirkungen[z.id]);
+  }
+
+  window.pfZauberEffekte = async () => {
+    await load();
+    return daten.zauber.map(z=>zauberwirkung(z)).filter(e=>e?.boni?.length);
+  };
+
+  function faengeArt(z) {
+    return z.id==="z933"?2:z.id==="z975"?1:0;
+  }
+  function passendeFaengeAngriffe(c) {
+    return (c?.kampfwerte?.angriffe || []).slice(0,6).flatMap((a,i)=>{
+      const ziel="A"+(i+1);
+      const waffe=(c.ausruestung||[]).some(e=>(e.angriffe||[]).includes(ziel) && /Waffe$/.test(e.gegenstand?.kategorie||""));
+      return a.art==="Nah" && !waffe &&
+        (["primaer","sekundaer"].includes(a.modus) || /waffenlos|unbewaffnet/i.test(a.name||""))
+        ? [{ziel,name:a.name}] : [];
+    });
+  }
+  window.pfFaengeZiele = (effekt,c,ziele) => {
+    if (![bisherigeZauberwirkungen.z933.id,bisherigeZauberwirkungen.z975.id].includes(effekt.id)) return null;
+    const alle=passendeFaengeAngriffe(c).map(a=>a.ziel);
+    const alleAktiv=effekt.id===bisherigeZauberwirkungen.z933.id && (effektOptionenFuerCharakter(effekt.id,c?.id).faengeAlle ??
+      effektOptionenFuerCharakter(effekt.id,c?.id).modus!=="einzeln")===true;
+        const gespeichert=effektOptionenFuerCharakter(effekt.id,c?.id).faengeAngriffId;
+    const index=gespeichert ? c?.kampfwerte?.angriffe?.findIndex(a=>a.id===gespeichert) : null;
+    const auswahl=gespeichert ? ["A"+(index+1)] : ziele;
+    return {ziele:alleAktiv?alle:auswahl.filter(z=>alle.includes(z)).slice(0,1),alle:alleAktiv};
+  };
+
+  function wirkungDialog(z,zs,danach) {
+    const w=zauberwirkung(z), c=ch();
+    if(!c || !w) return;
+    if(document.getElementById("zauberWirkungDialog")) return;
+    const d=document.createElement("dialog");
+    d.id="zauberWirkungDialog";
+    const form=document.createElement("form");
+    d.append(form);
+    const titel=document.createElement("h3");
+    titel.textContent=z.name;
+    form.append(titel);
+    const feld=document.createElement("input");
+    feld.type="number"; feld.required=true; feld.min="1"; feld.max="99"; feld.step="1";
+    feld.value=String(zs ?? (effektStufeFuerCharakter(w.id)||""));
+    feld.readOnly=zs!=null;
+    const label=document.createElement("label");
+    label.append("Zauberstufe ",feld);
+    form.append(label);
+    const art=faengeArt(z);
+    const ziel=document.createElement("select");
+    if(art){
+      ziel.append(new Option("Angriff auswählen",""));
+      if(art===2)ziel.append(new Option("Alle natürlichen Angriffe (+1)","alle"));
+      for(const a of passendeFaengeAngriffe(c)) ziel.append(new Option(a.ziel+" · "+a.name,a.ziel));
+      ziel.required=true;
+      const l=document.createElement("label");l.append("Ziel ",ziel);form.append(l);
+    }
+    const knopf=(name,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=name;b.onclick=fn;form.append(b);return b};
+    const save=knopf("Wirkung anwenden",null);save.type="submit";
+    const beenden=knopf("Wirkung beenden",()=>aendern(false));
+    beenden.hidden=!ladeStatus()[w.name];
+    knopf("Schließen",()=>d.close());
+    function aendern(aktiv){
+      if(ch()?.id!==c.id) return;
+      const e=effekte.find(e=>e.id===w.id);
+      if(!e) return;
+      if(aktiv){
+        setzeEffektStufeFuerCharakter(e.id,Number(feld.value),c.id);
+        if(art){
+          setzeEffektOptionenFuerCharakter(e.id,{faengeAlle:ziel.value==="alle",modus:ziel.value==="alle"?"alle":"einzeln",faengeAngriffId:c.kampfwerte?.angriffe?.[Number(ziel.value.slice(1))-1]?.id ?? null},c.id);
+          setzeAngriffszieleFuerEffekt(e,ziel.value==="alle"?[]:[ziel.value],c.id);
+        }
+      }
+      const status=ladeStatus();status[e.name]=aktiv;speichereStatus(status);
+      e.aktiv=aktiv;
+      window.pfZeitEffektAktiviert?.(c.id,e,aktiv);
+      baueEffektliste();aktualisiereAlleAnsichten();
+      d.close();danach?.();
+    }
+    form.onsubmit=event=>{event.preventDefault();aendern(true)};
+    d.addEventListener("close",()=>d.remove(),{once:true});
+    document.body.append(d);d.showModal();
+  }
+  window.pfZauberEffektDialog = (id,danach) => {
+    const z=daten.zauber.find(v=>zauberwirkung(v)?.id===id);
+    if(!z) return false;
+    wirkungDialog(z,null,danach);
+    return true;
+  };
+  function wirkungRune(z,zs,danach){
+    const b=document.createElement("button");b.type="button";
+    const aktiv=!!ladeStatus()[zauberwirkung(z).name];
+    b.setAttribute("aria-label","Zauberwirkung: "+z.name);
+    b.setAttribute("aria-pressed",String(aktiv));
+    b.className="zauberwirkung-rune"+(aktiv?" aktiv":"");
+    if(aktiv){const img=document.createElement("img");img.src="assets/runes/Zauber.png";img.alt="";b.append(img);}
+    b.onclick=()=>wirkungDialog(z,zs,danach);
+    return b;
+  }
+
   function kombiniereDaten(){
     const basis=(basisDaten?.zauber||[]).map(normZauber), aender=readJson(ADMIN_AENDERUNGEN_KEY,{}), benutzer=readJson(BENUTZER_KEY,[]), adminNeu=readJson(ADMIN_NEU_KEY,[]);
     const merged=basis.map(z=>{
@@ -139,7 +1711,10 @@
       if(String(z.beschreibung||"").length>300 && String(override.beschreibung||"").length<300)delete override.beschreibung;
       return normZauber({...z,...override,id:z.id});
     });
-    daten={zauber:[...merged,...benutzer.map(normZauber),...adminNeu.map(z=>normZauber({...z,standard:true}))]};
+    daten={zauber:[...merged,...benutzer.map(normZauber),...adminNeu.map(z=>normZauber({...z,standard:true}))].map(z=>{
+      const wirkung=zauberwirkung(z);
+      return wirkung ? {...z,wirkung} : z;
+    })};
   }
   async function load(){if(basisDaten)return;try{const r=await fetch("data/zauber.json?v=61.18");if(!r.ok)throw new Error();basisDaten=await r.json()}catch{basisDaten={zauber:[]}}kombiniereDaten();}
   // Datenbank benutzt den historischen Klassenschlüssel „Kampfmagier“.
@@ -455,6 +2030,13 @@
       if(x.art==="spontan")renderSlotsSpontan(details.querySelector('summary .zauber-gradstatus-55'),x,g);
       details.querySelector('[data-slot]').onchange=e=>{x.slots[g]=Math.max(0,Math.trunc(Number(e.target.value)||0));x.verbraucht[g]=Math.min(verbraucht(x,g),x.slots[g]);offeneGrade.add(g);save();renderGradInhalte(container,k,x)};
       details.querySelector('[data-only]').onchange=e=>{x.nurGelernt[g]=e.target.checked;offeneGrade.add(g);save();renderGradInhalte(container,k,x)};
+      details.querySelectorAll('[data-zauber-id]').forEach(el=>{
+      const z=daten.zauber.find(v=>String(v.id)===el.dataset.zauberId);
+      if (!zauberwirkung(z)?.boni?.length) return;
+      if (x.art==="spontan" ? !ids(x,g).includes(z.id) : !prepZauberAnzahl(x,z.id)) return;
+      const zs=Math.max(1,Number(x.zs||0)+Number(effektBoni616()["Zauberstufe (ZS)"]||0));
+      el.querySelector(".zauber-eintrag-aktionen-554")?.prepend(wirkungRune(z,zs,()=>renderGradInhalte(container,k,x)));
+    });
       details.querySelectorAll('[data-lern]').forEach(el=>el.onchange=()=>{let a=ids(x,g).slice();a=el.checked?[...new Set([...a,el.dataset.lern])]:a.filter(id=>id!==el.dataset.lern);x.gelernt[g]=a;offeneGrade.add(g);save();renderGradInhalte(container,k,x)});
       details.querySelectorAll('[data-plus]').forEach(el=>el.onclick=()=>{const z=daten.zauber.find(v=>String(v.id)===String(el.dataset.plus));if(!z)return;const meta=metaAnwendung(ch(),z.id).filter(id=>metaErlernt(ch()).includes(id));if(prepHinzufuegen(x,z,g,meta)){offeneGrade.add(g);save();renderGradInhalte(container,k,x)}});
       details.querySelectorAll('[data-minus]').forEach(el=>el.onclick=()=>{if(prepEntfernen(x,el.dataset.minus)){offeneGrade.add(g);save();renderGradInhalte(container,k,x)}});
@@ -468,11 +2050,26 @@
   }
   function oeffneZauberEditor(z,k,x,standard){
     stelleEditorBereit();const d=document.getElementById('zauberDialog554');editorId=z?.id||null;editorStandard=!!standard;document.getElementById('zauberDialogTitel554').textContent=z?'Zauber bearbeiten':'Neuen Zauber anlegen';
+    d.querySelector("#zauberWirkungEditor")?.parentElement.remove();
+    const wirkung=document.createElement("textarea");
+    wirkung.id="zauberWirkungEditor";wirkung.rows=10;
+    wirkung.value=z?.wirkung?JSON.stringify(z.wirkung,null,2):"";
+    const wirkungLabel=document.createElement("label");
+    wirkungLabel.append("Wirkung auf Charakterwerte (JSON)",wirkung);
+    d.querySelector("form").insertBefore(wirkungLabel,d.querySelector(".dialog-aktionen"));
     const set=(id,v)=>document.getElementById(id).value=v??'';set('zauberName554',z?.name);set('zauberSchule554',z?.schule);set('zauberRegelwerk554',z?.regelwerk);set('zauberSeite554',z?.seite);set('zauberZeit554',z?.zeitaufwand);set('zauberKomponenten554',z?.komponenten);set('zauberReichweite554',z?.reichweite);set('zauberZiel554',z?.ziel);set('zauberDauer554',z?.dauer);set('zauberRw554',z?.rettungswurf);set('zauberZr559',z?.zauberresistenz===true?'Ja':z?.zauberresistenz===false?'Nein':z?.zauberresistenz);set('zauberBeschreibung554',z?.beschreibung);
     const ce=document.getElementById('zauberKlassenEditor554');ce.innerHTML='';[...ZAUBERKLASSEN].sort((a,b)=>a.localeCompare(b,'de')).forEach(name=>{const val=z?.klassen?.[zauberKlassenKey(name)],row=document.createElement('label');row.innerHTML=`<span>${esc(name)}</span><input type="number" min="0" max="9" data-editor-klasse="${esc(name)}" placeholder="–" value="${val===undefined?'':Number(val)}">`;ce.append(row)});d.showModal();
   }
   function editorDaten(){const klassen={};document.querySelectorAll('[data-editor-klasse]').forEach(i=>{if(i.value!=="")klassen[zauberKlassenKey(i.dataset.editorKlasse)]=Math.max(0,Math.min(9,Number(i.value)||0))});return normZauber({id:editorId||undefined,name:document.getElementById('zauberName554').value,schule:document.getElementById('zauberSchule554').value,regelwerk:document.getElementById('zauberRegelwerk554').value,seite:document.getElementById('zauberSeite554').value,zeitaufwand:document.getElementById('zauberZeit554').value,komponenten:document.getElementById('zauberKomponenten554').value,reichweite:document.getElementById('zauberReichweite554').value,ziel:document.getElementById('zauberZiel554').value,dauer:document.getElementById('zauberDauer554').value,rettungswurf:document.getElementById('zauberRw554').value,zauberresistenz:(()=>{const v=document.getElementById('zauberZr559').value.trim();return /^ja$/i.test(v)?true:/^nein$/i.test(v)?false:v})(),beschreibung:document.getElementById('zauberBeschreibung554').value,klassen});}
-  function speichereZauberEditor(){let z=editorDaten();if(editorId){const old=(daten.zauber||[]).find(v=>String(v.id)===String(editorId));if(old)z={...old,...z,id:old.id};}if(!z.name){document.getElementById('zauberName554').focus();return}if(editorId){const basis=(basisDaten?.zauber||[]).some(v=>String(v.id)===String(editorId));if(basis){if(!adminAktiv()){alert('Standardzauber können nur im entsperrten Admin-Modus geändert werden.');return}const o=readJson(ADMIN_AENDERUNGEN_KEY,{});o[editorId]=z;writeJson(ADMIN_AENDERUNGEN_KEY,o)}else{for(const key of [BENUTZER_KEY,ADMIN_NEU_KEY]){const a=readJson(key,[]),idx=a.findIndex(v=>String(v.id)===String(editorId));if(idx>=0){a[idx]=z;writeJson(key,a);break}}}}else{const key=adminAktiv()?ADMIN_NEU_KEY:BENUTZER_KEY,a=readJson(key,[]);a.push(z);writeJson(key,a)}kombiniereDaten();document.getElementById('zauberDialog554').close();render();}
+  async function speichereZauberEditor(){let z=editorDaten();if(editorId){const old=(daten.zauber||[]).find(v=>String(v.id)===String(editorId));if(old)z={...old,...z,id:old.id};}if(!z.name){document.getElementById('zauberName554').focus();return}
+    try {
+      const roh=document.getElementById("zauberWirkungEditor").value.trim();
+      const aktuell=editorId?daten.zauber.find(v=>v.id===editorId):null;
+      const w=roh?JSON.parse(roh):null;
+      if(w && (!Array.isArray(w.boni) || !w.boni.length || w.boni.some(b=>!b?.ziel || !b?.bonusart || !Number.isFinite(b.wert)))) throw Error("Boni mit Ziel, Bonusart und Zahlenwert angeben.");
+      z.wirkung=w?{...w,id:aktuell?.wirkung?.id || "zauberwirkung-"+z.id,name:aktuell?.wirkung?.name || z.name,kategorie:"Zauber",aktiv:false}:null;
+    } catch (e) {alert(e.message);return;}
+    if(editorId){const basis=(basisDaten?.zauber||[]).some(v=>String(v.id)===String(editorId));if(basis){if(!adminAktiv()){alert('Standardzauber können nur im entsperrten Admin-Modus geändert werden.');return}const o=readJson(ADMIN_AENDERUNGEN_KEY,{});o[editorId]=z;writeJson(ADMIN_AENDERUNGEN_KEY,o)}else{for(const key of [BENUTZER_KEY,ADMIN_NEU_KEY]){const a=readJson(key,[]),idx=a.findIndex(v=>String(v.id)===String(editorId));if(idx>=0){a[idx]=z;writeJson(key,a);break}}}}else{const key=adminAktiv()?ADMIN_NEU_KEY:BENUTZER_KEY,a=readJson(key,[]);a.push(z);writeJson(key,a)}kombiniereDaten();await ladeEffekte();document.getElementById('zauberDialog554').close();render();}
 
   // Unabhängiges Zauberlexikon: alle Datenbankzauber, auch ohne Zauberklasse.
   function zauberLexikon(ziel=root){
@@ -492,6 +2089,7 @@
   function oeffneZauberPergament(z){
     let dialog=document.getElementById('zauberPergament600');if(!dialog){dialog=document.createElement('dialog');dialog.id='zauberPergament600';dialog.className='zauber-pergament-600';dialog.innerHTML='<div class="zauber-pergament-inhalt-600"><button type="button" class="zauber-pergament-schliessen-600" aria-label="Schließen">✕</button><div id="zauberPergamentText600"></div></div>';document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();dialog.onclick=e=>{if(e.target===dialog)dialog.close()}}
     const el=dialog.querySelector('#zauberPergamentText600');el.replaceChildren();const heading=document.createElement('h2');heading.textContent=z.name;el.append(heading);
+    if(ch() && zauberwirkung(z)?.boni?.length) el.append(wirkungRune(z,null,()=>oeffneZauberPergament(z)));
     if(z.name_en){const sub=document.createElement('p');sub.className='zauber-pergament-englisch-600';sub.textContent=z.name_en;el.append(sub)}
     const fields=[['Quelle',quellenText(z)],['Schule',z.schule],['Zaubergrad / Klassen',Object.entries(z.klassen||{}).map(([k,g])=>k+' '+g).join(' · ')],['Zeitaufwand',zeitText(z.zeitaufwand)],['Komponenten',komponentenText(z.komponenten)],['Reichweite',z.reichweite],['Wirkungsbereich',massangabenText(z.wirkungsbereich)],['Ziel',massangabenText(z.ziel)],['Wirkungsdauer',z.dauer],['Rettungswurf',z.rettungswurf],['Zauberresistenz',z.zauberresistenz===true?'Ja':z.zauberresistenz===false?'Nein':z.zauberresistenz]];
     const dl=document.createElement('dl');for(const [key,value] of fields){if(value===undefined||value===null||value==='')continue;const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=key;dd.textContent=String(value);dl.append(dt,dd)}el.append(dl);
@@ -502,7 +2100,11 @@
     const basis=basisDaten&&typeof basisDaten==='object'?basisDaten:{};
     const aender=readJson(ADMIN_AENDERUNGEN_KEY,{}),neu=readJson(ADMIN_NEU_KEY,[]);
     // Nur Basiszauber und Admin-Ergänzungen: private Benutzerzauber bleiben privat.
-    const result=(basis.zauber||[]).map(z=>aender[z.id]?{...z,...aender[z.id],id:z.id}:z);
+        const result=(basis.zauber||[]).map(z=>{
+      const datensatz=aender[z.id]?{...z,...aender[z.id],id:z.id}:z;
+      const wirkung=zauberwirkung(datensatz);
+      return wirkung?{...datensatz,wirkung}:datensatz;
+    });
     const ids=new Set(result.map(z=>String(z.id)));
     for(const z of neu){if(ids.has(String(z.id)))continue;result.push({...z,standard:true});ids.add(String(z.id))}
     const payload={...basis,anzahl:result.length,zauber:result};

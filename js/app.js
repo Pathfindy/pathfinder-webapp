@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.13";
+const APP_VERSION="0.62.14";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -1545,7 +1545,10 @@ async function ladeEffekte(){
      `data/effekte.json?v=${encodeURIComponent(APP_VERSION)}`,
      {cache:"default"}
    );
-   const standardEffekte=await antwort.json();
+   const bisherige=await antwort.json();
+   const zauber=await window.pfZauberEffekte?.();
+   const standardEffekte=[...bisherige.filter(e=>e.kategorie!=="Zauber"),...(zauber||[])];
+   const zauberIds=new Set((zauber||[]).map(e=>String(e.id)));
    const status=ladeStatus();
 
    // Reihenfolge der Priorität:
@@ -1557,7 +1560,7 @@ async function ladeEffekte(){
      standardEffekte
        .map(effekt=>normalisiereEffekt({...effekt,standard:true}))
        .filter(effekt=>!istEntfallenerGabEffekt(effekt) && !geloeschteStandardIds.has(String(effekt.id)))
-       .map(effekt=>angewendeterStandardEffekt(effekt))
+       .map(effekt=>zauberIds.has(String(effekt.id))?effekt:angewendeterStandardEffekt(effekt))
    );
 
    const neueStandardEffekte=entferneDuplikateGegenBasis31(
@@ -2013,6 +2016,10 @@ function baueEffektliste(){
       if(effekt.sonderlogik==="kampfmagus-waffenverstaerkung" && !setzeKampfmagusWaffenEffekt(effekt,cb.checked)){
         cb.checked=!cb.checked;return;
       }
+      if (cb.checked && effekt.kategorie==="Zauber" && window.pfZauberEffektDialog?.(effekt.id,baueEffektliste)) {
+        cb.checked=false;
+        return;
+      }
       status[effekt.name]=cb.checked;
       if(typeof window.pfZeitEffektAktiviert==="function")window.pfZeitEffektAktiviert(aktiverCharakterId,effekt,cb.checked);
       speichereStatus(status);
@@ -2026,7 +2033,24 @@ function baueEffektliste(){
 
    const info=document.createElement("div");
    info.className="effekt-info";
-   info.innerHTML=`<div class="effekt-name">${effekt.name}</div><div class="effekt-kategorie">${effekt.kategorie}</div>`;
+   for(const [klasse,text] of [["effekt-name",effekt.name],["effekt-kategorie",effekt.kategorie]]){
+     const zeile=document.createElement("div");
+     zeile.className=klasse;
+     zeile.textContent=text;
+     info.append(zeile);
+   }
+   if(effekt.kategorie==="Zauber" && effekt.aktiv){
+     const zs=effektStufeFuerCharakter(effekt.id);
+     if(zs){
+       const infoZS=document.createElement("small");
+       infoZS.textContent="ZS "+zs;
+       info.append(infoZS);
+     }
+     const aendern=document.createElement("button");
+     aendern.type="button";aendern.textContent="Wirkung ändern";
+     aendern.onclick=()=>window.pfZauberEffektDialog?.(effekt.id,baueEffektliste);
+     info.append(aendern);
+   }
 
    // Commit 41.4: Sondereinstellungen direkt im Effektbanner anzeigen.
    rendereSonderoptionenFuerEffekt(effekt,info);
@@ -2178,7 +2202,7 @@ function baueEffektliste(){
      info.appendChild(zuweisung);
    }
 
-   const darfBearbeiten=!effekt.standard || istAdminEntsperrt();
+   const darfBearbeiten=effekt.kategorie!=="Zauber" && (!effekt.standard || istAdminEntsperrt());
    if(darfBearbeiten){
       const aktionen=document.createElement("div");
       aktionen.className="effekt-aktionen";
@@ -2804,7 +2828,7 @@ function bereiteStandardEffektFuerExportVor(effekt){
 
 function erstelleZusammengefuehrteStandardDatenbank(){
  return effekte
-   .filter(effekt=>effekt.standard)
+   .filter(effekt=>effekt.standard && effekt.kategorie!=="Zauber")
    .map(bereiteStandardEffektFuerExportVor)
    .sort((a,b)=>a.name.localeCompare(b.name,"de"));
 }
@@ -2993,7 +3017,7 @@ if(document.readyState==="loading"){
   initialisiereApp();
 }
 
-ladeEffekte().then(()=>{
-  requestAnimationFrame(()=>aktualisiereAlleAnsichten());
-});
+document.addEventListener("DOMContentLoaded",()=>{
+  ladeEffekte().then(()=>requestAnimationFrame(()=>aktualisiereAlleAnsichten()));
+},{once:true});
 
