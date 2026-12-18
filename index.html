@@ -63,13 +63,14 @@
 <link rel="stylesheet" href="css/patch-0616.css?v=61.18">
 <link rel="stylesheet" href="css/patch-0618.css?v=61.18">
 <link rel="stylesheet" href="css/patch-06119.css?v=61.19">
+<style>.zauberwirkung-rune{width:2.4rem;height:2.4rem;border-radius:50%;background:#523629;border:1px solid #7d5032;padding:3px;vertical-align:middle}.zauberwirkung-rune.aktiv{box-shadow:0 0 .65rem #f7a940}.zauberwirkung-rune img{max-width:100%;max-height:100%}#zauberWirkungDialog form{display:grid;gap:.5rem}</style>
 </head>
 
 <body>
 
 <header>
 
-    <h1>Das azlantische Helferlein <small class="app-version">v0.62.13</small></h1>
+    <h1>Das azlantische Helferlein <small class="app-version">v0.62.14</small></h1>
 
 </header>
 
@@ -454,13 +455,13 @@
 </main>
 <script>document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("btnZauberExport616");if(b)b.addEventListener("click",()=>{if(typeof window.pfZauberDatenExport616==="function")window.pfZauberDatenExport616();else alert("Zauberdatenbank wird noch geladen.")})});</script>
 
-<script src="js/app.js?v=62.13"></script>
+<script src="js/app.js?v=62.14"></script>
 <script src="js/munition.js?v=62.03"></script>
 <script src="js/charakterwerte.js?v=62.08"></script>
 <script src="js/leben.js?v=53"></script>
 <script src="js/vermoegen.js?v=42.1"></script>
 <script src="js/filter.js"></script>
-<script src="js/berechnung.js?v=62.05"></script>
+<script src="js/berechnung.js?v=62.14"></script>
 <script src="js/ausruestungsboni.js?v=61.49"></script>
 <script src="js/makros.js"></script>
 <script src="js/speicher.js"></script>
@@ -485,7 +486,7 @@
 <option>Sonstige</option>
 <option>Talente</option>
 <option>Volksmerkmale</option>
-<option>Zauber</option>
+
 <option>Zustände</option>
 </select></label><br><br>
 <div class="effekt-editor-optionen">
@@ -556,7 +557,7 @@ Stufenabhängigen Wert verwenden
 
 <script src="js/commit50.js?v=50.4"></script>
 <script src="js/zeit.js?v=61.10"></script>
-<script src="js/zauber.js?v=62.05"></script>
+<script src="js/zauber.js?v=62.14"></script>
 <script src="js/rune-actions.js?v=57.1"></script>
 <script src="js/zaubergegenstaende.js?v=62.00"></script>
 <script src="js/zauberpreise59.js?v=62.00"></script>
