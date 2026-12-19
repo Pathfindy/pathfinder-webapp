@@ -73,7 +73,7 @@
         aktiv: !!eintrag.aktiv,
         reduktion,
         reduktionFrei,
-        volksvorschlagIgnoriert: eintrag.volksvorschlagIgnoriert===true,
+        volksresistenzAus: eintrag.volksresistenzAus===true,
         schaden: "",
         notiz: typeof eintrag.notiz === "string" ? eintrag.notiz : ""
       };
@@ -150,7 +150,7 @@
   function widerstandMitVolksvorschlag(charakter,typ) {
     const daten=charakter.energieWiderstand?.[typ];
     const wert=volksResistenz(charakter,typ);
-    if(wert && daten && !daten.volksvorschlagIgnoriert && daten.reduktionFrei==="" && !daten.reduktion)
+    if(wert && daten && daten.reduktionFrei==="")
       return {...daten,reduktionFrei:wert,volksvorschlag:true};
     return daten;
   }
@@ -220,7 +220,10 @@
     const eingabe = ganzeZahl(schaden, 0, 9999);
 
     // 1. Aktiver Widerstand desselben Energietyps.
-    const widerstand = effektiveEnergieReduktion(widerstandMitVolksvorschlag(charakter,typ));
+    const daten=charakter.energieWiderstand?.[typ];
+    const volk=daten?.volksresistenzAus ? 0 : volksResistenz(charakter,typ);
+    const widerstand=Math.max(volk,effektiveEnergieReduktion(daten),
+      daten?.aktiv && volk ? ganzeZahl(daten.reduktion,0,9999) : 0);
     const nachWiderstand = Math.max(0, eingabe - widerstand);
 
     // 2. Aktiver Schutz vor Energien desselben Energietyps.
@@ -320,10 +323,12 @@
 
       const aktiv = document.createElement("input");
       aktiv.type = "checkbox";
-      aktiv.checked = daten.aktiv;
+      const volkswert=volksResistenz(charakter,typ);
+      aktiv.checked = daten.aktiv || (volkswert>0 && !daten.volksresistenzAus);
       aktiv.setAttribute("aria-label", `${typ}: Energiewiderstand aktiv`);
       aktiv.addEventListener("change", () => {
         daten.aktiv = aktiv.checked;
+        if(volkswert)daten.volksresistenzAus=!aktiv.checked;
         markiere();
         speichereCharaktere();
       });
@@ -341,20 +346,31 @@
       );
       reduktion.addEventListener("change", () => {
         daten.reduktion = Number(reduktion.value);
+        if(aktiv.checked)daten.aktiv=true;
         reduktionFrei.value=widerstandMitVolksvorschlag(charakter,typ).reduktionFrei;
         markiere();
         speichereCharaktere();
       });
 
       const vorgeschlagen=widerstandMitVolksvorschlag(charakter,typ);
-      const markiere=()=>aktualisiereReduktionsMarkierung(reduktion,reduktionFrei,widerstandMitVolksvorschlag(charakter,typ));
+      const markiere=()=>{
+        if(!volkswert){
+          aktualisiereReduktionsMarkierung(reduktion,reduktionFrei,daten);
+          return;
+        }
+        const volk=daten.volksresistenzAus?0:volkswert;
+        const frei=Math.max(volk,daten.aktiv?Number(daten.reduktionFrei)||0:0);
+        const auswahl=daten.aktiv?Number(daten.reduktion)||0:0;
+        reduktion.classList.toggle("energie-wert-aktiv",auswahl>frei);
+        reduktionFrei.classList.toggle("energie-wert-aktiv",frei>0 && frei>=auswahl);
+      };
       const reduktionFrei = zahlenfeld(`${typ}: freie Schadensreduzierung`);
       reduktionFrei.className = "energie-reduktion-frei";
       reduktionFrei.placeholder = "frei";
       reduktionFrei.value =
         vorgeschlagen.reduktionFrei === "" ? "" : String(vorgeschlagen.reduktionFrei);
       reduktionFrei.addEventListener("input", () => {
-        daten.volksvorschlagIgnoriert=true;
+        if(aktiv.checked)daten.aktiv=true;
         daten.reduktionFrei =
           reduktionFrei.value === ""
             ? ""
@@ -371,8 +387,7 @@
         speichereCharaktere();
       });
 
-      const volkswert=volksResistenz(charakter,typ);
-      if(vorgeschlagen.volksvorschlag)name.append(document.createTextNode(" · Volk "+volkswert));
+      if(volkswert)name.append(document.createTextNode(" · Volk "+volkswert));
       zeile.append(aktiv, name, reduktionFeld, notiz);
       widerstehenListe.appendChild(zeile);
     });

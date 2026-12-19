@@ -1804,12 +1804,66 @@
     Ninja:["Ki-Vorrat"],Raufbold:["Kampfflexibilität"],Mentalist:["Mentalmagie / Disziplinfähigkeiten"],
     Medium:["Geisterfähigkeiten"],Okkultist:["Mentalfokus"],Kinetiker:["Elementare Fähigkeiten"]
   };
+  const VOLKSFAEHIGKEITEN={
+    Gnom:["Tanzende Lichter","Geisterhaftes Geräusch","Zaubertrick","Mit Tieren sprechen"],
+    Aasimar:["Tageslicht"],
+    Drow:["Tanzende Lichter","Dunkelheit","Feenfeuer"],
+    Tiefling:["Dunkelheit"],
+    Katzenvolk:["Katzenglück"],
+    "Halb-Ork":["Orkische Wildheit"]
+  };
+
+  function renderVolksfaehigkeiten(c,inhalt,namen){
+    const gruppe=document.createElement("section");
+    gruppe.className="pf-faehigkeiten-klasse";
+    const titel=document.createElement("h4");
+    titel.textContent="Volksfähigkeiten · "+c.volk;
+    gruppe.append(titel);
+    if(c.volk==="Gnom" && attributAktuellerWert(c,"CH")<11){
+      const hinweis=document.createElement("p");
+      hinweis.textContent="Zauberähnliche Volksfähigkeiten erfordern Charisma 11.";
+      gruppe.append(hinweis);
+      inhalt.append(gruppe);
+      return;
+    }
+    const stand=c.volksFaehigkeiten || (c.volksFaehigkeiten={});
+    const verbraucht=stand[c.volk] || (stand[c.volk]={});
+    for(const name of namen){
+      const zeile=document.createElement("div");
+      zeile.className="pf-faehigkeit-zeile";
+      const label=document.createElement("label");
+      const check=document.createElement("input");
+      check.type="checkbox";
+      check.checked=verbraucht[name]===true;
+      check.setAttribute("aria-label",name+" verbraucht");
+      const status=document.createTextNode(check.checked?" · verbraucht (1/Tag)":" · verfügbar (1/Tag)");
+      check.onchange=()=>{
+        const vorher=verbraucht[name];
+        verbraucht[name]=check.checked;
+        if(!speichereCharaktere()){verbraucht[name]=vorher;check.checked=vorher===true;}
+        status.textContent=check.checked?" · verbraucht (1/Tag)":" · verfügbar (1/Tag)";
+      };
+      label.append(check," "+name,status);
+      zeile.append(label);gruppe.append(zeile);
+    }
+    const reset=document.createElement("button");
+    reset.type="button";reset.textContent="Volksfähigkeiten für neuen Tag auffrischen";
+    reset.onclick=()=>{
+      stand[c.volk]={};
+      if(!speichereCharaktere())stand[c.volk]=verbraucht;
+      render();
+    };
+    gruppe.append(reset);
+    inhalt.append(gruppe);
+  }
+
   function renderKlassenFaehigkeiten(c){
     const klassen=Array.isArray(c.klassen)?c.klassen.filter(k=>k&&k.name&&Number(k.stufe||0)>0):[];
-    if(!klassen.length)return;
+    const volksnamen=Object.hasOwn(VOLKSFAEHIGKEITEN,c.volk)?VOLKSFAEHIGKEITEN[c.volk]:[];
+    if(!klassen.length && !volksnamen.length)return;
     c.klassenFaehigkeiten=c.klassenFaehigkeiten&&typeof c.klassenFaehigkeiten==='object'?c.klassenFaehigkeiten:{};
     const sek=document.createElement('section');sek.className='zauber-karte-55 pf-faehigkeiten-615';
-    sek.innerHTML=`<div class="zauber-metamagie-kopf-5512 pf-ressourcen-kopf-618"><strong>Klassenfähigkeiten</strong><span></span><button type="button" class="zauber-toggle-5512" data-faehigkeiten-toggle aria-expanded="${faehigkeitenOffen}" aria-label="Klassenfähigkeiten ${faehigkeitenOffen?'zuklappen':'aufklappen'}">${faehigkeitenOffen?'▴':'▾'}</button></div>`;
+    sek.innerHTML=`<div class="zauber-metamagie-kopf-5512 pf-ressourcen-kopf-618"><strong>Klassenfähigkeiten${volksnamen.length?' + Volksfähigkeiten':''}</strong><span></span><button type="button" class="zauber-toggle-5512" data-faehigkeiten-toggle aria-expanded="${faehigkeitenOffen}" aria-label="Klassenfähigkeiten ${faehigkeitenOffen?'zuklappen':'aufklappen'}">${faehigkeitenOffen?'▴':'▾'}</button></div>`;
     const inhalt=document.createElement('div');inhalt.className='pf-aufklapp-inhalt-616';inhalt.hidden=!faehigkeitenOffen;sek.append(inhalt);
     for(const k of klassen){
       const key=k.name,st=c.klassenFaehigkeiten[key]||(c.klassenFaehigkeiten[key]={eintraege:[],initialisiert:false});
@@ -1830,6 +1884,7 @@
       });
       const add=document.createElement('button');add.type='button';add.className='pf-faehigkeit-add';add.textContent='+ Fähigkeit hinzufügen';add.onclick=()=>{st.eintraege.push({name:'Neue Fähigkeit',max:0,verbraucht:0});save();render()};wrap.append(add);inhalt.append(wrap);
     }
+    if(volksnamen.length)renderVolksfaehigkeiten(c,inhalt,volksnamen);
     root.append(sek);
     sek.querySelector('[data-faehigkeiten-toggle]').onclick=()=>{faehigkeitenOffen=!faehigkeitenOffen;render()};
   }
@@ -2115,7 +2170,7 @@
   async function render(){await load();root.innerHTML='';const c=ch();if(!c){zauberLexikon();return}const klassen=zauberKlassen(c);if(!klassen.length){renderKlassenFaehigkeiten(c);zauberLexikon();save();return}if(!klassen.some(k=>k.name===klasseAktiv))klasseAktiv=klassen[0].name;renderKlassen(c,klassen);const k=klassen.find(k=>k.name===klasseAktiv),x=config(c,k.name);renderFokus(k,x);renderArkanerVorrat(k,x);renderKlassenFaehigkeiten(c);renderMetamagie(c);renderWerte(c,k,x);renderBonus(k,x);renderGradListen(k,x);save();}
 
   // Zauberdaten sind Teil des Charakterobjekts und müssen Import/Export-Normalisierung überleben.
-  if(typeof normalisiereCharakter==="function"&&!normalisiereCharakter.__zauber5510){const altNormalisiere=normalisiereCharakter;const neu=function(charakter={}){const basis=altNormalisiere(charakter);return {...basis,zauberklassen:charakter.zauberklassen&&typeof charakter.zauberklassen==="object"?charakter.zauberklassen:(basis.zauberklassen||{}),metamagieErlernt:Array.isArray(charakter.metamagieErlernt)?charakter.metamagieErlernt:(basis.metamagieErlernt||[]),zauberMetamagie:charakter.zauberMetamagie&&typeof charakter.zauberMetamagie==="object"?charakter.zauberMetamagie:(basis.zauberMetamagie||{})}};neu.__zauber5510=true;normalisiereCharakter=neu;}
+  if(typeof normalisiereCharakter==="function"&&!normalisiereCharakter.__zauber5510){const altNormalisiere=normalisiereCharakter;const neu=function(charakter={}){const basis=altNormalisiere(charakter);return {...basis,volksFaehigkeiten:charakter.volksFaehigkeiten && typeof charakter.volksFaehigkeiten==="object" && !Array.isArray(charakter.volksFaehigkeiten)?charakter.volksFaehigkeiten:{},zauberklassen:charakter.zauberklassen&&typeof charakter.zauberklassen==="object"?charakter.zauberklassen:(basis.zauberklassen||{}),metamagieErlernt:Array.isArray(charakter.metamagieErlernt)?charakter.metamagieErlernt:(basis.metamagieErlernt||[]),zauberMetamagie:charakter.zauberMetamagie&&typeof charakter.zauberMetamagie==="object"?charakter.zauberMetamagie:(basis.zauberMetamagie||{})}};neu.__zauber5510=true;normalisiereCharakter=neu;}
 
   const oldShow=zeigeSeite;zeigeSeite=function(name){oldShow(name);if(name==='zauber')render()};btn.onclick=()=>zeigeSeite('zauber');
   if(typeof waehleCharakter==='function'){const old=waehleCharakter;waehleCharakter=function(id){const r=old(id);if(r&&page.style.display!=='none')render();return r}}
