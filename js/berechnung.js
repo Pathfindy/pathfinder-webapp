@@ -170,10 +170,13 @@ function sammleAktiveBoni(effektListe = []) {
       typeof aktiverCharakter === 'function' &&
       (typeof charakterSpeicherBereit === 'undefined' || charakterSpeicherBereit)
         ? window.PF_AUSR.effekteFuerCharakter(aktiverCharakter()) : [];
+    const charakter=istGlobaleListe && typeof aktiverCharakter==="function" ? aktiverCharakter() : null;
+    const rassenboni=charakter && typeof volksboni==="function" ? volksboni(charakter) : [];
     const alleEffekte = effektListe.concat(ausruestungsEffekte);
 
     return alleEffekte
         .filter(effekt => effekt && effekt.aktiv &&
+            (!charakter || typeof istAutomatischesAltesVolksmerkmal!=="function" || !istAutomatischesAltesVolksmerkmal(effekt,charakter)) &&
             (typeof istEntfallenerGabEffekt !== "function" || !istEntfallenerGabEffekt(effekt)))
         .flatMap(effekt => {
             if (!Array.isArray(effekt.boni)) return [];
@@ -203,7 +206,8 @@ function sammleAktiveBoni(effektListe = []) {
                 };
             });
         })
-        .filter(bonus => bonus.ziel && bonus.wert !== 0);
+        .filter(bonus => bonus.ziel && bonus.wert !== 0)
+        .concat(rassenboni);
 }
 
 const ANGRIFFSGEBUNDENE_ZIELE = new Set([

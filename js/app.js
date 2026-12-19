@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.15";
+const APP_VERSION="0.62.16";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -173,6 +173,72 @@ function normalisiereAttribute(attribute){
  return ergebnis;
 }
 
+const PF_VOLKSMERKMALE={
+ "Mensch": {frei:true, tempo:9, hinweis:"Bonustalent und zusätzlicher Fertigkeitsrang pro Stufe."},
+ "Elf": {attribute:{GE:2,IN:2,KO:-2}, tempo:9, boni:[["RW-Verzauberung",2],["ZR überwinden",2]],
+   hinweis:"Immun gegen magischen Schlaf. Dämmersicht. +2 Wahrnehmung; +2 Zauberkunde zum Identifizieren von Gegenständen."},
+ "Zwerg": {attribute:{KO:2,WE:2,CH:-2}, tempo:6, boni:[["RW-Gift",2]],
+   hinweis:"Dunkelsicht. Abgehärtet: +2 gegen Zauber und zauberähnliche Fähigkeiten. Stabilität: +4 KMV gegen Ansturm und Zu-Fall-Bringen am Boden. +2 Wahrnehmung für ungewöhnliches Mauerwerk. Rüstung und Last senken das Grundtempo nicht."},
+ "Gnom": {attribute:{KO:2,CH:2,ST:-2}, klein:true, tempo:6,
+   hinweis:"Dämmersicht. +2 RW gegen Illusionen, +1 SG eigener Illusionen, +2 Wahrnehmung und auf ein Handwerk oder einen Beruf. Zauberähnliche Fähigkeiten abhängig von CH."},
+ "Halbelf": {frei:true, tempo:9, boni:[["RW-Verzauberung",2]],
+   hinweis:"Immun gegen magischen Schlaf. Dämmersicht. +2 Wahrnehmung und Fertigkeitsfokus. Zwei bevorzugte Klassen."},
+ "Halb-Ork": {frei:true, tempo:9,
+   hinweis:"Dunkelsicht. +2 Einschüchtern. Orkische Wildheit einmal pro Tag."},
+ "Halbling": {attribute:{GE:2,CH:2,ST:-2}, klein:true, tempo:6,
+   boni:[["RW-Reflex",1,"Namenlos","Halblingsglück"],["RW-Wille",1,"Namenlos","Halblingsglück"],
+     ["RW-Zähigkeit",1,"Namenlos","Halblingsglück"],["RW-Furcht",2,"Volksbonus","Furchtlos"]],
+   hinweis:"+2 Wahrnehmung, Akrobatik und Klettern."},
+ "Aasimar": {attribute:{WE:2,CH:2}, tempo:9, resistenz:{Säure:5,Kälte:5,Elektro:5},
+   hinweis:"Dunkelsicht. +2 Diplomatie und Wahrnehmung. Tageslicht einmal pro Tag."},
+ "Drow": {attribute:{GE:2,CH:2,KO:-2}, tempo:9, boni:[["RW-Verzauberung",2]],
+   hinweis:"Immun gegen magischen Schlaf. Dunkelsicht, Lichtblindheit. Zauberähnliche Fähigkeiten einmal pro Tag."},
+ "Katzenvolk": {attribute:{GE:2,CH:2,WE:-2}, tempo:9,
+   hinweis:"Dämmersicht. +2 Heimlichkeit, Wahrnehmung und Überlebenskunst. Katzenglück einmal pro Tag für einen Reflexwurf."},
+ "Rattenvolk": {attribute:{GE:2,IN:2,ST:-2}, klein:true, tempo:6,
+   hinweis:"Dunkelsicht. +2 Magischen Gegenstand benutzen, Wahrnehmung und Handwerk (Alchemie). Schwärmen ist positionsabhängig."},
+ "Tiefling": {attribute:{GE:2,IN:2,CH:-2}, tempo:9, resistenz:{Feuer:5,Kälte:5,Elektro:5},
+   hinweis:"Dunkelsicht. +2 Bluffen und Heimlichkeit. Dunkelheit einmal pro Tag."}
+};
+function volksprofil(charakter) {
+ return Object.hasOwn(PF_VOLKSMERKMALE,charakter?.volk) ? PF_VOLKSMERKMALE[charakter.volk] : null;
+}
+function volksResistenz(charakter,typ){
+ return volksprofil(charakter)?.resistenz?.[typ] ?? 0;
+}
+function volksboni(charakter){
+ const profil=volksprofil(charakter);
+ if(!profil) return [];
+ const boni=[...(profil.boni||[])];
+ if(charakter.volk==="Zwerg" && charakter.volksRwZauber){
+   for(const ziel of ["RW-Reflex","RW-Wille","RW-Zähigkeit"]) boni.push([ziel,2,"Volksbonus","Abgehärtet"]);
+ }
+ return boni.map(([ziel,wert,bonusart="Volksbonus",effektName=charakter.volk])=>({ziel,wert,bonusart,effektName,angriffZuweisbar:false}));
+}
+function istAutomatischesAltesVolksmerkmal(effekt,charakter) {
+ if(!volksprofil(charakter) || effekt?.kategorie!=="Volksmerkmale") return false;
+ return /Halblingsglück|Elfische Immunität|Abgehärtet/i.test(effekt.name||"");
+}
+function setzeCharakterVolk(id,daten){
+ const charakter=findeCharakter(id);
+ if(!charakter)return false;
+ const alt={volk:charakter.volk,volksattribute:charakter.volksattribute,volksattribut:charakter.volksattribut,
+   volksRwZauber:charakter.volksRwZauber,groesse:charakter.groesse};
+ if(Object.hasOwn(daten,"volk")){
+   charakter.volk=Object.hasOwn(PF_VOLKSMERKMALE,daten.volk)?daten.volk:"";
+   charakter.volksRwZauber=false;
+   if(charakter.volk)charakter.groesse=volksprofil(charakter).klein?"Klein":"Mittelgroß";
+ }
+ if(Object.hasOwn(daten,"volksattribute"))charakter.volksattribute=daten.volksattribute===true;
+ if(daten.volksattribut==="" || PF_ATTRIBUTE.includes(daten.volksattribut))charakter.volksattribut=daten.volksattribut;
+ if(Object.hasOwn(daten,"volksRwZauber"))charakter.volksRwZauber=daten.volksRwZauber===true;
+ if(!speichereCharaktere()){Object.assign(charakter,alt);return false;}
+ if(id===aktiverCharakterId)baueEffektliste();
+ aktualisiereAlleAnsichten();
+ window.rendereKampagnenBaum?.();
+ return true;
+}
+
 function attributGrundwert(charakter,key){
  const attribute=normalisiereAttribute(charakter?.attribute);
  return attribute[key] ?? 10;
@@ -183,7 +249,11 @@ function attributBonusZiel(key){
 }
 
 function attributAktuellerWert(charakter,key){
- const grund=attributGrundwert(charakter,key);
+ const profil=volksprofil(charakter);
+ const anpassung=charakter?.volksattribute===true
+   ? (profil?.attribute?.[key] ?? (profil?.frei && charakter.volksattribut===key ? 2 : 0))
+   : 0;
+ const grund=attributGrundwert(charakter,key)+anpassung;
  if(typeof berechneBonusErgebnis!=="function") return grund;
  const ergebnis=berechneBonusErgebnis(typeof effekte!=="undefined"?effekte:[]);
  return grund + Number(ergebnis[attributBonusZiel(key)]||0);
@@ -225,6 +295,10 @@ function normalisiereCharakter(charakter={}){
    klassen:normalisiereKlassen(charakter.klassen),
    attribute:normalisiereAttribute(charakter.attribute),
    groesse:normalisiereGroesse(charakter.groesse),
+   volk:Object.hasOwn(PF_VOLKSMERKMALE,charakter.volk)?charakter.volk:"",
+   volksattribute:charakter.volksattribute===true,
+   volksattribut:PF_ATTRIBUTE.includes(charakter.volksattribut)?charakter.volksattribut:"",
+   volksRwZauber:charakter.volksRwZauber===true,
    gab:Number.isFinite(Number(charakter.gab))
      ?Math.max(0,Math.min(99,Math.trunc(Number(charakter.gab))))
      :0,
@@ -1966,6 +2040,7 @@ function baueEffektliste(){
  effekte.sort((a,b)=>a.name.localeCompare(b.name,"de"));
 
  const gefilterteEffekte=effekte.filter(effekt=>{
+   if(istAutomatischesAltesVolksmerkmal(effekt,aktiverCharakter()))return false;
    if(effekt.sonderlogik==="kampfmagus-waffenverstaerkung"){
      const v=kampfmagusVorratFuerEffekt();status[effekt.name]=!!v?.a?.aktiv;
    }

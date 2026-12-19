@@ -213,7 +213,7 @@
 
     // 1. Aktiver Widerstand desselben Energietyps.
     const widerstandDaten = charakter.energieWiderstand?.[typ];
-    const widerstand = effektiveEnergieReduktion(widerstandDaten);
+    const widerstand = Math.max(effektiveEnergieReduktion(widerstandDaten),volksResistenz(charakter,typ));
     const nachWiderstand = Math.max(0, eingabe - widerstand);
 
     // 2. Aktiver Schutz vor Energien desselben Energietyps.
@@ -360,6 +360,8 @@
         speichereCharaktere();
       });
 
+      const volkswert=volksResistenz(charakter,typ);
+      if(volkswert)name.append(document.createTextNode(" · Volk "+volkswert));
       zeile.append(aktiv, name, reduktionFeld, notiz);
       widerstehenListe.appendChild(zeile);
     });

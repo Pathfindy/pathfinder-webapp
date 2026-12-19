@@ -468,7 +468,51 @@
         });
 
         aktionen.append(status, loeschen);
-        info.append(name, aktionen);
+        info.append(name);
+        const volk=document.createElement("select");
+        volk.setAttribute("aria-label","Volk");
+        volk.append(new Option("Volk auswählen",""),...Object.keys(PF_VOLKSMERKMALE)
+          .sort((a,b)=>a.localeCompare(b,"de")).map(v=>new Option(v,v)));
+        volk.value=charakter.volk;
+        volk.onchange=()=>setzeCharakterVolk(charakter.id,{volk:volk.value});
+        info.append(volk,aktionen);
+        const profil=volksprofil(charakter);
+        if(profil){
+          const merkmale=document.createElement("details");
+          const titel=document.createElement("summary");
+          titel.textContent="Volksmerkmale";
+          merkmale.append(titel);
+          const hinweis=document.createElement("p");
+          const zusatz=charakter.volk==="Drow" ? " Zauberresistenz "+(6+charakterGesamtstufe(charakter))+"." : "";
+          hinweis.textContent="Grundbewegung "+profil.tempo+" m. "+profil.hinweis+zusatz;
+          merkmale.append(hinweis);
+          const widerstaende=Object.entries(profil.resistenz||{}).map(([k,v])=>k+" "+v);
+          const wirkungen=volksboni(charakter).map(b=>b.ziel+" +"+b.wert);
+          if(widerstaende.length)wirkungen.push("Energieresistenz "+widerstaende.join(", "));
+          if(wirkungen.length){const p=document.createElement("p");p.textContent=wirkungen.join(" · ");merkmale.append(p);}
+          const feste=Object.entries(profil.attribute||{}).map(([k,v])=>k+" "+(v>0?"+":"")+v).join(", ");
+          const label=document.createElement("label");
+          const attribute=document.createElement("input");attribute.type="checkbox";
+          attribute.checked=charakter.volksattribute;
+          attribute.onchange=()=>setzeCharakterVolk(charakter.id,{volksattribute:attribute.checked});
+          label.append(attribute," Volks-Attributsboni anwenden"+(feste?" ("+feste+")":""));
+          merkmale.append(label);
+          if(profil.frei){
+            const feld=document.createElement("select");feld.setAttribute("aria-label","Attribut für Volksbonus");
+            feld.append(new Option("+2 auf Attribut …",""),...PF_ATTRIBUTE.map(k=>new Option(k,k)));
+            feld.value=charakter.volksattribut;
+            feld.onchange=()=>setzeCharakterVolk(charakter.id,{volksattribut:feld.value});
+            merkmale.append(feld);
+          }
+          if(charakter.volk==="Zwerg"){
+            const l=document.createElement("label"), b=document.createElement("input");b.type="checkbox";
+            b.checked=charakter.volksRwZauber;
+            b.onchange=()=>setzeCharakterVolk(charakter.id,{volksRwZauber:b.checked});
+            l.append(b," Abgehärtet bei Rettungswürfen gegen Zauber");
+            merkmale.append(l);
+          }
+          info.append(merkmale);
+        }
 
         const zuweisung = document.createElement("label");
         zuweisung.className = "kampagnen-zuweisung";

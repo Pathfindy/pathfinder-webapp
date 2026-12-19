@@ -1054,7 +1054,7 @@
       const ruestungsmalus=(c.ausruestung||[]).filter(e=>e?.angelegt && e.gegenstand?.ruestungswerte)
         .reduce((sum,e)=>sum+Math.min(0,zahl(e.gegenstand.ruestungswerte.Rüstungsmalus) || 0),0);
       const malus=Math.min(last.malus,ruestungsmalus);
-      summen.append(text('span',`Belastung: max. GE +${last.maxGe} auf RK · Fertigkeitsmalus ${malus} · reduzierte Bewegung`));
+      summen.append(text('span',`Belastung: max. GE +${last.maxGe} auf RK · Fertigkeitsmalus ${malus}${c.volk==="Zwerg"?"":" · reduzierte Bewegung"}`));
     } else if(last.stufe===3) {
       summen.append(text('span','Über der maximalen Traglast. Unter Überlast entfällt der positive GE-Bonus auf RK.'));
     }
