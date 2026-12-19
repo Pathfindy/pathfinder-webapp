@@ -33,6 +33,7 @@
         ? angriff.id
         : `angriff-${Date.now()}-${index}-${Math.random().toString(36).slice(2)}`,
       nameManuell: !!angriff.nameManuell,
+      kreaturenziel: typeof angriff.kreaturenziel==="string" ? angriff.kreaturenziel : "",
       kritWaffenId: typeof angriff.kritWaffenId === "string" ? angriff.kritWaffenId : null,
       name: typeof angriff.name === "string" && angriff.name.trim()
         ? angriff.name.trim()
@@ -831,6 +832,7 @@
       const waffenKrit=kritWerteDerWaffe(zugewieseneWaffe,ende);
       const munitionsEintrag=munitionFuerAngriff638(charakter,angriff,zugewieseneWaffe);
       const aktiveMunition=munitionsEintrag?.gegenstand||null;
+      const sonderziele=[zugewieseneWaffe?.verderbenZiel,aktiveMunition?.verderbenZiel,aktiveMunition?.todespfeil?.kreatur].filter(Boolean);
       const kritOverride=waffenEintrag
         ? angriff.kritWaffenId===waffenEintrag.id ? (waffenKrit?.mult||angriff.kritMultiplikator) : 1
         : Number(angriff.kritMultiplikator);
@@ -922,6 +924,9 @@
       // Elementare Zusatzwürfel werden NICHT multipliziert.
       // Explosions-Eigenschaften erhalten bei einem Krit. eigene W10.
       const extras=window.PF_MUNITION?.schadenHinweise(zugewieseneWaffe,aktiveMunition)||[];
+      if([zugewieseneWaffe,aktiveMunition].some(x=>x?.verderbenZiel && x.verderbenZiel===angriff.kreaturenziel)) {
+        extras.push("+2W6 Verderben");
+      }
       if(energie)extras.push(`+1W6 ${energie}`);
       const kritExtras=kritAktiv && window.PF_MUNITION?.kritZusatz
         ? window.PF_MUNITION.kritZusatz(zugewieseneWaffe,aktiveMunition,kritOverride):[];
@@ -937,6 +942,26 @@
 
       const kampfSchnell51=document.createElement("div");
       kampfSchnell51.className="angriff-schnellzeile-51";
+      if(sonderziele.length){
+        const label=document.createElement("label");
+        const select=document.createElement("select");
+        select.append(new Option("Kein passendes Ziel",""),...[...new Set(sonderziele)].map(z=>new Option(z,z)));
+        select.value=sonderziele.includes(angriff.kreaturenziel)?angriff.kreaturenziel:"";
+        select.onchange=()=>{
+          const vorher=angriff.kreaturenziel;
+          angriff.kreaturenziel=select.value;
+          if(!speichereCharaktere())angriff.kreaturenziel=vorher;
+          aktualisiereAngriffeAnsicht();
+        };
+        label.append("Kreaturenziel ",select);
+        kampfSchnell51.append(label);
+        const pfeil=aktiveMunition?.todespfeil;
+        if(pfeil?.kreatur===angriff.kreaturenziel){
+          const hinweis=document.createElement("small");
+          hinweis.textContent=`Todespfeil: Zähigkeit SG ${pfeil.sg} · ${pfeil.schaden} Schaden bei Fehlschlag.`;
+          kampfSchnell51.append(hinweis);
+        }
+      }
       if (istHaupthand(angriff)) {
         const optionen = zweiwaffenOptionen(charakter,angriff);
         if (optionen) kampfSchnell51.append(optionen);
@@ -1547,6 +1572,17 @@
 
   window.angriffsAttributKey46 = angriffsAttributKey46;
   window.staerkeSchadenModifikator46 = staerkeSchadenModifikator46;
+  window.pfVerderbenBoni = (charakter,index)=>{
+    const angriff=charakter?.kampfwerte?.angriffe?.[index];
+    if(!angriff?.kreaturenziel)return [];
+    const waffe=ausruestungsWaffeFuerAngriff(charakter,index);
+    const munition=munitionFuerAngriff638(charakter,angriff,waffe)?.gegenstand;
+    const werte=[waffe,munition].filter(x=>x?.verderbenZiel===angriff.kreaturenziel)
+      .map(x=>2+(Number(x.verbesserungsbonus ?? x.munitionsKonfiguration?.bonus ?? x.waffenwerte?.Schadensbonus)||0));
+    if(!werte.length)return [];
+    const art=angriff.art==="Fern"?"Fern":"Nah";
+    return ["Angriff ","Schaden "].map(z=>({ziel:z+art,bonusart:"Verbesserung",wert:Math.max(...werte),effektName:"Verderben"}));
+  };
   window.angriffsGrundMalus46 = angriffsGrundMalus46;
   window.zweiwaffenMalus = zweiwaffenMalus;
   window.doppelwaffeZweihaendig = doppelwaffeZweihaendig;

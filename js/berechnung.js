@@ -312,6 +312,9 @@ function berechneBonusErgebnisFuerAngriff(effektListe = [], angriffsIndex = 0) {
         // Ein zuweisbarer Effekt im Einzelmodus wirkt nur auf explizit gewählte Ziele.
         return ziele.includes(angriffsZiel);
     });
+    if(typeof window.pfVerderbenBoni==="function") {
+        boni.push(...window.pfVerderbenBoni(aktiverCharakter(),angriffsIndex));
+    }
     return berechneBonusErgebnisAusBoni(boni);
 }
 

@@ -48,7 +48,64 @@
   ];
   const BEUTEL_TYPEN = [[15,250,2500],[25,500,5000],[35,1000,7400],[60,1500,10000]];
 
+  const KREATURENTYPEN = ['Aberrationen','Tiere','Konstrukte','Drachen','Feenwesen','Magische Bestien',
+    'Monströse Humanoide','Schlicke','Pflanzen','Untote','Ungeziefer'];
+  const HUMANOIDE = ['Aquatisch','Zwerg','Elf','Riese','Gnoll','Gnom','Goblinoider','Halbling','Mensch','Reptil','Ork'];
+  const EXTERNE = ['Luft','Chaos','Erde','Böses','Feuer','Gutes','Ordnung','Wasser'];
+  const TODESZIELE = [...KREATURENTYPEN,...HUMANOIDE.map(x=>'Humanoide · '+x),...EXTERNE.map(x=>'Externare · '+x)]
+    .sort((a,b)=>a.localeCompare(b,'de'));
+
+  function kreaturenauswahl(el,freierUntertyp) {
+    const label=text('label','Kreaturentyp oder Untertyp','ausr-konfig-feld');
+    const select=document.createElement('select');
+    select.append(new Option('Bitte auswählen',''),...TODESZIELE.map(z=>new Option(z,z)));
+    if(freierUntertyp)select.append(new Option('Humanoide · anderer Untertyp','Humanoide'),new Option('Externare · anderer Untertyp','Externe'));
+    const untertyp=document.createElement('input');
+    untertyp.placeholder='Untertyp';untertyp.setAttribute('aria-label','Untertyp');untertyp.maxLength=60;
+    const eigenerTyp=()=>['Humanoide','Externare'].includes(select.value);
+    const aktualisiere=()=>{untertyp.hidden=!eigenerTyp();};
+    select.addEventListener('change',aktualisiere);aktualisiere();
+    label.append(select,untertyp);el.append(label);
+    return {label,select,untertyp,wert:()=>eigenerTyp()?(untertyp.value.trim()?select.value+' · '+untertyp.value.trim():''):select.value};
+  }
+
+  function todespfeilKonfigurieren(x,c) {
+    const d=dialog(), el=d.querySelector('#ausruestungPergamentText625');
+    el.replaceChildren(text('h2','Todespfeil konfigurieren'));
+    const typ=document.createElement('select');
+    typ.setAttribute('aria-label','Ausführung');
+    typ.append(new Option('Todespfeil','normal'),new Option('Mächtiger Todespfeil','maechtig'));
+    el.append(typ);
+    const ziel=kreaturenauswahl(el,false);
+    const info=text('p','');
+    el.append(info);
+    const b=aktion('Zur Ausrüstung hinzufügen',()=>{
+      const kreatur=ziel.wert();
+      if(!kreatur || !c) return;
+      const maechtig=typ.value==='maechtig';
+      const preis_gm=maechtig?4057:2282;
+      const g={...x,name:(maechtig?'Mächtiger Todespfeil':'Todespfeil')+' ('+kreatur+')',
+        preis_gm,preis_original:format(preis_gm)+' GM',erschaffungskosten_gm:maechtig?2032:1144,
+        munitionsTyp:'pfeil',verbesserungsbonus:1,todespfeil:{kreatur,sg:maechtig?23:20,schaden:maechtig?100:50}};
+      if(inventarAendern(c.id,l=>[...l,{id:neueCharakterId(),grundId:x.id,gegenstand:g,anzahl:1,
+        angelegt:false,belegtePlaetze:[],angriffe:[],boni:[]}])) d.close();
+    });
+    function aktualisieren(){
+      const maechtig=typ.value==='maechtig';
+      info.textContent=maechtig?'4.057 GM · Zähigkeit SG 23 · 100 Schaden bei Fehlschlag':'2.282 GM · Zähigkeit SG 20 · 50 Schaden bei Fehlschlag';
+      b.disabled=!ziel.wert() || !c || !charakterSpeicherBereit;
+    }
+    typ.onchange=ziel.select.onchange=aktualisieren;
+    el.append(b);aktualisieren();if(!d.open)d.showModal();
+  }
+
   function sondergegenstandKatalog(x) {
+    if(x.id==='ak-1027') {
+      const {pruefstatus,...basis}=x;
+      return {...basis,name_en:x.name_en||'Slaying Arrow',ausruestungsplatz:'Keiner',munitionsTyp:'pfeil',
+        gewicht:'0,1 Pfd.',zs:13,aura:'Starke Nekromantie',beschreibung:'Magischer +1-Pfeil gegen einen beim Kauf gewählten Kreaturentyp oder Untertyp. Bei einem Treffer gegen das Ziel entscheidet ein Zähigkeitswurf über den Zusatzschaden. Dieser Wurf gilt auch für Untote und Konstrukte. Bei lebenden Kreaturen zählt der Zusatzschaden als Todeseffekt.',
+        erschaffungsvoraussetzungen:'Magische Waffen und Rüstungen herstellen, Finger des Todes (mächtige Ausführung: erhöht)'};
+    }
     if (x.id !== FEUERBALL_ID && x.id !== BEUTEL_ID) return x;
     const halskette = x.id === FEUERBALL_ID;
     const voraus = halskette ? 'Wundersamen Gegenstand herstellen, Feuerball'
@@ -1396,7 +1453,8 @@
         b.disabled=!c||!charakterSpeicherBereit;
         el.append(b);
       }
-      if (!istDynamisch) {
+      if (x.id==='ak-1027') el.append(aktion('Todespfeil konfigurieren',()=>todespfeilKonfigurieren(x,c)));
+      else if (!istDynamisch) {
       const b = aktion('Zur Ausrüstung hinzufügen', () => {
         if (!c) return;
         const ok = inventarAendern(c.id, liste => [...liste, {
@@ -1460,6 +1518,7 @@
   // Teilmenge nach ARK S. 114–123 (Rüstungen/Schilde), S. 134–147 (Waffen); Kernregeln zur Befestigung ergänzend.
   // Bonusäquivalente erhöhen den PREIS, nicht den tatsächlichen Verbesserungsbonus.
   const eigenschaftKatalog = [
+    {id:'verderben',name:'Verderben',art:'waffe',seite:147,bonus:1,hinweis:'+2 auf den Verbesserungsbonus und +2W6 Schaden gegen den gewählten Feind.'},
     {"id": "distanz", "name": "Distanz", "art": "waffe", "seite": 136, "hinweis": "Verdoppelt die Grundreichweite.", "bonus": 1, "fern": true},
     {"id": "suchen", "name": "Suchen", "art": "waffe", "seite": 145, "hinweis": "Ignoriert Fehlschlagschancen durch Tarnung; Zielfeld muss bekannt sein.", "bonus": 1, "fern": true},
     {"id": "werfen", "name": "Werfen", "art": "waffe", "seite": 148, "hinweis": "Grundreichweite 3 m als Wurfwaffe.", "bonus": 1, "nah": true},
@@ -1602,6 +1661,7 @@
       const lab=text('label','','ausr-eigenschaft'),cb=document.createElement('input');cb.type='checkbox';
       lab.append(cb,text('span',e.name+' (+'+e.bonus+' Bonus)'));special.append(lab);return [e,cb];
     });el.append(special);
+    const verderben=kreaturenauswahl(el,true);
     const preis=text('p','','ausr-konfig-preis'),meldung=text('p','','ausr-konfig-meldung');el.append(preis,meldung);
     const speichern=aktion('Zur Ausrüstung hinzufügen',()=>{
       const g=berechnen();if(!g || !aktiverCharakter() || aktiverCharakter().id!==c.id)return;
@@ -1614,16 +1674,18 @@
       bonusRow.hidden=!magisch;special.hidden=!magisch;
       try{
         const ids=magisch?checks.filter(([,cb])=>cb.checked).map(([e])=>e.id):[];
+        weiterVerderben(verderben,ids);
         const g=api.konfiguriereMunition(basis,q.value,magisch?Number(n.value):0,mat.value,ids);
+        speichereVerderben(g,ids,verderben);
         preis.textContent='Einzelpreis: '+g.preis_original+' · Startmenge: '+(magisch?1:Number(basis.startmenge)||1);
         meldung.textContent='';speichern.disabled=false;return g;
       }catch(err){preis.textContent='';meldung.textContent=err.message;speichern.disabled=true;return null;}
     };
-    q.onchange=mat.onchange=n.onchange=berechnen;
+    q.onchange=mat.onchange=n.onchange=verderben.select.onchange=verderben.untertyp.oninput=berechnen;
     checks.forEach(([,cb])=>cb.addEventListener('change',berechnen));
     berechnen();if(!d.open)d.showModal();
   }
-  function inventarDetails(e){const x=inventarDaten.get(e.grundId);if(x&&e.qualitaet&&typeof x.preis_gm==='number')return modifizieren(x,e.qualitaet,Number(e.verbesserungsbonus)||0,e.material||'Standardmaterial',e.eigenschaften||[]);return e.gegenstand;}
+  function inventarDetails(e){if(e.gegenstand.verderbenZiel)return e.gegenstand;const x=inventarDaten.get(e.grundId);if(x&&e.qualitaet&&typeof x.preis_gm==='number')return modifizieren(x,e.qualitaet,Number(e.verbesserungsbonus)||0,e.material||'Standardmaterial',e.eigenschaften||[]);return e.gegenstand;}
   // Dynamisch skalierende magische Gegenstände, unabhängig von Waffen/Rüstungsqualität.
   function magischenGegenstandKonfigurieren(x,c,bestehend=null) {
     if(!c || !window.PF_AUSR) return;
@@ -1695,6 +1757,16 @@
     if(!d.open)d.showModal();
   }
 
+  function weiterVerderben(feld,ids) {
+    feld.label.hidden=!ids.includes('verderben');
+    if (!feld.label.hidden && !feld.wert()) throw Error('Bitte den Feind für Verderben auswählen.');
+  }
+  function speichereVerderben(g,ids,feld) {
+    if(!ids.includes('verderben'))return;
+    g.verderbenZiel=feld.wert();
+    g.name+=' ('+g.verderbenZiel+')';
+  }
+
   function konfigurieren(x,c,vorlage60=null) {
     const d=dialog(), el=d.querySelector('#ausruestungPergamentText625');el.replaceChildren(text('h2',x.name));
     const q=document.createElement('select'), bonus=document.createElement('select'), mat=document.createElement('select');
@@ -1721,6 +1793,7 @@
     }
     if(!eigChecks.length)eigBox.append(text('p','Keine kompatiblen Eigenschaften in dieser Ausbaustufe.'));
     el.append(eigBox);
+    const verderben=kreaturenauswahl(el,true);
     const preis=text('p','', 'ausr-konfig-preis');const meldung=text('p','', 'ausr-konfig-meldung');
     meldung.setAttribute('role','status');el.append(preis,meldung);
     const auswahl=()=>eigChecks.filter(([,cb])=>cb.checked).map(([e])=>e.id);
@@ -1736,11 +1809,14 @@
       if(duplikat){meldung.textContent='Pro Eigenschaftsgruppe darf nur eine Variante gewählt werden.';preis.textContent='';return null;}
       if(n+eigBonus>10){meldung.textContent='Effektiver Gesamtbonus darf +10 nicht überschreiten ('+(n+eigBonus)+').';preis.textContent='';return null;}
       meldung.textContent='';
+      try{weiterVerderben(verderben,ids);}
+      catch(fehler){meldung.textContent=fehler.message;preis.textContent='';return null;}
       const g=modifizieren(x,q.value,n,mat.value,ids);
+      speichereVerderben(g,ids,verderben);
       preis.textContent='Preis: '+g.preis_original+(magisch?' · effektiv +'+g.effektiverBonus:'');
       return {n,g,ids};
     };
-    q.onchange=bonus.onchange=mat.onchange=berechnen;
+    q.onchange=bonus.onchange=mat.onchange=verderben.select.onchange=verderben.untertyp.oninput=berechnen;
     eigChecks.forEach(([,cb])=>cb.addEventListener('change',berechnen));
     berechnen();
     const hinzufuegen=aktion('Zur Ausrüstung hinzufügen',()=>{
@@ -1751,7 +1827,7 @@
     el.append(hinzufuegen);
     const origBerechnen=berechnen;
     const refresh=()=>{hinzufuegen.disabled=!origBerechnen()||!c||!charakterSpeicherBereit;};
-    q.onchange=bonus.onchange=mat.onchange=refresh;
+    q.onchange=bonus.onchange=mat.onchange=verderben.select.onchange=verderben.untertyp.oninput=refresh;
     eigChecks.forEach(([,cb])=>cb.addEventListener('change',refresh));
     refresh();
   }

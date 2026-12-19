@@ -33,6 +33,7 @@
     saeure:'saeure', saeureexplosion:'saeure'
   });
   const MUNITIONSEIGENSCHAFTEN = Object.freeze([
+    {id:'verderben', name:'Verderben', bonus:1},
     {id:'aufflammen', name:'Aufflammen', bonus:1, gruppe:'feuer'},
     {id:'frost', name:'Eis', bonus:1, gruppe:'kaelte'},
     {id:'schock', name:'Blitz', bonus:1, gruppe:'blitz'},
