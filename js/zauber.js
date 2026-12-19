@@ -1813,6 +1813,29 @@
     "Halb-Ork":["Orkische Wildheit"]
   };
 
+  function zeigeVolksfaehigkeit(c,name){
+    const datenName={
+      "Tanzende Lichter":"Dancing Lights",
+      "Geisterhaftes Geräusch":"Ghost Sound",
+      "Zaubertrick":"Prestidigitation",
+      "Mit Tieren sprechen":"Speak with Animals",
+      Tageslicht:"Daylight",Dunkelheit:"Darkness",Feenfeuer:"Faerie Fire"
+    }[name];
+    const ident=s=>String(s||"").trim().toLowerCase();
+    const z=daten.zauber.find(v=>ident(v.name)===ident(name) || (datenName && ident(v.name_en)===ident(datenName)));
+    if(z){
+      const zs=Math.max(1,charakterGesamtstufe(c));
+      const grade={Tageslicht:3,Dunkelheit:2,Feenfeuer:1,"Mit Tieren sprechen":1};
+      const sg=10+(grade[name]??0)+mod(c,"CH");
+      oeffneZauberPergament(z,{zs,sg});return;
+    }
+    const hinweise={
+      Katzenglück:"Einmal pro Tag vor einem Reflexwurf ansagen. Würfle zweimal und verwende das bessere Ergebnis.",
+      "Orkische Wildheit":"Einmal pro Tag kannst du nach dem Fall unter 0 TP für eine Runde weiterkämpfen, solange du noch lebst."
+    };
+    oeffneZauberPergament({name,beschreibung:hinweise[name]||"Der Zauber wurde im Lexikon nicht gefunden."});
+  }
+
   function renderVolksfaehigkeiten(c,inhalt,namen){
     const gruppe=document.createElement("section");
     gruppe.className="pf-faehigkeiten-klasse";
@@ -1831,29 +1854,41 @@
     for(const name of namen){
       const zeile=document.createElement("div");
       zeile.className="pf-faehigkeit-zeile";
-      const label=document.createElement("label");
-      const check=document.createElement("input");
-      check.type="checkbox";
-      check.checked=verbraucht[name]===true;
-      check.setAttribute("aria-label",name+" verbraucht");
-      const status=document.createTextNode(check.checked?" · verbraucht (1/Tag)":" · verfügbar (1/Tag)");
-      check.onchange=()=>{
-        const vorher=verbraucht[name];
-        verbraucht[name]=check.checked;
-        if(!speichereCharaktere()){verbraucht[name]=vorher;check.checked=vorher===true;}
-        status.textContent=check.checked?" · verbraucht (1/Tag)":" · verfügbar (1/Tag)";
+      const details=document.createElement("button");
+      details.type="button";details.textContent=name;details.title="Beschreibung anzeigen";
+      let timer=null, lang=false, startX=0,startY=0;
+      const abbrechen=()=>{clearTimeout(timer);timer=null;};
+      details.onpointerdown=e=>{
+        if(e.button!==0)return;
+        lang=false;startX=e.clientX;startY=e.clientY;
+        timer=setTimeout(()=>{lang=true;zeigeVolksfaehigkeit(c,name);},550);
       };
-      label.append(check," "+name,status);
-      zeile.append(label);gruppe.append(zeile);
+      details.onpointermove=e=>{if(Math.hypot(e.clientX-startX,e.clientY-startY)>10)abbrechen();};
+      details.onpointerup=details.onpointercancel=details.onpointerleave=abbrechen;
+      details.oncontextmenu=e=>{e.preventDefault();};
+      details.onclick=()=>{if(!lang)zeigeVolksfaehigkeit(c,name);lang=false;};
+      const slots=document.createElement("div");
+      slots.className="zauber-fokus-slots-591 pf-faehigkeit-slots";
+      const slot=document.createElement("button");
+      slot.type="button";
+      function aktualisieren(){
+        const genutzt=verbraucht[name]===true;
+        slot.className="zauber-slot-554"+(genutzt?" verbraucht":"");
+        slot.setAttribute("aria-label",name+(genutzt?" wiederherstellen":" verbrauchen"));
+        slot.setAttribute("aria-pressed",String(genutzt));
+        slot.replaceChildren();
+        if(genutzt){const img=document.createElement("img");img.src="assets/runes/delete.png";img.alt="";slot.append(img);}
+      }
+      slot.onclick=()=>{
+        const vorher=verbraucht[name];
+        verbraucht[name]=vorher!==true;
+        if(!speichereCharaktere())verbraucht[name]=vorher;
+        aktualisieren();
+      };
+      aktualisieren();
+      slots.append(slot);
+      zeile.append(details,slots);gruppe.append(zeile);
     }
-    const reset=document.createElement("button");
-    reset.type="button";reset.textContent="Volksfähigkeiten für neuen Tag auffrischen";
-    reset.onclick=()=>{
-      stand[c.volk]={};
-      if(!speichereCharaktere())stand[c.volk]=verbraucht;
-      render();
-    };
-    gruppe.append(reset);
     inhalt.append(gruppe);
   }
 
@@ -2141,12 +2176,22 @@
 
     return box;
   }
-  function oeffneZauberPergament(z){
+  function oeffneZauberPergament(z,volkszauber=null){
     let dialog=document.getElementById('zauberPergament600');if(!dialog){dialog=document.createElement('dialog');dialog.id='zauberPergament600';dialog.className='zauber-pergament-600';dialog.innerHTML='<div class="zauber-pergament-inhalt-600"><button type="button" class="zauber-pergament-schliessen-600" aria-label="Schließen">✕</button><div id="zauberPergamentText600"></div></div>';document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();dialog.onclick=e=>{if(e.target===dialog)dialog.close()}}
     const el=dialog.querySelector('#zauberPergamentText600');el.replaceChildren();const heading=document.createElement('h2');heading.textContent=z.name;el.append(heading);
-    if(ch() && zauberwirkung(z)?.boni?.length) el.append(wirkungRune(z,null,()=>oeffneZauberPergament(z)));
+    if(ch() && zauberwirkung(z)?.boni?.length) el.append(wirkungRune(z,volkszauber?.zs??null,()=>oeffneZauberPergament(z,volkszauber)));
     if(z.name_en){const sub=document.createElement('p');sub.className='zauber-pergament-englisch-600';sub.textContent=z.name_en;el.append(sub)}
     const fields=[['Quelle',quellenText(z)],['Schule',z.schule],['Zaubergrad / Klassen',Object.entries(z.klassen||{}).map(([k,g])=>k+' '+g).join(' · ')],['Zeitaufwand',zeitText(z.zeitaufwand)],['Komponenten',komponentenText(z.komponenten)],['Reichweite',z.reichweite],['Wirkungsbereich',massangabenText(z.wirkungsbereich)],['Ziel',massangabenText(z.ziel)],['Wirkungsdauer',z.dauer],['Rettungswurf',z.rettungswurf],['Zauberresistenz',z.zauberresistenz===true?'Ja':z.zauberresistenz===false?'Nein':z.zauberresistenz]];
+    if(volkszauber){
+      const {zs,sg}=volkszauber;
+      const felder=Object.fromEntries(fields);
+      const reichweite=reichweiteMitArt(z,{zs},[]);
+      if(z.reichweite)felder.Reichweite=reichweite;
+      if(z.dauer)felder.Wirkungsdauer=metaDauerText(z,{zs},[]);
+      if(z.rettungswurf && !/^(?:nein|keiner|keine|none|–|—)$/i.test(String(z.rettungswurf).trim()))
+        felder.Rettungswurf=z.rettungswurf+" · SG "+sg;
+      fields.splice(0,fields.length,["Zauberstufe",zs],...Object.entries(felder));
+    }
     const dl=document.createElement('dl');for(const [key,value] of fields){if(value===undefined||value===null||value==='')continue;const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=key;dd.textContent=String(value);dl.append(dt,dd)}el.append(dl);
     if(z.beschreibung){const h=document.createElement('h3');h.textContent='Beschreibung';const p=document.createElement('p');p.className='zauber-pergament-beschreibung-600';p.textContent=z.beschreibung;el.append(h,p)}dialog.showModal();
   }

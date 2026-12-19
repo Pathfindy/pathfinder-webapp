@@ -506,6 +506,13 @@
             feld.onchange=()=>setzeCharakterVolk(charakter.id,{volksattribut:feld.value});
             merkmale.append(feld);
           }
+          if(charakter.volk==="Zwerg"){
+            const l=document.createElement("label"), b=document.createElement("input");b.type="checkbox";
+            b.checked=charakter.volksRwZauber;
+            b.onchange=()=>setzeCharakterVolk(charakter.id,{volksRwZauber:b.checked});
+            l.append(b," Abgehärtet bei Rettungswürfen gegen Zauber und zauberähnliche Fähigkeiten anwenden");
+            merkmale.append(l);
+          }
           info.append(merkmale);
         }
 

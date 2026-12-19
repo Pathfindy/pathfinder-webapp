@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.18";
+const APP_VERSION="0.62.19";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -210,10 +210,11 @@ function volksboni(charakter){
  const profil=volksprofil(charakter);
  if(!profil) return [];
  const boni=[...(profil.boni||[])];
- for(const [suffix,art] of [["Zauber","Zwerg"],["Illusionen","Gnom"]]){
-   if(charakter.volk===art){
-     for(const basis of ["Reflex","Wille","Zähigkeit"]) boni.push(["RW-"+basis+"-"+suffix,2,"Volksbonus",art==="Zwerg"?"Abgehärtet":"Illusionsresistenz"]);
-   }
+ if(charakter.volk==="Gnom"){
+   for(const basis of ["Reflex","Wille","Zähigkeit"]) boni.push(["RW-"+basis+"-Illusionen",2,"Volksbonus","Illusionsresistenz"]);
+ }
+ if(charakter.volk==="Zwerg" && charakter.volksRwZauber){
+   for(const ziel of ["RW-Reflex","RW-Wille","RW-Zähigkeit"]) boni.push([ziel,2,"Volksbonus","Abgehärtet"]);
  }
  return boni.map(([ziel,wert,bonusart="Volksbonus",effektName=charakter.volk])=>({ziel,wert,bonusart,effektName,angriffZuweisbar:false}));
 }
@@ -2378,7 +2379,6 @@ const PF_BONUS_ZIELE=[
  "RW-Furcht",
  "RW-Verzauberung",
  "RW-Reflex-Illusionen","RW-Wille-Illusionen","RW-Zähigkeit-Illusionen",
- "RW-Reflex-Zauber","RW-Wille-Zauber","RW-Zähigkeit-Zauber",
  "RW-Bezauberung"
 ];
 

@@ -87,10 +87,10 @@
   const spezialfelder = WERTE.filter(e=>e.eingabe && e.key.startsWith("rw."));
   for(const basis of spezialfelder){
     const index=WERTE.lastIndexOf(WERTE.findLast(e=>e===basis || e.basisZiel===basis.ziel));
-    WERTE.splice(index+1,0,...["Illusionen","Zauber"].map(art=>({
-      ziel:basis.ziel+"-"+art, label:"Gegen "+art, gruppe:basis.gruppe,
+    WERTE.splice(index+1,0,{
+      ziel:basis.ziel+"-Illusionen",label:"RW-Illusion",gruppe:basis.gruppe,
       eingabe:false,basisKey:basis.key,basisZiel:basis.ziel
-    })));
+    });
   }
 
   const RK_VARIANTEN_47=[
