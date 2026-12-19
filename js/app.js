@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.16";
+const APP_VERSION="0.62.17";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -210,8 +210,10 @@ function volksboni(charakter){
  const profil=volksprofil(charakter);
  if(!profil) return [];
  const boni=[...(profil.boni||[])];
- if(charakter.volk==="Zwerg" && charakter.volksRwZauber){
-   for(const ziel of ["RW-Reflex","RW-Wille","RW-Zähigkeit"]) boni.push([ziel,2,"Volksbonus","Abgehärtet"]);
+ for(const [suffix,art] of [["Zauber","Zwerg"],["Illusionen","Gnom"]]){
+   if(charakter.volk===art){
+     for(const basis of ["Reflex","Wille","Zähigkeit"]) boni.push(["RW-"+basis+"-"+suffix,2,"Volksbonus",art==="Zwerg"?"Abgehärtet":"Illusionsresistenz"]);
+   }
  }
  return boni.map(([ziel,wert,bonusart="Volksbonus",effektName=charakter.volk])=>({ziel,wert,bonusart,effektName,angriffZuweisbar:false}));
 }
@@ -248,12 +250,15 @@ function attributBonusZiel(key){
  return `Attribut ${key}`;
 }
 
-function attributAktuellerWert(charakter,key){
+function volksAttributsbonus(charakter,key){
  const profil=volksprofil(charakter);
- const anpassung=charakter?.volksattribute===true
+ return charakter?.volksattribute===true
    ? (profil?.attribute?.[key] ?? (profil?.frei && charakter.volksattribut===key ? 2 : 0))
    : 0;
- const grund=attributGrundwert(charakter,key)+anpassung;
+}
+
+function attributAktuellerWert(charakter,key){
+ const grund=attributGrundwert(charakter,key)+volksAttributsbonus(charakter,key);
  if(typeof berechneBonusErgebnis!=="function") return grund;
  const ergebnis=berechneBonusErgebnis(typeof effekte!=="undefined"?effekte:[]);
  return grund + Number(ergebnis[attributBonusZiel(key)]||0);
@@ -2372,6 +2377,8 @@ const PF_BONUS_ZIELE=[
  "RW-Wille",
  "RW-Furcht",
  "RW-Verzauberung",
+ "RW-Reflex-Illusionen","RW-Wille-Illusionen","RW-Zähigkeit-Illusionen",
+ "RW-Reflex-Zauber","RW-Wille-Zauber","RW-Zähigkeit-Zauber",
  "RW-Bezauberung"
 ];
 

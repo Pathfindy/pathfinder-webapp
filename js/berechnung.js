@@ -281,7 +281,13 @@ const SPEZIAL_RW_BASIS = {
     "RW-Furcht": "RW-Wille",
     "RW-Verzauberung": "RW-Wille",
     "RW-Bezauberung": "RW-Wille",
-    "RW-Gift": "RW-Zähigkeit"
+    "RW-Gift": "RW-Zähigkeit",
+    "RW-Reflex-Illusionen": "RW-Reflex",
+    "RW-Wille-Illusionen": "RW-Wille",
+    "RW-Zähigkeit-Illusionen": "RW-Zähigkeit",
+    "RW-Reflex-Zauber": "RW-Reflex",
+    "RW-Wille-Zauber": "RW-Wille",
+    "RW-Zähigkeit-Zauber": "RW-Zähigkeit"
 };
 
 function berechneSpezialRettungswurfBoni(effektListe = []) {

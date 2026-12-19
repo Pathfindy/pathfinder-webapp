@@ -219,14 +219,16 @@
     inhalt.innerHTML="";
     const summe=document.createElement("p");
     summe.className="bonus-detail-summe";
-    const bonusSumme=aktuell-grund;
+    const volkswert=volksAttributsbonus(charakter,key);
+    const bonusSumme=aktuell-grund-volkswert;
     const fmt=n=>Number(n)>=0?`+${Number(n)}`:String(Number(n));
-    summe.textContent=`Grundwert ${grund} + Boni ${fmt(bonusSumme)} = ${aktuell} · Modifikator ${fmt(mod)}`;
+    const volkText=volkswert ? ` + ${charakter.volk} ${fmt(volkswert)}` : "";
+    summe.textContent=`Grundwert ${grund}${volkText} + Boni ${fmt(bonusSumme)} = ${aktuell} · Modifikator ${fmt(mod)}`;
     inhalt.appendChild(summe);
 
     if(!boni.length){
       const leer=document.createElement("p");
-      leer.textContent="Keine aktiven Boni auf dieses Attribut.";
+      leer.textContent="Keine weiteren aktiven Attributsboni.";
       inhalt.appendChild(leer);
     }else{
       const liste=document.createElement("div");
@@ -503,13 +505,6 @@
             feld.value=charakter.volksattribut;
             feld.onchange=()=>setzeCharakterVolk(charakter.id,{volksattribut:feld.value});
             merkmale.append(feld);
-          }
-          if(charakter.volk==="Zwerg"){
-            const l=document.createElement("label"), b=document.createElement("input");b.type="checkbox";
-            b.checked=charakter.volksRwZauber;
-            b.onchange=()=>setzeCharakterVolk(charakter.id,{volksRwZauber:b.checked});
-            l.append(b," Abgehärtet bei Rettungswürfen gegen Zauber");
-            merkmale.append(l);
           }
           info.append(merkmale);
         }

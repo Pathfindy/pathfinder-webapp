@@ -84,6 +84,15 @@
     }
   ];
 
+  const spezialfelder = WERTE.filter(e=>e.eingabe && e.key.startsWith("rw."));
+  for(const basis of spezialfelder){
+    const index=WERTE.lastIndexOf(WERTE.findLast(e=>e===basis || e.basisZiel===basis.ziel));
+    WERTE.splice(index+1,0,...["Illusionen","Zauber"].map(art=>({
+      ziel:basis.ziel+"-"+art, label:"Gegen "+art, gruppe:basis.gruppe,
+      eingabe:false,basisKey:basis.key,basisZiel:basis.ziel
+    })));
+  }
+
   const RK_VARIANTEN_47=[
     {id:"rk-normal",label:"Rüstungsklasse",modus:"normal"},
     {id:"rk-falscher-fuss",label:"Auf dem falschen Fuß",modus:"falscherFuss"},
