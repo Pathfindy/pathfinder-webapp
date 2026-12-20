@@ -1719,8 +1719,19 @@
   async function load(){if(basisDaten)return;try{const r=await fetch("data/zauber.json?v=61.18");if(!r.ok)throw new Error();basisDaten=await r.json()}catch{basisDaten={zauber:[]}}kombiniereDaten();}
   // Datenbank benutzt den historischen Klassenschlüssel „Kampfmagier“.
   // Anzeige und Charakterdaten verwenden „Kampfmagus“; keine Datenbankmutation.
-  function zauberKlassenKey(name){return name==="Kampfmagus"?"Kampfmagier":name;}
-  function gradVorhanden(k,g){const key=zauberKlassenKey(k.name);return (daten.zauber||[]).some(z=>Object.prototype.hasOwnProperty.call(z.klassen||{},key)&&Number(z.klassen[key])===Number(g));}
+  const ZAUBERKLASSEN_DATENBANK = Object.freeze({
+    Alchemist:"Alchemisten", Barde:"Barden", Druide:"Druiden", Hexe:"Hexen", Kampfmagus:"Kampfmagier"
+  });
+  function zauberKlassenKey(name){
+    return Object.hasOwn(ZAUBERKLASSEN_DATENBANK,name)?ZAUBERKLASSEN_DATENBANK[name]:name;
+  }
+  function zauberGrad(z,name){
+    const grad=z?.klassen?.[zauberKlassenKey(name)]??z?.klassen?.[name];
+    return grad===undefined?undefined:Number(grad);
+  }
+  function gradVorhanden(k,g){
+    return daten.zauber.some(z=>zauberGrad(z,k.name)===Number(g));
+  }
   function touchWert(fern=false){const c=ch(),gab=typeof charakterGAB==="function"?Number(charakterGAB(c)||0):Number(c?.gab||0),a=mod(c,fern?"GE":"ST"),groesse=typeof groessenModifikatorAngriffRk==="function"?Number(groessenModifikatorAngriffRk(c)||0):0;return gab+a+groesse;}
 
   function metaErlernt(c){const raw=c?.metamagieErlernt;return Array.isArray(raw)?raw:[]}
@@ -1838,7 +1849,7 @@
 
   function renderVolksfaehigkeiten(c,inhalt,namen){
     const gruppe=document.createElement("section");
-    gruppe.className="pf-faehigkeiten-klasse";
+    gruppe.className="pf-faehigkeiten-klasse pf-volksfaehigkeiten";
     const titel=document.createElement("h4");
     titel.textContent="Volksfähigkeiten · "+c.volk;
     gruppe.append(titel);
@@ -1855,18 +1866,38 @@
       const zeile=document.createElement("div");
       zeile.className="pf-faehigkeit-zeile";
       const details=document.createElement("button");
-      details.type="button";details.textContent=name;details.title="Beschreibung anzeigen";
-      let timer=null, lang=false, startX=0,startY=0;
-      const abbrechen=()=>{clearTimeout(timer);timer=null;};
-      details.onpointerdown=e=>{
-        if(e.button!==0)return;
-        lang=false;startX=e.clientX;startY=e.clientY;
-        timer=setTimeout(()=>{lang=true;zeigeVolksfaehigkeit(c,name);},550);
+      details.type="button";
+      details.className="pf-volksfaehigkeit-detail";
+      details.textContent=name;
+      details.title="Beschreibung anzeigen";
+      let druck=null, timer=null, langerKlick=false;
+      const abbrechen=()=>{
+        clearTimeout(timer);
+        timer=null;
+        druck=null;
       };
-      details.onpointermove=e=>{if(Math.hypot(e.clientX-startX,e.clientY-startY)>10)abbrechen();};
-      details.onpointerup=details.onpointercancel=details.onpointerleave=abbrechen;
-      details.oncontextmenu=e=>{e.preventDefault();};
-      details.onclick=()=>{if(!lang)zeigeVolksfaehigkeit(c,name);lang=false;};
+      zeile.onpointerdown=e=>{
+        if(!e.isPrimary || e.button!==0)return;
+        abbrechen();
+        langerKlick=false;
+        druck={id:e.pointerId,x:e.clientX,y:e.clientY};
+        timer=setTimeout(()=>{
+          langerKlick=true;
+          zeigeVolksfaehigkeit(c,name);
+        },550);
+      };
+      zeile.onpointermove=e=>{
+        if(druck?.id===e.pointerId && Math.hypot(e.clientX-druck.x,e.clientY-druck.y)>10)abbrechen();
+      };
+      zeile.onpointerup=zeile.onpointercancel=abbrechen;
+      zeile.onpointerleave=e=>{if(e.pointerType==="mouse")abbrechen();};
+      zeile.oncontextmenu=e=>{e.preventDefault();};
+      zeile.addEventListener("click",e=>{
+        if(!langerKlick || e.detail===0)return;
+        langerKlick=false;
+        e.stopImmediatePropagation();
+      },true);
+      details.onclick=()=>zeigeVolksfaehigkeit(c,name);
       const slots=document.createElement("div");
       slots.className="zauber-fokus-slots-591 pf-faehigkeit-slots";
       const slot=document.createElement("button");
@@ -2093,7 +2124,7 @@
   function renderGradInhalte(container,k,x){
     const q=suche.trim().toLocaleLowerCase('de');container.innerHTML='';
     for(const g of effektiveGrade(k,x,ch()).filter(g=>gradVorhanden(k,g)||bonusEintraege(k,x).some(e=>e.g===g))){
-      const all=(daten.zauber||[]).filter(z=>Object.prototype.hasOwnProperty.call(z.klassen||{},zauberKlassenKey(k.name))&&Number(z.klassen[zauberKlassenKey(k.name)])===g).sort((a,b)=>a.name.localeCompare(b.name,'de')),known=ids(x,g),prepared=prep(x,g),only=!!x.nurGelernt[g];
+      const all=(daten.zauber||[]).filter(z=>zauberGrad(z,k.name)===g).sort((a,b)=>a.name.localeCompare(b.name,'de')),known=ids(x,g),prepared=prep(x,g),only=!!x.nurGelernt[g];
       const extras=bonusEintraege(k,x).filter(e=>e.g===g&&Number(k.stufe||0)>=e.abStufe&&(!q||(e.name+' '+(bonusDatenZauber(e.name)?.name_en||'')).toLocaleLowerCase('de').includes(q))&&(!only||e.art!=="slots"||x.bonus.vorbereitet?.[g]===e.quelle));
       const bonusIds=new Set(extras.map(e=>bonusDatenZauber(e.name)?.id).filter(Boolean));
       let list=all.filter(z=>!bonusIds.has(z.id)).filter(z=>!q||(z.name+' '+(z.name_en||'')).toLocaleLowerCase('de').includes(q)).filter(z=>!only||(x.art==="spontan"?known.includes(z.id):prepZauberAnzahl(x,z.id)>0));
@@ -2148,7 +2179,7 @@
     wirkungLabel.append("Wirkung auf Charakterwerte (JSON)",wirkung);
     d.querySelector("form").insertBefore(wirkungLabel,d.querySelector(".dialog-aktionen"));
     const set=(id,v)=>document.getElementById(id).value=v??'';set('zauberName554',z?.name);set('zauberSchule554',z?.schule);set('zauberRegelwerk554',z?.regelwerk);set('zauberSeite554',z?.seite);set('zauberZeit554',z?.zeitaufwand);set('zauberKomponenten554',z?.komponenten);set('zauberReichweite554',z?.reichweite);set('zauberZiel554',z?.ziel);set('zauberDauer554',z?.dauer);set('zauberRw554',z?.rettungswurf);set('zauberZr559',z?.zauberresistenz===true?'Ja':z?.zauberresistenz===false?'Nein':z?.zauberresistenz);set('zauberBeschreibung554',z?.beschreibung);
-    const ce=document.getElementById('zauberKlassenEditor554');ce.innerHTML='';[...ZAUBERKLASSEN].sort((a,b)=>a.localeCompare(b,'de')).forEach(name=>{const val=z?.klassen?.[zauberKlassenKey(name)],row=document.createElement('label');row.innerHTML=`<span>${esc(name)}</span><input type="number" min="0" max="9" data-editor-klasse="${esc(name)}" placeholder="–" value="${val===undefined?'':Number(val)}">`;ce.append(row)});d.showModal();
+    const ce=document.getElementById('zauberKlassenEditor554');ce.innerHTML='';[...ZAUBERKLASSEN].sort((a,b)=>a.localeCompare(b,'de')).forEach(name=>{const val=zauberGrad(z,name),row=document.createElement('label');row.innerHTML=`<span>${esc(name)}</span><input type="number" min="0" max="9" data-editor-klasse="${esc(name)}" placeholder="–" value="${val===undefined?'':Number(val)}">`;ce.append(row)});d.showModal();
   }
   function editorDaten(){const klassen={};document.querySelectorAll('[data-editor-klasse]').forEach(i=>{if(i.value!=="")klassen[zauberKlassenKey(i.dataset.editorKlasse)]=Math.max(0,Math.min(9,Number(i.value)||0))});return normZauber({id:editorId||undefined,name:document.getElementById('zauberName554').value,schule:document.getElementById('zauberSchule554').value,regelwerk:document.getElementById('zauberRegelwerk554').value,seite:document.getElementById('zauberSeite554').value,zeitaufwand:document.getElementById('zauberZeit554').value,komponenten:document.getElementById('zauberKomponenten554').value,reichweite:document.getElementById('zauberReichweite554').value,ziel:document.getElementById('zauberZiel554').value,dauer:document.getElementById('zauberDauer554').value,rettungswurf:document.getElementById('zauberRw554').value,zauberresistenz:(()=>{const v=document.getElementById('zauberZr559').value.trim();return /^ja$/i.test(v)?true:/^nein$/i.test(v)?false:v})(),beschreibung:document.getElementById('zauberBeschreibung554').value,klassen});}
   async function speichereZauberEditor(){let z=editorDaten();if(editorId){const old=(daten.zauber||[]).find(v=>String(v.id)===String(editorId));if(old)z={...old,...z,id:old.id};}if(!z.name){document.getElementById('zauberName554').focus();return}
@@ -2177,7 +2208,7 @@
     return box;
   }
   function oeffneZauberPergament(z,volkszauber=null){
-    let dialog=document.getElementById('zauberPergament600');if(!dialog){dialog=document.createElement('dialog');dialog.id='zauberPergament600';dialog.className='zauber-pergament-600';dialog.innerHTML='<div class="zauber-pergament-inhalt-600"><button type="button" class="zauber-pergament-schliessen-600" aria-label="Schließen">✕</button><div id="zauberPergamentText600"></div></div>';document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();dialog.onclick=e=>{if(e.target===dialog)dialog.close()}}
+    let dialog=document.getElementById('zauberPergament600');if(!dialog){dialog=document.createElement('dialog');dialog.id='zauberPergament600';dialog.className='zauber-pergament-600';dialog.innerHTML='<div class="zauber-pergament-inhalt-600"><button type="button" class="zauber-pergament-schliessen-600" aria-label="Schließen">✕</button><div id="zauberPergamentText600"></div></div>';document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();let hintergrundGedrueckt=false;dialog.onpointerdown=e=>{hintergrundGedrueckt=e.target===dialog};dialog.onclick=e=>{if(hintergrundGedrueckt && e.target===dialog)dialog.close();hintergrundGedrueckt=false}}
     const el=dialog.querySelector('#zauberPergamentText600');el.replaceChildren();const heading=document.createElement('h2');heading.textContent=z.name;el.append(heading);
     if(ch() && zauberwirkung(z)?.boni?.length) el.append(wirkungRune(z,volkszauber?.zs??null,()=>oeffneZauberPergament(z,volkszauber)));
     if(z.name_en){const sub=document.createElement('p');sub.className='zauber-pergament-englisch-600';sub.textContent=z.name_en;el.append(sub)}
@@ -2188,7 +2219,7 @@
       const reichweite=reichweiteMitArt(z,{zs},[]);
       if(z.reichweite)felder.Reichweite=reichweite;
       if(z.dauer)felder.Wirkungsdauer=metaDauerText(z,{zs},[]);
-      if(z.rettungswurf && !/^(?:nein|keiner|keine|none|–|—)$/i.test(String(z.rettungswurf).trim()))
+      if(z.rettungswurf && !/^(?:nein|keiner|keine|none|[-–—]|:?text)$/i.test(String(z.rettungswurf).trim()))
         felder.Rettungswurf=z.rettungswurf+" · SG "+sg;
       fields.splice(0,fields.length,["Zauberstufe",zs],...Object.entries(felder));
     }
