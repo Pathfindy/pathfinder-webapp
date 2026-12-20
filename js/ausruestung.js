@@ -823,11 +823,38 @@
     if(klassen.includes('tiergefahrte'))return 'tiergefaehrte';
     return 'abenteurer';
   }
+  const VOLK_SILHOUETTEN = Object.freeze({
+    Elf: 'elf', Zwerg: 'zwerg', Gnom: 'gnom', Halbling: 'halbling',
+    'Halb-Ork': 'halbork', Halbelf: 'elf', Aasimar: 'elf'
+  });
+  const VOLK_SILHOUETTEN_LABEL = {
+    elf: 'Elfisch', zwerg: 'Zwergisch', gnom: 'Gnomisch',
+    halbling: 'Halbling', halbork: 'Halb-Ork'
+  };
+  function abenteurerSilhouetten(c){
+    const standard=SILH_39.abenteurer;
+    if(!Object.hasOwn(VOLK_SILHOUETTEN,c?.volk))return standard;
+    const volk=VOLK_SILHOUETTEN[c.volk];
+    const varianten=standard.map(([klasse,id])=>[
+      klasse+' ('+VOLK_SILHOUETTEN_LABEL[volk]+')', volk+'-'+id
+    ]);
+    if(c.volk==='Halbelf')return [
+      ...standard.map(([klasse,id])=>[klasse+' (Mensch)',id]), ...varianten
+    ];
+    return varianten;
+  }
   function silhouetteWahl39(c){
     const gruppe=silhouetteGruppe39(c);
     const wahl=String(c?.ausruestungSilhouette||'');
-    const kandidaten=SILH_39[gruppe];
-    return {gruppe, kandidaten, id:kandidaten.some(([,id])=>id===wahl)?wahl:kandidaten[0][1]};
+    const kandidaten=gruppe==='abenteurer'?abenteurerSilhouetten(c):SILH_39[gruppe];
+    const direkt=kandidaten.find(([,id])=>id===wahl);
+    if(direkt)return {gruppe,kandidaten,id:direkt[1]};
+    if(gruppe==='abenteurer'){
+      const basis=SILH_39.abenteurer.find(([,id])=>wahl===id || wahl.endsWith('-'+id));
+      const passend=basis && kandidaten.find(([,id])=>id===basis[1] || id.endsWith('-'+basis[1]));
+      if(passend)return {gruppe,kandidaten,id:passend[1]};
+    }
+    return {gruppe,kandidaten,id:kandidaten[0][1]};
   }
   function sichtbarePlaetze39(wahl,eintraege){
     let sichtbar=ALLGEMEINE_39;
