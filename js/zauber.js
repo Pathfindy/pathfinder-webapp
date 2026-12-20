@@ -1600,9 +1600,25 @@
   }
 };
 
+  bisherigeZauberwirkungen.z1706={
+    id:"zauberwirkung-z1706",name:"Verlangsamen",kategorie:"Zauber",
+    dauer:"1 Runde/Stufe",
+    boni:["Angriff Nah","Angriff Fern","Rüstungsklasse","RW-Reflex"]
+      .map(ziel=>({ziel,bonusart:"Namenlos",wert:-1}))
+  };
+
   function zauberwirkung(z) {
     return z && (Object.hasOwn(z,"wirkung") ? z.wirkung : bisherigeZauberwirkungen[z.id]);
   }
+
+  window.pfAktiveTempozauber = status => {
+    const aktiv = id => {
+      const z=daten.zauber.find(spell=>spell.id===id);
+      const wirkung=zauberwirkung(z);
+      return !!(wirkung && status[wirkung.name]);
+    };
+    return {hast:aktiv("z663"),langsam:aktiv("z1706")};
+  };
 
   window.pfZauberEffekte = async () => {
     await load();
@@ -1675,7 +1691,19 @@
           setzeAngriffszieleFuerEffekt(e,ziel.value==="alle"?[]:[ziel.value],c.id);
         }
       }
-      const status=ladeStatus();status[e.name]=aktiv;speichereStatus(status);
+      const status=ladeStatus();
+      if(aktiv && (z.id==="z663" || z.id==="z1706")){
+        const gegenId=z.id==="z663"?"z1706":"z663";
+        const gegenWirkung=zauberwirkung(daten.zauber.find(spell=>spell.id===gegenId));
+        const gegeneffekt=effekte.find(eintrag=>eintrag.id===gegenWirkung?.id);
+        if(gegeneffekt && status[gegeneffekt.name]){
+          status[gegeneffekt.name]=false;
+          gegeneffekt.aktiv=false;
+          window.pfZeitEffektAktiviert?.(c.id,gegeneffekt,false);
+        }
+      }
+      status[e.name]=aktiv;
+      speichereStatus(status);
       e.aktiv=aktiv;
       window.pfZeitEffektAktiviert?.(c.id,e,aktiv);
       baueEffektliste();aktualisiereAlleAnsichten();

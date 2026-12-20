@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.25";
+const APP_VERSION="0.62.26";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -289,6 +289,19 @@ function setzeCharakterAttribut(id,key,wert){
  return true;
 }
 
+function normalisiereBewegungsarten(daten){
+ const rate=wert=>{
+   const meter=Number(wert);
+   return Number.isFinite(meter) && meter>0 ? Math.min(999,meter) : null;
+ };
+ const manoever=["Unbeholfen","Ausreichend","Durchschnittlich","Gut","Perfekt"];
+ return {
+   fliegen:rate(daten?.fliegen), klettern:rate(daten?.klettern),
+   graben:rate(daten?.graben), schwimmen:rate(daten?.schwimmen),
+   manoevrierfaehigkeit:manoever.includes(daten?.manoevrierfaehigkeit)?daten.manoevrierfaehigkeit:"Durchschnittlich"
+ };
+}
+
 function normalisiereCharakter(charakter={}){
  return {
    id:charakter.id||neueCharakterId(),
@@ -303,6 +316,7 @@ function normalisiereCharakter(charakter={}){
    groesse:normalisiereGroesse(charakter.groesse),
    volk:Object.hasOwn(PF_VOLKSMERKMALE,charakter.volk)?charakter.volk:"",
    volksattribute:charakter.volksattribute===true,
+   bewegungsarten:normalisiereBewegungsarten(charakter.bewegungsarten),
    volksattribut:PF_ATTRIBUTE.includes(charakter.volksattribut)?charakter.volksattribut:"",
    volksRwZauber:charakter.volksRwZauber===true,
    gab:Number.isFinite(Number(charakter.gab))

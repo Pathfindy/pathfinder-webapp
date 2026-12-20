@@ -5,16 +5,16 @@
   if (!panel) return;
 
   const ausgabe = panel.querySelector("output");
-  const tabelle = panel.querySelector("tbody");
+  const tabelle = panel.querySelector(".kampf-bewegung-land tbody");
   const herkunft = panel.querySelector(".kampf-bewegung-herkunft");
   const gelaende = panel.querySelector("[data-gelaende]");
-  const zauber = panel.querySelector("[data-tempozauber]");
-  const situationen = new Map();
-  const format = new Intl.NumberFormat("de-DE");
+  const bewegungsarten = [...panel.querySelectorAll("[data-bewegungsart]")];
+  const schwierigesGelaende = new Map();
+  const format = new Intl.NumberFormat("de-DE", {maximumFractionDigits: 2});
   let aktuell = null;
 
   function entfernung(felder) {
-    return `${format.format(felder * 1.5)} m / ${felder} ${felder === 1 ? "Feld" : "Felder"} / ${felder * 5} ft`;
+    return `${format.format(felder * 1.5)} m / ${format.format(felder)} ${felder === 1 ? "Feld" : "Felder"} / ${format.format(felder * 5)} ft`;
   }
 
   function ruestungsstufe(eintrag) {
@@ -33,14 +33,30 @@
     tr.insertCell().textContent = wert;
   }
 
+  function tempoMitZauber(felder,hast,langsam){
+    if(hast) return felder + Math.min(6,felder);
+    return langsam ? Math.floor(felder / 2) : felder;
+  }
+
+  function zeigeBewegungsarten(charakter,hast,langsam) {
+    const daten=charakter.bewegungsarten;
+    for(const zeile of bewegungsarten){
+      const meter=daten[zeile.dataset.bewegungsart];
+      const eingabe=zeile.querySelector("[data-grundrate]");
+      if(document.activeElement!==eingabe)eingabe.value=meter??"";
+      const klasse=zeile.querySelector("[data-manoevrier]");
+      if(klasse)klasse.value=daten.manoevrierfaehigkeit;
+      zeile.querySelector("output").textContent=meter ? entfernung(tempoMitZauber(meter/1.5,hast,langsam)) : "–";
+    }
+  }
+
   function aktualisieren(charakter) {
     aktuell = charakter;
     panel.hidden = !charakter;
     if (!charakter) return;
 
-    const lage = situationen.get(charakter.id) || { schwierig: false, zauber: "" };
-    gelaende.checked = lage.schwierig;
-    zauber.value = lage.zauber;
+    const schwierig = schwierigesGelaende.get(charakter.id) === true;
+    gelaende.checked = schwierig;
 
     const grund = Math.round((volksprofil(charakter)?.tempo ?? 9) / 1.5);
     const ruestung = (charakter.ausruestung || []).filter(e => e?.angelegt).map(ruestungsstufe);
@@ -50,10 +66,14 @@
     const zwerg = charakter.volk === "Zwerg";
     const reduziert = Math.max(ruestungsklasse, belastung) > 0 && !zwerg;
     const tempo = reduziert ? {4: 3, 6: 4}[grund] ?? grund : grund;
-    const aktiv = new Set(effekte.filter(e => e.aktiv).map(e => String(e.name).trim().toLowerCase()));
-    const hast = lage.zauber === "hast" || (!lage.zauber && aktiv.has("hast") && !aktiv.has("verlangsamen"));
-    const langsam = lage.zauber === "langsam" || (!lage.zauber && aktiv.has("verlangsamen") && !aktiv.has("hast"));
-    const felder = hast ? tempo + Math.min(6, tempo) : langsam ? Math.floor(tempo / 2) : tempo;
+    const status=ladeStatus();
+    const aktiveZauber=window.pfAktiveTempozauber?.(status);
+    const hastAktiv=aktiveZauber?.hast || !!status.Hast;
+    const langsamAktiv=aktiveZauber?.langsam || !!status.Verlangsamen;
+    const hast=hastAktiv && !langsamAktiv;
+    const langsam=langsamAktiv && !hastAktiv;
+    const felder=tempoMitZauber(tempo,hast,langsam);
+    zeigeBewegungsarten(charakter,hast,langsam);
     const rennen = Math.max(ruestungsklasse, belastung) >= 2 ? 3 : 4;
     const lastText = ["Leichte Last", "Mittlere Last", "Schwere Last", "Überlast"][belastung];
     const hinweise = [
@@ -65,13 +85,13 @@
     if (last?.unbekannt) hinweise.push("Traglast vorläufig, da Gewichte fehlen");
     if (!last) hinweise.push("Traglast noch nicht verfügbar");
     if (hast || langsam) hinweise.push(hast ? "Hast" : "Verlangsamen");
-    if (!lage.zauber && aktiv.has("hast") && aktiv.has("verlangsamen")) hinweise.push("Hast und Verlangsamen gleichzeitig aktiv. Bitte Zaubereffekt prüfen.");
+    if (hastAktiv && langsamAktiv) hinweise.push("Hast und Verlangsamen gleichzeitig aktiv. Bitte Zaubereffekt prüfen.");
     herkunft.textContent = hinweise.join(" · ");
 
     tabelle.replaceChildren();
     if (belastung === 3) {
       ausgabe.textContent = "Überlast";
-      if (!langsam && !lage.schwierig && last.gewicht <= 2 * last.grenzen[2]) {
+      if (!langsam && !schwierig && last.gewicht <= 2 * last.grenzen[2]) {
         zeile("Unter Überlast bewegen", "Volle Aktion", entfernung(1));
       } else {
         zeile("Bewegung", "–", "Unter diesen Bedingungen keine reguläre Bewegung");
@@ -79,28 +99,38 @@
       return;
     }
 
-    const reichweite = budget => lage.schwierig
+    const reichweite = budget => schwierig
       ? `${entfernung(Math.floor(budget / 2))} gerade · ${Math.floor(budget / 3)} diagonal`
       : entfernung(budget);
 
     ausgabe.textContent = reichweite(felder);
     zeile("Grundbewegung ×1", "Bewegungsaktion", reichweite(felder));
     zeile("Doppelte Bewegung ×2", "2 Bewegungsaktionen (ganze Runde)", langsam ? "Gesperrt durch Verlangsamen" : reichweite(2 * felder));
-    const rennHindernis = langsam ? "Gesperrt durch Verlangsamen" : lage.schwierig ? "Gesperrt im schwierigen Gelände" : "";
+    const rennHindernis = langsam ? "Gesperrt durch Verlangsamen" : schwierig ? "Gesperrt im schwierigen Gelände" : "";
     zeile(`Rennen ×${rennen}`, "Volle Aktion", rennHindernis || entfernung(rennen * felder));
-    const sturmHindernis = lage.schwierig ? "Gesperrt im schwierigen Gelände" : felder < (langsam ? 2 : 1) ? "Zu wenig Bewegung" : "";
+    const sturmHindernis = schwierig ? "Gesperrt im schwierigen Gelände" : felder < (langsam ? 2 : 1) ? "Zu wenig Bewegung" : "";
     zeile(langsam ? "Sturmangriff ×1" : "Sturmangriff ×2",
       langsam ? "Standardaktion bei eingeschränkten Aktionen" : "Volle Aktion",
       sturmHindernis || entfernung((langsam ? 1 : 2) * felder));
   }
 
-  function lageAendern() {
-    if (!aktuell) return;
-    situationen.set(aktuell.id, { schwierig: gelaende.checked, zauber: zauber.value });
+  gelaende.addEventListener("change",()=>{
+    if(!aktuell)return;
+    schwierigesGelaende.set(aktuell.id,gelaende.checked);
     aktualisieren(aktuell);
-  }
+  });
 
-  gelaende.addEventListener("change", lageAendern);
-  zauber.addEventListener("change", lageAendern);
+  for(const zeile of bewegungsarten){
+    zeile.addEventListener("change",event=>{
+      if(!aktuell)return;
+      const feld=event.target;
+      const vorher=aktuell.bewegungsarten;
+      const schluessel=feld.matches("[data-manoevrier]")?"manoevrierfaehigkeit":zeile.dataset.bewegungsart;
+      aktuell.bewegungsarten=normalisiereBewegungsarten({...vorher,[schluessel]:feld.value});
+      if(!speichereCharaktere())aktuell.bewegungsarten=vorher;
+      feld.value=aktuell.bewegungsarten[schluessel]??"";
+      aktualisieren(aktuell);
+    });
+  }
   window.aktualisiereKampfbewegung = aktualisieren;
 })();
