@@ -1604,7 +1604,7 @@
     id:"zauberwirkung-z1706",name:"Verlangsamen",kategorie:"Zauber",
     dauer:"1 Runde/Stufe",
     boni:["Angriff Nah","Angriff Fern","Rüstungsklasse","RW-Reflex"]
-      .map(ziel=>({ziel,bonusart:"Namenlos",wert:-1}))
+      .map(ziel=>({ziel,bonusart:"Malus",wert:-1}))
   };
 
   function zauberwirkung(z) {
@@ -1719,6 +1719,26 @@
     wirkungDialog(z,null,danach);
     return true;
   };
+  function zauberBearbeitenKnopf(z,vorher){
+    const button=document.createElement("button");
+    button.type="button";
+    button.className="icon-button";
+    button.textContent="✎";
+    button.title="Zauber bearbeiten";
+    button.setAttribute("aria-label",z.name+" bearbeiten");
+    button.onclick=()=>{
+      if(!adminAktiv())return;
+      vorher?.();
+      oeffneZauberEditor(z,null,null,!!z.standard);
+    };
+    return button;
+  }
+  window.pfZauberBearbeitenAktion = effektId => {
+    if(!adminAktiv())return null;
+    const z=daten.zauber.find(spell=>zauberwirkung(spell)?.id===effektId);
+    return z?zauberBearbeitenKnopf(z):null;
+  };
+
   function wirkungRune(z,zs,danach){
     const b=document.createElement("button");b.type="button";
     const aktiv=!!ladeStatus()[zauberwirkung(z).name];
@@ -2210,7 +2230,7 @@
     const ce=document.getElementById('zauberKlassenEditor554');ce.innerHTML='';[...ZAUBERKLASSEN].sort((a,b)=>a.localeCompare(b,'de')).forEach(name=>{const val=zauberGrad(z,name),row=document.createElement('label');row.innerHTML=`<span>${esc(name)}</span><input type="number" min="0" max="9" data-editor-klasse="${esc(name)}" placeholder="–" value="${val===undefined?'':Number(val)}">`;ce.append(row)});d.showModal();
   }
   function editorDaten(){const klassen={};document.querySelectorAll('[data-editor-klasse]').forEach(i=>{if(i.value!=="")klassen[zauberKlassenKey(i.dataset.editorKlasse)]=Math.max(0,Math.min(9,Number(i.value)||0))});return normZauber({id:editorId||undefined,name:document.getElementById('zauberName554').value,schule:document.getElementById('zauberSchule554').value,regelwerk:document.getElementById('zauberRegelwerk554').value,seite:document.getElementById('zauberSeite554').value,zeitaufwand:document.getElementById('zauberZeit554').value,komponenten:document.getElementById('zauberKomponenten554').value,reichweite:document.getElementById('zauberReichweite554').value,ziel:document.getElementById('zauberZiel554').value,dauer:document.getElementById('zauberDauer554').value,rettungswurf:document.getElementById('zauberRw554').value,zauberresistenz:(()=>{const v=document.getElementById('zauberZr559').value.trim();return /^ja$/i.test(v)?true:/^nein$/i.test(v)?false:v})(),beschreibung:document.getElementById('zauberBeschreibung554').value,klassen});}
-  async function speichereZauberEditor(){let z=editorDaten();if(editorId){const old=(daten.zauber||[]).find(v=>String(v.id)===String(editorId));if(old)z={...old,...z,id:old.id};}if(!z.name){document.getElementById('zauberName554').focus();return}
+  async function speichereZauberEditor(){let z=editorDaten();if(editorId){const old=(daten.zauber||[]).find(v=>String(v.id)===String(editorId));if(old)z={...old,...z,id:old.id,wirkungsbereich:old.wirkungsbereich};}if(!z.name){document.getElementById('zauberName554').focus();return}
     try {
       const roh=document.getElementById("zauberWirkungEditor").value.trim();
       const aktuell=editorId?daten.zauber.find(v=>v.id===editorId):null;
@@ -2239,6 +2259,7 @@
     let dialog=document.getElementById('zauberPergament600');if(!dialog){dialog=document.createElement('dialog');dialog.id='zauberPergament600';dialog.className='zauber-pergament-600';dialog.innerHTML='<div class="zauber-pergament-inhalt-600"><button type="button" class="zauber-pergament-schliessen-600" aria-label="Schließen">✕</button><div id="zauberPergamentText600"></div></div>';document.body.append(dialog);dialog.querySelector('button').onclick=()=>dialog.close();let hintergrundGedrueckt=false;dialog.onpointerdown=e=>{hintergrundGedrueckt=e.target===dialog};dialog.onclick=e=>{if(hintergrundGedrueckt && e.target===dialog)dialog.close();hintergrundGedrueckt=false}}
     const el=dialog.querySelector('#zauberPergamentText600');el.replaceChildren();const heading=document.createElement('h2');heading.textContent=z.name;el.append(heading);
     if(ch() && zauberwirkung(z)?.boni?.length) el.append(wirkungRune(z,volkszauber?.zs??null,()=>oeffneZauberPergament(z,volkszauber)));
+    if(adminAktiv())el.append(zauberBearbeitenKnopf(z,()=>dialog.close()));
     if(z.name_en){const sub=document.createElement('p');sub.className='zauber-pergament-englisch-600';sub.textContent=z.name_en;el.append(sub)}
     const fields=[['Quelle',quellenText(z)],['Schule',z.schule],['Zaubergrad / Klassen',Object.entries(z.klassen||{}).map(([k,g])=>k+' '+g).join(' · ')],['Zeitaufwand',zeitText(z.zeitaufwand)],['Komponenten',komponentenText(z.komponenten)],['Reichweite',z.reichweite],['Wirkungsbereich',massangabenText(z.wirkungsbereich)],['Ziel',massangabenText(z.ziel)],['Wirkungsdauer',z.dauer],['Rettungswurf',z.rettungswurf],['Zauberresistenz',z.zauberresistenz===true?'Ja':z.zauberresistenz===false?'Nein':z.zauberresistenz]];
     if(volkszauber){

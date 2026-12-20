@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.26";
+const APP_VERSION="0.62.27";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -2297,7 +2297,17 @@ function baueEffektliste(){
      info.appendChild(zuweisung);
    }
 
+   const zauberBearbeiten=effekt.kategorie==="Zauber" && istAdminEntsperrt()
+     ? window.pfZauberBearbeitenAktion?.(effekt.id) : null;
    const darfBearbeiten=effekt.kategorie!=="Zauber" && (!effekt.standard || istAdminEntsperrt());
+   if(zauberBearbeiten){
+      const aktionen=document.createElement("div");
+      aktionen.className="effekt-aktionen";
+      aktionen.append(zauberBearbeiten);
+      eintrag.append(label,info,aktionen);
+      liste.appendChild(eintrag);
+      return;
+   }
    if(darfBearbeiten){
       const aktionen=document.createElement("div");
       aktionen.className="effekt-aktionen";
