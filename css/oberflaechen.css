@@ -74,8 +74,46 @@
     border-radius: var(--pf-window-radius) !important;
   }
 
-  .effekt-suche-filter-503 {
+  #effekte .effekt-suche-filter-503 {
+    background: var(--pf-window-surface) !important;
+    border: 1px solid var(--pf-panel-edge) !important;
     border-radius: var(--pf-window-radius) !important;
+  }
+  #effekte .effekt-suche-filter-503 :is(summary, label, legend, .filter-ergebnis) {
+    color: var(--pf-window-ink) !important;
+  }
+
+  :is(#effekte .effekt-stufenbox input, #charakterwerte .angriffe-leer,
+      #zauber .pf-volksfaehigkeit-detail, #zauber [data-f-remove]) {
+    background: var(--pf-field-surface) !important;
+    border: 1px solid var(--pf-panel-edge) !important;
+    border-radius: var(--pf-window-radius) !important;
+    color: var(--pf-window-ink) !important;
+  }
+
+  #zauber .pf-volksfaehigkeiten .pf-faehigkeit-zeile {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .55rem;
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+
+  #zauber .pf-volksfaehigkeit-detail {
+    min-height: 36px;
+    padding: .35rem .65rem;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  #zauber .pf-volksfaehigkeiten .pf-faehigkeit-slots {
+    margin: 0;
+  }
+
+  #zauber [data-f-remove] {
+    min-width: 30px;
+    min-height: 30px;
   }
   :is(#charakterwerte :is(.fester-grundwert-442, .spezial-rw-basis-27), #vermoegen output,
       #vermoegen .vermoegen-karte button, #leben .energie-restwert,
