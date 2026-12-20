@@ -375,7 +375,7 @@
           reduktionFrei.value === ""
             ? ""
             : ganzeZahl(reduktionFrei.value, 0, 9999);
-        aktualisiereReduktionsMarkierung(reduktion, reduktionFrei, daten);
+        markiere();
         speichereCharaktere();
       });
 
@@ -387,8 +387,16 @@
         speichereCharaktere();
       });
 
-      if(volkswert)name.append(document.createTextNode(" · Volk "+volkswert));
-      zeile.append(aktiv, name, reduktionFeld, notiz);
+      const notizgruppe = document.createElement("div");
+      notizgruppe.className = "energie-notizgruppe";
+      notizgruppe.append(notiz);
+      if (volkswert) {
+        const hinweis = document.createElement("small");
+        hinweis.className = "energie-volksresistenz";
+        hinweis.textContent = `Volksresistenz: ${volkswert} (${charakter.volk})`;
+        notizgruppe.append(hinweis);
+      }
+      zeile.append(aktiv, name, reduktionFeld, notizgruppe);
       widerstehenListe.appendChild(zeile);
     });
   }
