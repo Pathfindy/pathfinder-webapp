@@ -198,7 +198,7 @@
       bereich.id = "effektSchnellleisten50";
       bereich.className = "effekt-schnellleisten-50";
     }
-    angriffe.before(bereich);
+    (document.getElementById("kampfBewegung") || angriffe).before(bereich);
     return bereich;
   }
 

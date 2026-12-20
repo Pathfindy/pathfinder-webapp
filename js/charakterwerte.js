@@ -801,6 +801,7 @@
     if (!angriffeListe || !btnAngriffHinzufuegen) return;
 
     const charakter = aktiverCharakter();
+    window.aktualisiereKampfbewegung?.(charakter);
     angriffeListe.innerHTML = "";
     btnAngriffHinzufuegen.disabled = !charakter || charakter.kampfwerte.angriffe.length >= ANGRIFF_MAX;
 
