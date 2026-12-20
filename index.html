@@ -63,14 +63,14 @@
 <link rel="stylesheet" href="css/patch-0616.css?v=61.18">
 <link rel="stylesheet" href="css/patch-0618.css?v=61.18">
 <link rel="stylesheet" href="css/patch-06119.css?v=61.19">
-<link rel="stylesheet" href="css/oberflaechen.css?v=62.24">
+<link rel="stylesheet" href="css/oberflaechen.css?v=62.25">
 </head>
 
 <body>
 
 <header>
 
-    <h1>Das azlantische Helferlein <small class="app-version">v0.62.24</small></h1>
+    <h1>Das azlantische Helferlein <small class="app-version">v0.62.25</small></h1>
 
 </header>
 
@@ -229,6 +229,29 @@
             </div>
         </div>
 
+
+        <details id="kampfBewegung" hidden>
+            <summary><strong>Bewegung</strong> <output></output></summary>
+            <div class="kampf-bewegung-inhalt">
+                <p class="kampf-bewegung-herkunft"></p>
+                <div class="kampf-bewegung-optionen">
+                    <label><input type="checkbox" data-gelaende> Durchgehend schwieriges Gelände</label>
+                    <label>Tempozauber
+                        <select data-tempozauber>
+                            <option value="">Aus aktiven Effekten</option>
+                            <option value="hast">Hast</option>
+                            <option value="langsam">Verlangsamen</option>
+                        </select>
+                    </label>
+                </div>
+                <table aria-label="Bewegung und erforderliche Aktionen">
+                    <thead><tr><th scope="col">Bewegung</th><th scope="col">Aktion</th><th scope="col">Reichweite</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+                <p class="kampf-bewegung-regel">Felder sind Bewegungsbudget. Gerade Schritte kosten 1, diagonale abwechselnd 1 und 2. Schwieriges Gelände kostet 2 gerade und 3 diagonal pro Feld. Bei gemischter Strecke die Kosten pro Feld zählen.</p>
+                <p class="kampf-bewegung-regel">Rennen führt geradeaus. Ein Sturmangriff erfordert eine freie Strecke zum Ziel und mindestens 2 Felder Bewegung.</p>
+            </div>
+        </details>
 
         <div class="angriffe-bereich" aria-labelledby="angriffe-ueberschrift">
             <div class="angriffe-kopf">
@@ -455,9 +478,10 @@
 </main>
 <script>document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("btnZauberExport616");if(b)b.addEventListener("click",()=>{if(typeof window.pfZauberDatenExport616==="function")window.pfZauberDatenExport616();else alert("Zauberdatenbank wird noch geladen.")})});</script>
 
-<script src="js/app.js?v=62.24"></script>
+<script src="js/app.js?v=62.25"></script>
 <script src="js/munition.js?v=62.15"></script>
-<script src="js/charakterwerte.js?v=62.24"></script>
+<script src="js/bewegung.js?v=62.25"></script>
+<script src="js/charakterwerte.js?v=62.25"></script>
 <script src="js/leben.js?v=62.22"></script>
 <script src="js/vermoegen.js?v=42.1"></script>
 <script src="js/filter.js"></script>
@@ -555,7 +579,7 @@ Stufenabhängigen Wert verwenden
     </form>
 </dialog>
 
-<script src="js/commit50.js?v=50.4"></script>
+<script src="js/commit50.js?v=62.25"></script>
 <script src="js/zeit.js?v=61.10"></script>
 <script src="js/zauber.js?v=62.23"></script>
 <script src="js/rune-actions.js?v=57.1"></script>
