@@ -327,6 +327,55 @@
   }
 }
 
+#kampfBewegung {
+  margin-block: .4rem;
+  background: var(--pf-panel-surface);
+  border: 1px solid var(--pf-panel-edge);
+  border-radius: var(--pf-window-radius);
+  color: var(--pf-window-ink);
+}
+#kampfBewegung summary {
+  padding: .5rem .65rem;
+  cursor: pointer;
+}
+#kampfBewegung summary output { margin-inline-start: .4rem; }
+.kampf-bewegung-inhalt { padding: 0 .65rem .5rem; }
+.kampf-bewegung-optionen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem .8rem;
+}
+.kampf-bewegung-optionen label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem;
+}
+.kampf-bewegung-optionen select {
+  max-width: 100%;
+  border: 1px solid var(--pf-panel-edge);
+  border-radius: 8px;
+  background: var(--pf-field-surface);
+  color: inherit;
+  font: inherit;
+}
+#kampfBewegung table {
+  width: 100%;
+  margin-block: .5rem;
+  border-collapse: collapse;
+  text-align: start;
+}
+#kampfBewegung :is(td, th) {
+  padding: .35rem .25rem;
+  border-block-end: 1px solid var(--pf-panel-edge);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.kampf-bewegung-inhalt p { margin: .4rem 0; font-size: .85rem; }
+@media (max-width: 520px) {
+  #kampfBewegung table { font-size: .85rem; }
+}
+
 #zauberWirkungDialog form {
   display: grid;
   gap: .5rem;
