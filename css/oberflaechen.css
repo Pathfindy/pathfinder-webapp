@@ -6,6 +6,7 @@
   --pf-window-shade: #000a;
   --pf-panel-surface: rgb(255 244 208 / 15%);
   --pf-panel-edge: rgb(98 68 31 / 40%);
+  --pf-field-surface: rgb(76 43 27 / 15%);
   --pf-toggle-size: 30px;
   --pf-toggle-edge: #563822;
   --pf-toggle-glow: drop-shadow(0 0 3px #ffd879) drop-shadow(0 0 5px #e6a739);
@@ -75,6 +76,32 @@
 
   .effekt-suche-filter-503 {
     border-radius: var(--pf-window-radius) !important;
+  }
+  :is(#charakterwerte :is(.fester-grundwert-442, .spezial-rw-basis-27), #vermoegen output,
+      #vermoegen .vermoegen-karte button, #leben .energie-restwert,
+      #charakterwerte .effekt-schnellleiste-50 > summary) {
+    background: var(--pf-field-surface) !important;
+    border: 1px solid var(--pf-panel-edge) !important;
+    border-radius: var(--pf-window-radius) !important;
+    color: var(--pf-window-ink) !important;
+  }
+
+  #vermoegen :is(.vermoegen-gesamt label, .vermoegen-muenze label,
+      .vermoegen-gesamt-detail, .vermoegen-hinweis),
+  #leben .energie-kopf {
+    color: var(--pf-window-ink) !important;
+  }
+
+  #leben .energie-zeile {
+    border-color: var(--pf-panel-edge) !important;
+    border-radius: var(--pf-window-radius) !important;
+  }
+
+  #leben :is(.energie-wert-aktiv, .energie-rest-aktiv) {
+    background: rgb(215 164 73 / 24%) !important;
+    border-color: #89602c !important;
+    box-shadow: 0 0 0 2px rgb(172 114 38 / 18%) !important;
+    color: var(--pf-window-ink) !important;
   }
 
   input[type='checkbox'] {
@@ -173,6 +200,28 @@
       -webkit-appearance: auto !important;
       filter: none !important;
     }
+  }
+}
+
+.energie-notizgruppe {
+  display: grid;
+  gap: .25rem;
+  min-width: 0;
+}
+
+.energie-volksresistenz {
+  color: var(--pf-window-ink);
+  font-size: .75rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 390px) {
+  #leben .energie-widerstehen-zeile {
+    grid-template-columns: 30px 54px 60px minmax(0, 1fr);
+  }
+  #leben :is(.energie-schutz-zeile, .steinhaut-zeile) {
+    grid-template-columns: 30px 54px 54px 38px minmax(0, 1fr);
   }
 }
 
