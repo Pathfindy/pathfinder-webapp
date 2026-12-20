@@ -884,16 +884,16 @@
       name.type = "text";
       name.className = "angriff-name";
       const endName = paar?.doppel && hand ? profil?.enden[ende] : "";
-      const zusatz = hand ? ` (Zweiwaffenkampf, ${hand}${endName ? ", "+endName : ""})` : "";
       const anzeigename = () => angriffsAnzeigename(angriff,zugewieseneWaffe);
-      name.value = anzeigename() + zusatz;
-      name.title = name.value;
+      const kurzname = () => hand ? anzeigename().replace(/\s*\(Zwei\s*Waffen\s*Kampf(?:,\s*(?:Haupt|Zweit)hand)?\)\s*$/i,"").trim() || anzeigename() : anzeigename();
+      const zeigeKurzname = () => {name.value=kurzname();name.title=name.value;};
+      zeigeKurzname();
       name.addEventListener("focus",()=>{name.value=anzeigename();});
-      name.addEventListener("blur",()=>{name.value=anzeigename()+zusatz;name.title=name.value;});
+      name.addEventListener("blur",zeigeKurzname);
       name.maxLength = 60;
       name.setAttribute("aria-label", `Name von Angriff ${index + 1}`);
       name.addEventListener("change", () => {
-        const eingabe = zusatz && name.value.endsWith(zusatz) ? name.value.slice(0,-zusatz.length) : name.value;
+        const eingabe = name.value;
         angriff.name = eingabe.trim() || `Angriff ${index + 1}`;
         angriff.nameManuell = !!eingabe.trim();
         speichereCharaktere();
@@ -909,7 +909,16 @@
       const nummer=document.createElement('span');
       nummer.className='angriff-nummer-634';nummer.textContent=`A${index+1}`;
       nummer.setAttribute('aria-label',`Angriff ${index+1}`);
-      kopf.append(nummer,name,umschalten);
+      const titel=document.createElement("div");
+      titel.className="angriff-titel";
+      titel.append(name);
+      if(hand){
+        const handInfo=document.createElement("small");
+        handInfo.className="angriff-hand";
+        handInfo.textContent=endName ? hand+" · "+endName : hand;
+        titel.append(handInfo);
+      }
+      kopf.append(nummer,titel,umschalten);
 
       const ergebnis = document.createElement("div");
       ergebnis.className = "angriff-ergebnis";
@@ -942,6 +951,8 @@
 
       const kampfSchnell51=document.createElement("div");
       kampfSchnell51.className="angriff-schnellzeile-51";
+      const einstellungen=document.createElement("div");
+      einstellungen.className="angriff-einstellungen";
       if(sonderziele.length){
         const label=document.createElement("label");
         const select=document.createElement("select");
@@ -964,7 +975,7 @@
       }
       if (istHaupthand(angriff)) {
         const optionen = zweiwaffenOptionen(charakter,angriff);
-        if (optionen) kampfSchnell51.append(optionen);
+        if (optionen) einstellungen.append(optionen);
       }
 
       if(angriff.art==="Fern"){
@@ -1046,7 +1057,7 @@
         });
         setzeAmplitude();
         reichGrid.append(grundWrap,zielWrap,reichLabel,amplitude);
-        kampfSchnell51.appendChild(reichGrid);
+        einstellungen.append(reichGrid);
       }
 
       if(window.PF_MUNITION?.istWurfpfeil(zugewieseneWaffe)){
@@ -1108,9 +1119,19 @@
             verbrauch.addEventListener('click',()=>munitionVerbrauchen638(charakter,angriff,m));
             zeile.append(verbrauch);
           }
-          gruppe.append(zeile);
+          if(aktiv){
+            const bestandLabel=document.createElement("strong");
+            bestandLabel.textContent=auswahl.textContent;
+            const verbrauch=zeile.lastElementChild;
+            zeile.replaceChildren(bestandLabel,verbrauch);
+            kampfSchnell51.append(zeile);
+            // The assignment remains editable in the details.
+            gruppe.append(auswahl);
+          }else{
+            gruppe.append(zeile);
+          }
         }
-        kampfSchnell51.append(gruppe);
+        einstellungen.append(gruppe);
       }
 
       const kritGruppe=document.createElement("div");
@@ -1118,13 +1139,13 @@
       const kritText=document.createElement("span");
       kritText.textContent="Krit.:";
       kritGruppe.appendChild(kritText);
-      [2,3,4].forEach(mult=>{
+      const multiplikatoren=waffenKrit?[waffenKrit.mult]:[2,3,4];
+      multiplikatoren.forEach(mult=>{
         const button=document.createElement("button");
         button.type="button";
         button.className="angriff-krit-button-51";
         button.classList.toggle("aktiv",kritOverride===mult);
-        button.disabled=!!waffenKrit && waffenKrit.mult!==mult;
-        if(button.disabled)button.title=`${zugewieseneWaffe.name}: Kritisch ×${waffenKrit.mult}`;
+        button.setAttribute("aria-pressed",String(kritOverride===mult));
         button.textContent=`x${mult}`;
         button.setAttribute(
           "aria-label",
@@ -1150,7 +1171,7 @@
         const bereich=document.createElement('span');bereich.className='angriff-krit-bereich-634';
         bereich.textContent=waffenKrit.bereich;bereich.title='Kritischer Bedrohungsbereich';kritGruppe.append(bereich);
       }
-      kampfSchnell51.appendChild(kritGruppe);
+      ergebnis.append(kritGruppe);
 
       const notiz = document.createElement("textarea");
       notiz.className = "angriff-notiz";
@@ -1158,8 +1179,16 @@
       notiz.rows = 2;
       notiz.placeholder = "Notiz zum Angriff";
       notiz.setAttribute("aria-label", `Notiz zu ${angriff.name}`);
+      const notizvorschau=document.createElement("p");
+      notizvorschau.className="angriff-notizvorschau";
+      function aktualisiereNotizvorschau(){
+        notizvorschau.textContent=notiz.value.trim();
+        notizvorschau.hidden=angriff.detailsOffen || !notizvorschau.textContent;
+      }
+      aktualisiereNotizvorschau();
       notiz.addEventListener("input", () => {
         angriff.notiz = notiz.value;
+        aktualisiereNotizvorschau();
         speichereCharaktere();
       });
 
@@ -1460,18 +1489,21 @@
         aktualisiereAngriffeAnsicht();
       });
 
-      details.append(felder, loeschen);
+      details.append(einstellungen, felder, notiz, loeschen);
 
       umschalten.addEventListener("click", () => {
         const oeffnen = details.hidden;
         angriff.detailsOffen = oeffnen;
         details.hidden = !oeffnen;
+        aktualisiereNotizvorschau();
         umschalten.textContent = oeffnen ? "▴" : "▾";
         umschalten.setAttribute("aria-expanded", String(oeffnen));
         speichereCharaktere();
       });
 
-      karte.append(kopf, ergebnis, kampfSchnell51, notiz, details);
+      karte.append(kopf,ergebnis);
+      if(kampfSchnell51.childElementCount)karte.append(kampfSchnell51);
+      karte.append(notizvorschau,details);
       angriffeListe.appendChild(karte);
     });
   }
