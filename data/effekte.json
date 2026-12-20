@@ -1216,86 +1216,6 @@
     "dauer": "Nach Angabe SL"
   },
   {
-    "id": "standard-admin-d4197b59-0b24-400d-9375-db883effb3fd",
-    "name": "Gnome (Hass, human. Reptilien, Goblinoider)",
-    "kategorie": "Volksmerkmale",
-    "aktiv": false,
-    "beschreibung": "",
-    "quelle": "GRW S. 22",
-    "angriffZuweisbar": false,
-    "nutzerBonus": {
-      "aktiv": false,
-      "min": 1,
-      "max": 20,
-      "standard": 1
-    },
-    "stufenlogik": {
-      "aktiv": false,
-      "bezug": "charakter",
-      "klasse": "",
-      "bereiche": []
-    },
-    "boni": [
-      {
-        "ziel": "Angriff Nah",
-        "bonusart": "Namenlos",
-        "wert": 1,
-        "wertQuelle": "fest",
-        "attributQuelle": "CH",
-        "klassenQuelle": "",
-        "stufenFaktor": 1,
-        "wirktGegenKoerperloseBeruehrung": false
-      },
-      {
-        "ziel": "KMB",
-        "bonusart": "Namenlos",
-        "wert": 1,
-        "wertQuelle": "fest",
-        "attributQuelle": "CH",
-        "klassenQuelle": "",
-        "stufenFaktor": 1,
-        "wirktGegenKoerperloseBeruehrung": false
-      }
-    ],
-    "gebiet": "",
-    "dauer": ""
-  },
-  {
-    "id": "standard-admin-67c158f3-25f9-4cea-be35-9d38ab1dca6e",
-    "name": "Gnome (Verteidigungsschule, Riese)",
-    "kategorie": "Volksmerkmale",
-    "aktiv": false,
-    "beschreibung": "",
-    "quelle": "GRW S. 22",
-    "angriffZuweisbar": false,
-    "nutzerBonus": {
-      "aktiv": false,
-      "min": 1,
-      "max": 20,
-      "standard": 1
-    },
-    "stufenlogik": {
-      "aktiv": false,
-      "bezug": "charakter",
-      "klasse": "",
-      "bereiche": []
-    },
-    "boni": [
-      {
-        "ziel": "Rüstungsklasse",
-        "bonusart": "Ausweichen",
-        "wert": 4,
-        "wertQuelle": "fest",
-        "attributQuelle": "CH",
-        "klassenQuelle": "",
-        "stufenFaktor": 1,
-        "wirktGegenKoerperloseBeruehrung": false
-      }
-    ],
-    "gebiet": "",
-    "dauer": ""
-  },
-  {
     "id": "standard-admin-7f18c8f6-2457-470f-8ebf-084b55cec93c",
     "name": "Göttliche Würde (Paladin)",
     "kategorie": "Klassenmerkmale",
@@ -1622,6 +1542,96 @@
         "ziel": "RW-Furcht",
         "bonusart": "Namenlos",
         "wert": 2,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "",
+    "dauer": ""
+  },
+  {
+    "id": "standard-admin-37afe1de-42a5-4c09-9b86-37227ef84a86",
+    "name": "Hass Orks und. Goblinoide (Zwerge)",
+    "kategorie": "Volksmerkmale",
+    "aktiv": false,
+    "beschreibung": "",
+    "quelle": "GRW S. 27",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Angriff Nah",
+        "bonusart": "Namenlos",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "Angriff Fern",
+        "bonusart": "Namenlos",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "",
+    "dauer": ""
+  },
+  {
+    "id": "standard-admin-d4197b59-0b24-400d-9375-db883effb3fd",
+    "name": "Hass, human. Reptilien, Goblinoider (Gnome)",
+    "kategorie": "Volksmerkmale",
+    "aktiv": false,
+    "beschreibung": "",
+    "quelle": "GRW S. 22",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Angriff Nah",
+        "bonusart": "Namenlos",
+        "wert": 1,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      },
+      {
+        "ziel": "KMB",
+        "bonusart": "Namenlos",
+        "wert": 1,
         "wertQuelle": "fest",
         "attributQuelle": "CH",
         "klassenQuelle": "",
@@ -3548,6 +3558,41 @@
     "dauer": "Nach Angabe SL"
   },
   {
+    "id": "standard-admin-67c158f3-25f9-4cea-be35-9d38ab1dca6e",
+    "name": "Verteidigungsschule, Riesen (Gnome + Zwerge)",
+    "kategorie": "Volksmerkmale",
+    "aktiv": false,
+    "beschreibung": "",
+    "quelle": "GRW S. 22 + 27",
+    "angriffZuweisbar": false,
+    "nutzerBonus": {
+      "aktiv": false,
+      "min": 1,
+      "max": 20,
+      "standard": 1
+    },
+    "stufenlogik": {
+      "aktiv": false,
+      "bezug": "charakter",
+      "klasse": "",
+      "bereiche": []
+    },
+    "boni": [
+      {
+        "ziel": "Rüstungsklasse",
+        "bonusart": "Ausweichen",
+        "wert": 4,
+        "wertQuelle": "fest",
+        "attributQuelle": "CH",
+        "klassenQuelle": "",
+        "stufenFaktor": 1,
+        "wirktGegenKoerperloseBeruehrung": false
+      }
+    ],
+    "gebiet": "",
+    "dauer": ""
+  },
+  {
     "id": "standard-admin-6ea6c7d8-5f39-4abc-89bc-13581aeb29e2",
     "name": "Volle Verteidigung",
     "kategorie": "Kampf",
@@ -4212,41 +4257,6 @@
     "dauer": "1 Runde"
   },
   {
-    "id": "standard-admin-128d469b-f666-4315-871d-a27e5428b2f6",
-    "name": "Zwerge ( Verteidigungsschlung Riese)",
-    "kategorie": "Volksmerkmale",
-    "aktiv": false,
-    "beschreibung": "",
-    "quelle": "GRW S. 27",
-    "angriffZuweisbar": false,
-    "nutzerBonus": {
-      "aktiv": false,
-      "min": 1,
-      "max": 20,
-      "standard": 1
-    },
-    "stufenlogik": {
-      "aktiv": false,
-      "bezug": "charakter",
-      "klasse": "",
-      "bereiche": []
-    },
-    "boni": [
-      {
-        "ziel": "Rüstungsklasse",
-        "bonusart": "Ausweichen",
-        "wert": 4,
-        "wertQuelle": "fest",
-        "attributQuelle": "CH",
-        "klassenQuelle": "",
-        "stufenFaktor": 1,
-        "wirktGegenKoerperloseBeruehrung": false
-      }
-    ],
-    "gebiet": "",
-    "dauer": ""
-  },
-  {
     "id": "standard-admin-4a2ab031-911c-4abe-8fff-408f8c7f99a1",
     "name": "Zwerge (Abgehärtet)",
     "kategorie": "Volksmerkmale",
@@ -4271,51 +4281,6 @@
         "ziel": "RW-Gift",
         "bonusart": "Ablenkung",
         "wert": 2,
-        "wertQuelle": "fest",
-        "attributQuelle": "CH",
-        "klassenQuelle": "",
-        "stufenFaktor": 1,
-        "wirktGegenKoerperloseBeruehrung": false
-      }
-    ],
-    "gebiet": "",
-    "dauer": ""
-  },
-  {
-    "id": "standard-admin-37afe1de-42a5-4c09-9b86-37227ef84a86",
-    "name": "Zwerge (Hass Orks und. Goblinoide)",
-    "kategorie": "Volksmerkmale",
-    "aktiv": false,
-    "beschreibung": "",
-    "quelle": "GRW S. 27",
-    "angriffZuweisbar": false,
-    "nutzerBonus": {
-      "aktiv": false,
-      "min": 1,
-      "max": 20,
-      "standard": 1
-    },
-    "stufenlogik": {
-      "aktiv": false,
-      "bezug": "charakter",
-      "klasse": "",
-      "bereiche": []
-    },
-    "boni": [
-      {
-        "ziel": "Angriff Nah",
-        "bonusart": "Namenlos",
-        "wert": 1,
-        "wertQuelle": "fest",
-        "attributQuelle": "CH",
-        "klassenQuelle": "",
-        "stufenFaktor": 1,
-        "wirktGegenKoerperloseBeruehrung": false
-      },
-      {
-        "ziel": "Angriff Fern",
-        "bonusart": "Namenlos",
-        "wert": 1,
         "wertQuelle": "fest",
         "attributQuelle": "CH",
         "klassenQuelle": "",
