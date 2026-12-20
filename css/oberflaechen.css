@@ -1,0 +1,182 @@
+:root {
+  --pf-window-radius: 12px;
+  --pf-window-ink: #352512;
+  --pf-window-edge: #79532a;
+  --pf-window-surface: linear-gradient(125deg, rgb(227 201 147 / 97%), rgb(249 235 201 / 97%) 45%, rgb(232 210 162 / 97%));
+  --pf-window-shade: #000a;
+  --pf-panel-surface: rgb(255 244 208 / 15%);
+  --pf-panel-edge: rgb(98 68 31 / 40%);
+  --pf-toggle-size: 30px;
+  --pf-toggle-edge: #563822;
+  --pf-toggle-glow: drop-shadow(0 0 3px #ffd879) drop-shadow(0 0 5px #e6a739);
+  --pf-toggle-rune: url('../assets/runes/Bestaetigung.png');
+}
+
+/* Important rules in this layer take precedence over the existing theme patches.
+   Limit them to surfaces and controls so layout and state stay with each component. */
+@layer einheitliche-oberflaechen {
+  dialog {
+    box-sizing: border-box;
+    max-inline-size: calc(100vw - 16px);
+    max-block-size: 88vh;
+    max-block-size: 88dvh;
+    overflow: auto;
+    border: 3px double var(--pf-window-edge) !important;
+    border-radius: var(--pf-window-radius) !important;
+    background: var(--pf-window-surface) !important;
+    color: var(--pf-window-ink) !important;
+    box-shadow: 0 15px 60px #0009 !important;
+  }
+
+  dialog::backdrop {
+    background: var(--pf-window-shade) !important;
+  }
+
+  dialog .bonus-detail-kopf {
+    z-index: 2;
+    border-bottom: 1px solid var(--pf-panel-edge);
+    background: #f0dfb8 !important;
+    color: var(--pf-window-ink) !important;
+  }
+
+  dialog :is(.bonus-detail-kopf > button, .zauber-pergament-schliessen-600) {
+    inline-size: 44px;
+    min-block-size: 44px;
+    border: 1px solid var(--pf-panel-edge) !important;
+    border-radius: 8px !important;
+    background: rgb(255 255 255 / 15%) !important;
+    color: var(--pf-window-ink) !important;
+  }
+
+  dialog .zauber-dialog-inhalt-617 {
+    background: transparent !important;
+    color: var(--pf-window-ink) !important;
+  }
+
+  dialog :is(.bonus-detail-summe, .bonus-detail-zeile) {
+    background: var(--pf-panel-surface) !important;
+    border: 1px solid var(--pf-panel-edge) !important;
+    color: var(--pf-window-ink) !important;
+  }
+
+  :is(
+    .karte, .admin-karte, .stufen-editor, .kampagnen-verwaltung,
+    .kampagnen-verwalten-6203, .attribute-bereich, .attribute-panel,
+    #boniListe > .effekt, .filter-kategorien-feld,
+    .angriffe-bereich, .angriff-karte, .rk-bereich-47, .tp-bereich,
+    .energie-bereich, .zeit-runde-54, .zeit-karte-54, .vermoegen-karte,
+    .zauber-karte-55, .zauber-metamagie-karte-5512, .pf-faehigkeiten-klasse,
+    .ausr-inv-gruppe, .ausr-gestalt-639, .ausr-inv-summen-638
+  ) {
+    background: var(--pf-panel-surface) !important;
+    border: 1px solid var(--pf-panel-edge) !important;
+    border-radius: var(--pf-window-radius) !important;
+  }
+
+  .effekt-suche-filter-503 {
+    border-radius: var(--pf-window-radius) !important;
+  }
+
+  input[type='checkbox'] {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    display: inline-block !important;
+    box-sizing: border-box;
+    flex: 0 0 var(--pf-toggle-size) !important;
+    vertical-align: middle;
+    margin: 0 !important;
+    padding: 0 !important;
+    opacity: 1 !important;
+    position: static !important;
+    pointer-events: auto !important;
+    transform: none !important;
+  }
+
+  :is(input[type='checkbox'], .zauberwirkung-rune, .ausr-tragen,
+      .zauber-slot-554, .zauber-dom-rune-bild-595, .angriff-krit-button-51,
+      .effekt-schnellzuweisung-50, .effekt-favorit) {
+    box-sizing: border-box;
+    width: var(--pf-toggle-size) !important;
+    min-width: var(--pf-toggle-size) !important;
+    max-width: var(--pf-toggle-size) !important;
+    height: var(--pf-toggle-size) !important;
+    min-height: var(--pf-toggle-size) !important;
+    max-height: var(--pf-toggle-size) !important;
+    border: 2px solid var(--pf-toggle-edge) !important;
+    border-radius: 50% !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    filter: none !important;
+  }
+
+  :is(.zauberwirkung-rune, .ausr-tragen, .zauber-slot-554,
+      .angriff-krit-button-51, .effekt-schnellzuweisung-50, .effekt-favorit) {
+    padding: 2px !important;
+  }
+
+  :is(input[type='checkbox']:checked, .zauberwirkung-rune[aria-pressed='true'],
+      .ausr-tragen[aria-pressed='true'],
+      .zauber-dom-rune-595[aria-pressed='true'] .zauber-dom-rune-bild-595) {
+    border-color: #89602c !important;
+    background: var(--pf-toggle-rune) center / 82% no-repeat !important;
+    filter: var(--pf-toggle-glow) !important;
+  }
+
+  :is(.zauberwirkung-rune, .ausr-tragen, .zauber-dom-rune-bild-595) > img,
+  .kampfmagus-eigenschaft-rune-613,
+  .effekt-angriffsziel-option-41::before {
+    display: none !important;
+  }
+
+  :is(.angriff-krit-button-51, .effekt-schnellzuweisung-50, .effekt-favorit).aktiv {
+    background: rgb(255 220 128 / 26%) !important;
+    filter: var(--pf-toggle-glow) !important;
+  }
+
+  /* These switches have meaningful text. The circular marker sits beside it. */
+  :is(.effekt-schnellchip-50, .angriff-munition-wahl-638)[aria-pressed]::before {
+    content: '';
+    display: inline-block;
+    box-sizing: border-box;
+    width: var(--pf-toggle-size);
+    height: var(--pf-toggle-size);
+    border: 2px solid var(--pf-toggle-edge);
+    border-radius: 50%;
+    vertical-align: middle;
+    margin-inline-end: .4em;
+  }
+
+  :is(.effekt-schnellchip-50, .angriff-munition-wahl-638)[aria-pressed='true']::before {
+    border-color: #89602c;
+    background: var(--pf-toggle-rune) center / 82% no-repeat;
+    filter: var(--pf-toggle-glow);
+  }
+
+  :is(input[type='checkbox'], .zauberwirkung-rune, .ausr-tragen, .zauber-slot-554,
+      .zauber-dom-rune-595, .angriff-krit-button-51,
+      .effekt-schnellzuweisung-50, .effekt-favorit,
+      .effekt-schnellchip-50, .angriff-munition-wahl-638):focus-visible {
+    outline: 2px solid #8e591a !important;
+    outline-offset: 3px !important;
+  }
+
+  :is(input[type='checkbox'], .zauberwirkung-rune, .ausr-tragen,
+      .zauber-slot-554, .angriff-krit-button-51):disabled {
+    opacity: .48 !important;
+    filter: none !important;
+    cursor: not-allowed !important;
+  }
+
+  @media (forced-colors: active) {
+    input[type='checkbox'] {
+      appearance: auto !important;
+      -webkit-appearance: auto !important;
+      filter: none !important;
+    }
+  }
+}
+
+#zauberWirkungDialog form {
+  display: grid;
+  gap: .5rem;
+}
