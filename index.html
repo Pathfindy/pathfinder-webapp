@@ -63,14 +63,14 @@
 <link rel="stylesheet" href="css/patch-0616.css?v=61.18">
 <link rel="stylesheet" href="css/patch-0618.css?v=61.18">
 <link rel="stylesheet" href="css/patch-06119.css?v=61.19">
-<link rel="stylesheet" href="css/oberflaechen.css?v=62.28">
+<link rel="stylesheet" href="css/oberflaechen.css?v=62.29">
 </head>
 
 <body>
 
 <header>
 
-    <h1>Das azlantische Helferlein <small class="app-version">v0.62.28</small></h1>
+    <h1>Das azlantische Helferlein <small class="app-version">v0.62.29</small></h1>
 
 </header>
 
@@ -375,7 +375,46 @@
         <output id="zeitRunde" class="zeit-runde-wert-54">0</output>
         <div class="zeit-runde-aktionen-54"><button type="button" id="btnZeitVorherigeRunde">− nochmal zurück</button><button type="button" id="btnZeitNaechsteRunde" class="zeit-naechste-runde-54">+ Nächste Runde</button><button type="button" id="btnZeitReset">Kampf beendet</button></div>
       </section>
-      <section class="zeit-karte-54"><h3>Initiative</h3><div id="zeitInitiativeListe"></div><div class="zeit-neu-54"><select id="zeitTeilnehmerCharakter"><option value="">Freier Eintrag</option></select><input id="zeitTeilnehmerName" maxlength="80" placeholder="Gegner / NSC / Name"><input id="zeitTeilnehmerRang" type="number" min="0" max="40" placeholder="Initiative"><button type="button" id="btnZeitTeilnehmer">+ Teilnehmer</button></div></section>
+      <section class="zeit-karte-54">
+        <h3>Initiative</h3>
+        <div class="zeit-init-kopf">
+          <button type="button" id="btnZeitTeilnehmer">+ Teilnehmer hinzufügen</button>
+          <button type="button" id="btnZeitGefaehrten">Gefährtenpool</button>
+        </div>
+        <div id="zeitInitiativeListe"></div>
+        <p id="zeitInitiativeMeldung" class="zeit-init-meldung" role="status"></p>
+        <dialog id="zeitTeilnehmerDialog" aria-labelledby="zeitTeilnehmerTitel">
+          <form id="zeitTeilnehmerForm" class="zeit-init-form">
+            <h3 id="zeitTeilnehmerTitel">Teilnehmer hinzufügen</h3>
+            <label>Teilnehmertyp
+              <select id="zeitTeilnehmerTyp">
+                <option value="charakter">Charakter aus der Kampagne</option>
+                <option value="gefaehrte">Gefährte aus dem Pool</option>
+                <option value="frei">Gegner oder NSC</option>
+              </select>
+            </label>
+            <label id="zeitTeilnehmerAuswahlFeld">Name <select id="zeitTeilnehmerAuswahl" required></select></label>
+            <label id="zeitTeilnehmerNameFeld" hidden>Name <input id="zeitTeilnehmerName" maxlength="80"></label>
+            <label>Initiative <input id="zeitTeilnehmerRang" type="number" step="1" inputmode="numeric" required></label>
+            <div class="dialog-aktionen">
+              <button type="submit">Hinzufügen</button>
+              <button type="button" data-zeit-schliessen>Abbrechen</button>
+            </div>
+          </form>
+        </dialog>
+        <dialog id="zeitGefaehrtenDialog" aria-labelledby="zeitGefaehrtenTitel">
+          <form id="zeitGefaehrtenForm" class="zeit-init-form">
+            <h3 id="zeitGefaehrtenTitel">Gefährtenpool</h3>
+            <p id="zeitGefaehrtenKampagne"></p>
+            <label>Name <input id="zeitGefaehrtenName" maxlength="80" required></label>
+            <div class="dialog-aktionen">
+              <button type="submit">Im Pool speichern</button>
+              <button type="button" data-zeit-schliessen>Schließen</button>
+            </div>
+            <ul id="zeitGefaehrtenListe"></ul>
+          </form>
+        </dialog>
+      </section>
       <section class="zeit-karte-54"><h3>Effekte</h3><div id="zeitEffektListe"></div></section>
       <section class="zeit-karte-54"><h3>Freie Effekte</h3><div id="zeitFreieEffekte"></div><div class="zeit-frei-neu-54"><input id="zeitFreierName" maxlength="100" placeholder="Effektname"><select id="zeitFreierZiel"><option value="">Freies Ziel</option></select><input id="zeitFreierZielText" maxlength="80" placeholder="Ziel / Notiz"><input id="zeitFreierDauer" type="number" min="1" max="9999" placeholder="Dauer (Runden)"><input id="zeitFreierStart" type="number" min="0" max="9999" placeholder="Startrunde"><button type="button" id="btnZeitFreierEffekt">+ Freier Effekt</button></div></section>
     </section>
@@ -491,7 +530,7 @@
 </main>
 <script>document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("btnZauberExport616");if(b)b.addEventListener("click",()=>{if(typeof window.pfZauberDatenExport616==="function")window.pfZauberDatenExport616();else alert("Zauberdatenbank wird noch geladen.")})});</script>
 
-<script src="js/app.js?v=62.28"></script>
+<script src="js/app.js?v=62.29"></script>
 <script src="js/munition.js?v=62.15"></script>
 <script src="js/bewegung.js?v=62.28"></script>
 <script src="js/charakterwerte.js?v=62.28"></script>
@@ -593,7 +632,7 @@ Stufenabhängigen Wert verwenden
 </dialog>
 
 <script src="js/commit50.js?v=62.26"></script>
-<script src="js/zeit.js?v=61.10"></script>
+<script src="js/zeit.js?v=62.29"></script>
 <script src="js/zauber.js?v=62.27"></script>
 <script src="js/rune-actions.js?v=57.1"></script>
 <script src="js/zaubergegenstaende.js?v=62.00"></script>
