@@ -63,14 +63,14 @@
 <link rel="stylesheet" href="css/patch-0616.css?v=61.18">
 <link rel="stylesheet" href="css/patch-0618.css?v=61.18">
 <link rel="stylesheet" href="css/patch-06119.css?v=61.19">
-<link rel="stylesheet" href="css/oberflaechen.css?v=62.29">
+<link rel="stylesheet" href="css/oberflaechen.css?v=62.30">
 </head>
 
 <body>
 
 <header>
 
-    <h1>Das azlantische Helferlein <small class="app-version">v0.62.29</small></h1>
+    <h1>Das azlantische Helferlein <small class="app-version">v0.62.30</small></h1>
 
 </header>
 
@@ -79,6 +79,7 @@
     <button id="btnDashboard" type="button" hidden aria-hidden="true" tabindex="-1">Dashboard</button>
 
     <button id="btnCharaktere" type="button" class="rune-nav" aria-label="Charaktere" title="Charaktere"><img src="assets/runes/Charakter.png?v=06127" alt="" aria-hidden="true"></button>
+    <button id="btnFaehigkeiten" type="button" class="rune-nav" aria-label="Fähigkeiten" title="Fähigkeiten"><img src="assets/runes/Faehigkeiten.png" alt=""></button>
     <button id="btnCharakterwerte" type="button" class="rune-nav" aria-label="Kampf (Werte)" title="Kampf (Werte)"><img src="assets/runes/Kampf.png?v=06127" alt="" aria-hidden="true"></button>
     <button id="btnLeben" type="button" class="rune-nav" aria-label="Leben" title="Leben"><img src="assets/runes/Leben.png?v=06127" alt="" aria-hidden="true"></button>
     <button id="btnEffekte" type="button" class="rune-nav" aria-label="Effekte" title="Effekte"><img src="assets/runes/Effekte.png?v=06127" alt="" aria-hidden="true"></button>
@@ -498,6 +499,26 @@
     <!-- Admin                     -->
     <!-- ========================= -->
 
+    <section id="faehigkeiten" class="page">
+      <section class="karte faehigkeiten-karte">
+        <h2>Fähigkeiten</h2>
+        <p id="fertigkeitsbudget" role="status"></p>
+        <details id="fertigkeitseinstellungen">
+          <summary>Rangbudget und Klassenfertigkeiten</summary>
+          <div id="fertigkeitsklassen"></div>
+          <label>Rangbudget laut Charakterbogen <input id="fertigkeitsbudgetManuell" type="number" min="0" max="9999" step="1" inputmode="numeric" placeholder="Automatisch"></label>
+          <label>Nur Fertigkeiten mit Rängen <input id="fertigkeitenNurGeuebt" type="checkbox"></label>
+        </details>
+        <div id="fertigkeitenListe"></div>
+      </section>
+      <dialog id="fertigkeitsdetail" aria-labelledby="fertigkeitsdetailTitel">
+        <h3 id="fertigkeitsdetailTitel"></h3>
+        <dl></dl>
+        <p></p>
+        <button type="button">Schließen</button>
+      </dialog>
+    </section>
+
     <section id="admin" class="page">
         <div class="seitenkopf">
             <div>
@@ -530,7 +551,7 @@
 </main>
 <script>document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("btnZauberExport616");if(b)b.addEventListener("click",()=>{if(typeof window.pfZauberDatenExport616==="function")window.pfZauberDatenExport616();else alert("Zauberdatenbank wird noch geladen.")})});</script>
 
-<script src="js/app.js?v=62.29"></script>
+<script src="js/app.js?v=62.30"></script>
 <script src="js/munition.js?v=62.15"></script>
 <script src="js/bewegung.js?v=62.28"></script>
 <script src="js/charakterwerte.js?v=62.28"></script>
@@ -541,14 +562,14 @@
 <script src="js/ausruestungsboni.js?v=61.49"></script>
 <script src="js/makros.js"></script>
 <script src="js/speicher.js"></script>
-<script src="js/commit21.js?v=61.44"></script>
+<script src="js/commit21.js?v=62.30"></script>
 <script src="js/commit22.js?v=62.03"></script>
 <script src="js/commit23.js?v=23"></script>
 <script src="js/commit24.js?v=42.8"></script>
 <script src="js/commit25.js?v=62.08"></script>
 <script src="js/commit26.js?v=62.19"></script>
 <script src="js/commit29.js?v=62.19"></script>
-<script src="js/commit41.js?v=54.2"></script>    
+<script src="js/commit41.js?v=62.30"></script>    
 
 <dialog id="effektDialog">
 <h3>Neuen Effekt anlegen</h3>
@@ -633,6 +654,7 @@ Stufenabhängigen Wert verwenden
 
 <script src="js/commit50.js?v=62.26"></script>
 <script src="js/zeit.js?v=62.29"></script>
+<script src="js/faehigkeiten.js?v=62.30"></script>
 <script src="js/zauber.js?v=62.27"></script>
 <script src="js/rune-actions.js?v=57.1"></script>
 <script src="js/zaubergegenstaende.js?v=62.00"></script>
