@@ -393,6 +393,7 @@
     const zuordnung = {
       charaktere: "btnCharaktere",
       charakterwerte: "btnCharakterwerte",
+      faehigkeiten: "btnFaehigkeiten",
       leben: "btnLeben",
       vermoegen: "btnVermoegen",
       effekte: "btnEffekte",
@@ -406,7 +407,7 @@
 
   function initialisiereCommit21() {
     const nav = document.querySelector("nav");
-    ["btnCharaktere", "btnCharakterwerte", "btnLeben", "btnEffekte", "btnZauber", "btnZeit", "btnVermoegen", "btnAdmin"]
+    ["btnCharaktere", "btnFaehigkeiten", "btnCharakterwerte", "btnLeben", "btnEffekte", "btnZauber", "btnZeit", "btnVermoegen", "btnAdmin"]
       .map(id => document.getElementById(id))
       .filter(Boolean)
       .forEach(button => nav?.appendChild(button));

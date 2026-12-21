@@ -1,12 +1,13 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.29";
+const APP_VERSION="0.62.30";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
  effekte:document.getElementById("effekte"),
  charakterwerte:document.getElementById("charakterwerte"),
+ faehigkeiten:document.getElementById("faehigkeiten"),
  leben:document.getElementById("leben"),
  zeit:document.getElementById("zeit"),
  ausruestung:document.getElementById("ausruestung"),
@@ -316,6 +317,8 @@ function normalisiereCharakter(charakter={}){
    groesse:normalisiereGroesse(charakter.groesse),
    volk:Object.hasOwn(PF_VOLKSMERKMALE,charakter.volk)?charakter.volk:"",
    volksattribute:charakter.volksattribute===true,
+   fertigkeiten:charakter.fertigkeiten && typeof charakter.fertigkeiten==="object" && !Array.isArray(charakter.fertigkeiten)
+     ? charakter.fertigkeiten : {},
    bewegungsarten:normalisiereBewegungsarten(charakter.bewegungsarten),
    volksattribut:PF_ATTRIBUTE.includes(charakter.volksattribut)?charakter.volksattribut:"",
    volksRwZauber:charakter.volksRwZauber===true,
