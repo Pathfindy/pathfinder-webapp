@@ -14,7 +14,7 @@
   let aktuell = null;
 
   function entfernung(felder) {
-    return `${format.format(felder * 1.5)} m / ${format.format(felder)} ${felder === 1 ? "Feld" : "Felder"} / ${format.format(felder * 5)} ft`;
+    return `${format.format(felder * 1.5)} m / ${format.format(felder)} ${felder === 1 ? "Feld" : "Felder"} / ${format.format(felder * 5)} ft`;
   }
 
   function ruestungsstufe(eintrag) {
@@ -27,9 +27,10 @@
     const tr = tabelle.insertRow();
     const titel = document.createElement("th");
     titel.scope = "row";
-    titel.textContent = name;
+    const handlung=document.createElement("small");
+    handlung.textContent=aktion;
+    titel.append(name,handlung);
     tr.append(titel);
-    tr.insertCell().textContent = aktion;
     tr.insertCell().textContent = wert;
   }
 

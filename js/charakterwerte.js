@@ -979,40 +979,44 @@
         if (optionen) einstellungen.append(optionen);
       }
 
-      if(angriff.art==="Fern"){
-        const reichGrid=document.createElement("div");
+      const reichGrid=angriff.art==="Fern"?document.createElement("div"):null;
+      if(reichGrid){
         reichGrid.className="angriff-reichweite-grid-511";
 
         const grundWrap=document.createElement("label");
         grundWrap.className="angriff-reichweite-feld-511";
-        grundWrap.innerHTML="<span>Grundreichweite</span>";
+        grundWrap.innerHTML="<span>Grundreichw.</span>";
         const grundZeile=document.createElement("div");
         grundZeile.className="angriff-reichweite-inputeinheit-511";
         const grundInput=document.createElement("input");
         grundInput.type="number"; grundInput.min="0"; grundInput.step="0.1"; grundInput.inputMode="decimal";
-        grundInput.value=grundreichweiteFuerAngriff638(angriff)||""; grundInput.placeholder="z.B. 10";
+        grundInput.value=grundreichweiteFuerAngriff638(angriff)||""; grundInput.placeholder="–";
+        grundInput.setAttribute("aria-label","Grundreichweite");
         if(window.PF_MUNITION?.reichweiteMeter(zugewieseneWaffe)!=null){
           grundInput.readOnly=true;
           grundInput.title='Aus der zugeordneten Waffe übernommen (inkl. Distanz).';
         }
         const einheitSelect=document.createElement("select");
         Object.entries(REICHWEITEN_EINHEITEN_511).forEach(([wert,daten])=>{
-          const option=document.createElement("option"); option.value=wert; option.textContent=daten.label; einheitSelect.appendChild(option);
+          const option=document.createElement("option"); option.value=wert; option.textContent=daten.kurz; einheitSelect.appendChild(option);
         });
         einheitSelect.value=angriff.reichweitenEinheit||"m";
+        einheitSelect.setAttribute("aria-label","Reichweiteneinheit");
         grundZeile.append(grundInput,einheitSelect); grundWrap.appendChild(grundZeile);
 
         const zielWrap=document.createElement("label");
-        zielWrap.className="angriff-reichweite-feld-511"; zielWrap.innerHTML="<span>Zielentfernung</span>";
+        zielWrap.className="angriff-reichweite-feld-511"; zielWrap.innerHTML="<span>Zielentf.</span>";
         const zielInput=document.createElement("input");
         zielInput.type="number"; zielInput.min="0"; zielInput.step="0.1"; zielInput.inputMode="decimal";
-        zielInput.value=angriff.zielentfernung||""; zielInput.placeholder="Entfernung";
+        zielInput.value=angriff.zielentfernung||""; zielInput.placeholder="–";
+        zielInput.setAttribute("aria-label","Zielentfernung");
         zielWrap.appendChild(zielInput);
 
         const reichLabel=document.createElement("label");
         reichLabel.className="angriff-reichweite-feld-511";
-        const reichText=document.createElement("span"); reichText.textContent="Reichweiteabzüge";
+        const reichText=document.createElement("span"); reichText.textContent="Abzug";
         const reichSelect=document.createElement("select");
+        reichSelect.setAttribute("aria-label","Reichweitenabzug");
         for(let faktor=1;faktor<=10;faktor++){
           const option=document.createElement("option"); option.value=String(faktor);
           option.textContent=`x${faktor} (${faktor===1 ? "0" : vorzeichen(-2*(faktor-1))})`;
@@ -1022,7 +1026,8 @@
         reichLabel.append(reichText,reichSelect);
 
         const amplitude=document.createElement("div"); amplitude.className="angriff-reichweite-amplitude-511";
-        const ampTitel=document.createElement("span"); ampTitel.textContent="Reichweitenamplitude";
+        const ampTitel=document.createElement("span"); ampTitel.textContent="Bereich";
+        ampTitel.title="Reichweitenamplitude";
         const ampWert=document.createElement("strong");
         const setzeAmplitude=()=>{
           const faktor=reichweitenFaktorFuerZiel511(angriff);
@@ -1058,7 +1063,7 @@
         });
         setzeAmplitude();
         reichGrid.append(grundWrap,zielWrap,reichLabel,amplitude);
-        einstellungen.append(reichGrid);
+
       }
 
       if(window.PF_MUNITION?.istWurfpfeil(zugewieseneWaffe)){
@@ -1504,6 +1509,7 @@
 
       karte.append(kopf,ergebnis);
       if(kampfSchnell51.childElementCount)karte.append(kampfSchnell51);
+      if(reichGrid)karte.append(reichGrid);
       karte.append(notizvorschau,details);
       angriffeListe.appendChild(karte);
     });
