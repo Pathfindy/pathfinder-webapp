@@ -508,6 +508,45 @@
 #zeit .zeit-init-54 { min-width: 0; }
 #zeit .zeit-init-54 > span:first-of-type { overflow-wrap: anywhere; }
 
+nav #btnFaehigkeiten { order: 1; }
+@media (max-width: 430px) {
+  nav:has(#btnFaehigkeiten) .rune-nav {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 1px;
+  }
+}
+#faehigkeiten .faehigkeiten-karte { min-width: 0; }
+#fertigkeitenListe { display: grid; gap: .3rem; margin-block-start: .6rem; }
+.fertigkeit-zeile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.1rem minmax(3.2rem, auto);
+  gap: .3rem;
+  align-items: center;
+  padding: .3rem;
+  border: 1px solid var(--pf-panel-edge);
+  border-radius: var(--pf-window-radius);
+  overflow-wrap: anywhere;
+}
+.fertigkeit-zeile small { display: block; font-size: .75rem; }
+#faehigkeiten :is(input:not([type=checkbox]), select, button) {
+  box-sizing: border-box;
+  min-height: 36px;
+  max-width: 100%;
+  border: 1px solid var(--pf-panel-edge);
+  border-radius: 8px;
+  background: var(--pf-field-surface);
+  color: var(--pf-window-ink);
+  font: inherit;
+}
+.fertigkeit-zeile input { width: 100%; }
+#fertigkeitseinstellungen label { display: block; margin-block: .4rem; }
+#fertigkeitsbudgetManuell { width: 8rem; }
+#fertigkeitsdetail { width: min(440px, calc(100vw - 16px)); }
+#fertigkeitsdetail dl { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .35rem; }
+#fertigkeitsdetail dd { margin: 0; }
+#fertigkeitsbudget[data-warnung] { font-weight: 700; color: #752c21; }
+
 #zauberWirkungDialog form {
   display: grid;
   gap: .5rem;
