@@ -63,14 +63,14 @@
 <link rel="stylesheet" href="css/patch-0616.css?v=61.18">
 <link rel="stylesheet" href="css/patch-0618.css?v=61.18">
 <link rel="stylesheet" href="css/patch-06119.css?v=61.19">
-<link rel="stylesheet" href="css/oberflaechen.css?v=62.33">
+<link rel="stylesheet" href="css/oberflaechen.css?v=62.34">
 </head>
 
 <body>
 
 <header>
 
-    <h1>Das azlantische Helferlein <small class="app-version">v0.62.33</small></h1>
+    <h1>Das azlantische Helferlein <small class="app-version">v0.62.34</small></h1>
 
 </header>
 
@@ -482,6 +482,19 @@
             </div>
         </div>
 
+        <details id="umgangVerwaltung" class="karte">
+            <summary>Umgang mit Waffen, Rüstungen und Schilden</summary>
+            <div data-umgang-klassen></div>
+            <p data-umgang-leer hidden>Bitte zuerst einen Charakter auswählen.</p>
+            <label><input type="checkbox" data-umgang-volk> Volksmerkmal Waffenvertrautheit anwenden</label>
+            <form>
+                <label>Waffe oder Gruppe <select required></select></label>
+                <label>Quelle, z. B. Talent <input type="text" maxlength="80" data-umgang-quelle></label>
+                <button type="submit">Umgang freischalten</button>
+            </form>
+            <ul aria-label="Manuelle Freischaltungen"></ul>
+        </details>
+
         <section class="kampagnen-verwaltung" aria-label="Kampagnen und Charaktere">
             <details class="kampagnen-verwalten-6203">
                 <summary>Verwaltung Kampagne und Charakter</summary>
@@ -492,17 +505,6 @@
                 </div>
             </details>
             <div id="kampagnenBaum" class="kampagnen-baum" aria-live="polite"></div>
-            <details id="umgangVerwaltung" class="karte" hidden>
-                <summary>Umgang mit Waffen, Rüstungen und Schilden</summary>
-                <div data-umgang-klassen></div>
-                <label><input type="checkbox" data-umgang-volk> Volksmerkmal Waffenvertrautheit anwenden</label>
-                <form>
-                    <label>Waffe oder Gruppe <select required></select></label>
-                    <label>Quelle, z. B. Talent <input type="text" maxlength="80" data-umgang-quelle></label>
-                    <button type="submit">Umgang freischalten</button>
-                </form>
-                <ul aria-label="Manuelle Freischaltungen"></ul>
-            </details>
         </section>
 </section>
 
@@ -567,9 +569,9 @@
 </main>
 <script>document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("btnZauberExport616");if(b)b.addEventListener("click",()=>{if(typeof window.pfZauberDatenExport616==="function")window.pfZauberDatenExport616();else alert("Zauberdatenbank wird noch geladen.")})});</script>
 
-<script src="js/app.js?v=62.33"></script>
+<script src="js/app.js?v=62.34"></script>
 <script src="js/umgang-katalog.js?v=62.33"></script>
-<script src="js/ausruestungsumgang.js?v=62.33"></script>
+<script src="js/ausruestungsumgang.js?v=62.34"></script>
 <script src="js/munition.js?v=62.15"></script>
 <script src="js/bewegung.js?v=62.28"></script>
 <script src="js/charakterwerte.js?v=62.33"></script>
