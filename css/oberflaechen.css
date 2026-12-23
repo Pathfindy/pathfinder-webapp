@@ -596,6 +596,15 @@ nav #btnAdmin { order: 10; }
 #fertigkeitsregel div { margin-block-start: .6rem; }
 #fertigkeitsdetail .fertigkeit-eigen label { display: block; margin-block: .35rem; }
 
+#umgangVerwaltung { margin-block: .6rem; }
+#umgangVerwaltung summary { cursor: pointer; font-weight: 700; }
+#umgangVerwaltung form { display: flex; flex-wrap: wrap; align-items: end; gap: .45rem; margin-block: .55rem; }
+#umgangVerwaltung form label { display: grid; gap: .2rem; min-width: 0; max-width: 100%; }
+#umgangVerwaltung :is(select,input:not([type=checkbox])) { width: 100%; min-width: 0; }
+.umgang-status { display: block; font-size: .75rem; margin-inline-start: .25rem; }
+.umgang-status[data-status="Ungeübt"] { color: #752c21; font-weight: 700; }
+.umgang-status[data-status="Ungeklärt"] { color: #694716; }
+
 #zauberWirkungDialog form {
   display: grid;
   gap: .5rem;
