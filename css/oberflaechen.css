@@ -574,6 +574,28 @@ nav #btnAdmin { order: 10; }
 #fertigkeitsdetail dd { margin: 0; }
 #fertigkeitsbudget[data-warnung] { font-weight: 700; color: #752c21; }
 
+#faehigkeiten .fertigkeit-gesamt {
+  font-size: 1.3rem;
+  font-weight: 800 !important;
+  background: rgb(143 93 47 / 35%);
+}
+#faehigkeiten .fertigkeit-klassenrune {
+  filter: drop-shadow(0 0 3px #ffd879) drop-shadow(0 0 6px #b27716);
+}
+#faehigkeiten button.fertigkeit-name {
+  min-height: 28px;
+  padding: 0;
+  background: none;
+  border: none;
+  font-weight: 700 !important;
+  text-align: start;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+#fertigkeitsregel { width: min(460px, calc(100vw - 16px)); }
+#fertigkeitsregel div { margin-block-start: .6rem; }
+#fertigkeitsdetail .fertigkeit-eigen label { display: block; margin-block: .35rem; }
+
 #zauberWirkungDialog form {
   display: grid;
   gap: .5rem;
