@@ -53,6 +53,7 @@
   const filter=document.getElementById("fertigkeitenNurGeuebt");
   const klassenEl=document.getElementById("fertigkeitsklassen");
   const dialog=document.getElementById("fertigkeitsdetail");
+  const regelDialog=document.getElementById("fertigkeitsregel");
   const vorzeichen=wert=>wert>0?"+"+wert:String(wert);
   const anzahl=wert=>Math.max(0,Math.min(9999,Math.trunc(Number(wert)||0)));
   const kleineGanzzahl=wert=>Math.max(-99,Math.min(99,Math.trunc(Number(wert)||0)));
@@ -61,7 +62,10 @@
     const daten=c.fertigkeiten;
     return {
       raenge:daten.raenge||{}, eigeneKlassenfertigkeiten:daten.eigeneKlassenfertigkeiten||{},
-      eigeneBoni:daten.eigeneBoni||{}, fachgebiete:daten.fachgebiete||{}, budget:daten.budget??null
+      eigeneBoni:daten.eigeneBoni||{}, fachgebiete:daten.fachgebiete||{},
+      fokus:daten.fokus||{}, eigeneAttribute:daten.eigeneAttribute||{},
+      auftritte:Array.isArray(daten.auftritte)?daten.auftritte.filter(id=>typeof id==="string"&&/^au-[a-z0-9-]+$/.test(id)):[],
+      budget:daten.budget??null
     };
   }
 
@@ -83,12 +87,12 @@
     return {stufe,intMod,budget,unbekannt,klassencodes,ruestung,traglast:last?.malus??0};
   }
 
-  function berechne(c,daten,p,[id,,attribut,ruestungsmalus]){
+  function berechne(c,daten,p,[id,,attribut,ruestungsmalus,,basisId=id]){
     const rang=anzahl(daten.raenge[id]);
-    const klasse=p.klassencodes.has(id) || (/^w\d+$/.test(id)&&p.klassencodes.has("w*")) || daten.eigeneKlassenfertigkeiten[id]===true;
+    const klasse=p.klassencodes.has(basisId) || (/^w\d+$/.test(basisId)&&p.klassencodes.has("w*")) || daten.eigeneKlassenfertigkeiten[id]===true;
     const teile=[
       ["Ränge",rang], [attribut+"-Modifikator",attributModifikator(c,attribut)],
-      ["Klassenfertigkeit",klasse&&rang>0?3:0], ["Volksmerkmal",volksboni[c.volk]?.[id]||0],
+      ["Klassenfertigkeit",klasse&&rang>0?3:0], ["Fertigkeitsfokus",daten.fokus[id]===true?(rang>=10?6:3):0], ["Volksmerkmal",volksboni[c.volk]?.[basisId]||0],
       ["Rüstung oder Belastung",ruestungsmalus?Math.min(p.ruestung,p.traglast):0], ["Eigener Modifikator",kleineGanzzahl(daten.eigeneBoni[id])]
     ];
     return {rang,klasse,teile,gesamt:teile.reduce((sum,[,wert])=>sum+wert,0)};
@@ -137,9 +141,36 @@
       aendern(c,{...daten,eigeneBoni:{...daten.eigeneBoni,[id]:kleineGanzzahl(bonus.value)}});
       detail(c,skill);
     };
-    box.append(klasselabel,bonuslabel);
+    const fokusLabel=document.createElement("label"), fokus=document.createElement("input");
+    fokus.type="checkbox";
+    fokus.checked=daten.fokus[id]===true;
+    fokusLabel.append(fokus," Fertigkeitsfokus");
+    fokus.onchange=()=>{
+      aendern(c,{...daten,fokus:{...daten.fokus,[id]:fokus.checked}});
+      detail(c,skill);
+    };
+    box.append(klasselabel,fokusLabel,bonuslabel);
     dialog.querySelector("button").before(box);
     if(!dialog.open)dialog.showModal();
+  }
+
+  function regelAnzeigen(skill){
+    const [id,name,,,,basisId=id]=skill;
+    const regel=PF_FERTIGKEITSREGELN[/^w\d+$/.test(basisId)?"wissen":basisId];
+    regelDialog.querySelector("h3").textContent=name;
+    regelDialog.querySelector("p").textContent=regel?.[1]||"Eigene Fertigkeit. Die Regeln richten sich nach der Vereinbarung am Spieltisch.";
+    regelDialog.querySelector("small").textContent=regel?"Grundregelwerk, S. "+regel[0]+" · Regelzusammenfassung":"";
+    if(!regelDialog.open)regelDialog.showModal();
+  }
+
+  function fertigkeitenFuer(daten){
+    return fertigkeiten.flatMap(skill=>skill[0]==="au"
+      ? [skill,...daten.auftritte.map(id=>[id,"Auftreten","CH",false,false,"au"])]
+      : [skill]).concat([1,2].map(n=>{
+        const id="frei"+n;
+        const attribut=daten.eigeneAttribute[id];
+        return [id,"Eigene Fertigkeit "+n,PF_ATTRIBUTE.includes(attribut)?attribut:"IN"];
+      }));
   }
 
   function render(){
@@ -152,7 +183,8 @@
     const eigen=daten.budget!==null;
     const komplett=eigen || !p.unbekannt.length;
     const budget=eigen?anzahl(daten.budget):p.budget;
-    const vergeben=fertigkeiten.reduce((sum,[id])=>sum+anzahl(daten.raenge[id]),0);
+    const skills=fertigkeitenFuer(daten);
+    const vergeben=skills.reduce((sum,[id])=>sum+anzahl(daten.raenge[id]),0);
     budgetEl.textContent=komplett
       ? `${vergeben} / ${budget} Ränge vergeben · ${vergeben>budget?`${vergeben-budget} zu viel`:`${budget-vergeben} frei`}`
       : `${vergeben} Ränge vergeben · Rangbudget für weitere Klassen ergänzen`;
@@ -163,19 +195,27 @@
     klassenEl.append(nachweis);
     budgetFeld.onchange=()=>aendern(c,{...daten,budget:budgetFeld.value===""?null:anzahl(budgetFeld.value)});
 
-    for(const skill of fertigkeiten){
-      const [id,name,attribut,,geuebt]=skill;
+    for(const skill of skills){
+      const [id,name,attribut,,geuebt,basisId=id]=skill;
       const result=berechne(c,daten,p,skill);
       if(filter.checked&&!result.rang)continue;
       const row=document.createElement("div");
       row.className="fertigkeit-zeile";
       const titel=document.createElement("div");
       titel.className="fertigkeit-titel";
-      const label=document.createElement("label");
-      label.htmlFor="fert-rang-"+id;
-      const nameEl=document.createElement("strong");
+      const label=document.createElement("div");
+      const rangId="fert-rang-"+id;
+      const nameEl=document.createElement("button");
+      nameEl.type="button";
       nameEl.className="fertigkeit-name";
       nameEl.textContent=name;
+      nameEl.title="Regelbeschreibung öffnen";
+      nameEl.onclick=()=>regelAnzeigen(skill);
+      let timer;
+      const abbrechen=()=>clearTimeout(timer);
+      nameEl.onpointerdown=e=>{if(e.isPrimary && e.button===0)timer=setTimeout(()=>regelAnzeigen(skill),550);};
+      nameEl.onpointerup=nameEl.onpointercancel=nameEl.onpointerleave=abbrechen;
+      nameEl.oncontextmenu=e=>e.preventDefault();
       if(geuebt&&!result.rang)nameEl.classList.add("fertigkeit-ungeuebt");
       label.append(nameEl," ("+attribut+")");
       if(result.klasse){
@@ -187,37 +227,54 @@
         label.append(" ",rune);
       }
       titel.append(label);
-      if(id==="be" || id==="ha"){
+      const frei=id.startsWith("frei");
+      if(id==="be" || id==="ha" || basisId==="au" || frei){
         const fach=document.createElement("input");
         fach.className="fertigkeit-fachgebiet";
         fach.value=daten.fachgebiete[id]||"";
         fach.maxLength=80;
-        fach.placeholder=id==="be"?"Beruf eintragen":"Handwerk eintragen";
+        fach.placeholder=id==="be"?"Beruf eintragen":id==="ha"?"Handwerk eintragen":frei?"Fertigkeitsname":"Disziplin eintragen";
         fach.setAttribute("aria-label",fach.placeholder);
         fach.onchange=()=>{
           const aktuell=werte(c);
           aendern(c,{...aktuell,fachgebiete:{...aktuell.fachgebiete,[id]:fach.value.trim()}});
         };
         titel.append(fach);
+        if(frei){
+          const attr=document.createElement("select");
+          attr.setAttribute("aria-label","Attribut für "+name);
+          attr.append(...PF_ATTRIBUTE.map(key=>new Option(key,key)));
+          attr.value=attribut;
+          attr.onchange=()=>{const aktuell=werte(c);aendern(c,{...aktuell,eigeneAttribute:{...aktuell.eigeneAttribute,[id]:attr.value}});};
+          titel.append(attr);
+        }
       }
       const feld=document.createElement("input");
-      feld.id=label.htmlFor;feld.type="number";feld.inputMode="numeric";feld.min="0";feld.max=String(Math.max(p.stufe,result.rang));feld.step="1";
+      feld.id=rangId;feld.type="number";feld.inputMode="numeric";feld.min="0";feld.max=String(Math.max(p.stufe,result.rang));feld.step="1";
       feld.className="fertigkeit-rang";
       feld.value=String(result.rang);
       feld.setAttribute("aria-label","Ränge "+name);
       feld.onchange=()=>{
         const neueRaenge=Math.min(Math.max(p.stufe,result.rang),anzahl(feld.value));
-        aendern(c,{...daten,raenge:{...daten.raenge,[id]:neueRaenge}});
+        const aktuell=werte(c);
+        aendern(c,{...aktuell,raenge:{...aktuell.raenge,[id]:neueRaenge}});
       };
       const gesamt=document.createElement("button");
       gesamt.type="button";gesamt.className="fertigkeit-gesamt";gesamt.textContent=vorzeichen(result.gesamt);
       gesamt.setAttribute("aria-label",name+" Berechnung "+vorzeichen(result.gesamt));
       gesamt.onclick=()=>detail(c,skill);
       row.append(titel,feld,gesamt);liste.append(row);
+      if(basisId==="au" && id===(daten.auftritte.at(-1)||"au")){
+        const add=document.createElement("button");
+        add.type="button";add.textContent="+ Auftreten-Disziplin";
+        add.onclick=()=>{const aktuell=werte(c);aendern(c,{...aktuell,auftritte:[...aktuell.auftritte,"au-"+crypto.randomUUID()]});};
+        liste.append(add);
+      }
     }
   }
 
   filter.onchange=render;
+  regelDialog.querySelector("button").onclick=()=>regelDialog.close();
   dialog.querySelector("button").onclick=()=>dialog.close();
   document.getElementById("btnFaehigkeiten").onclick=()=>zeigeSeite("faehigkeiten");
   const zeige=zeigeSeite;
