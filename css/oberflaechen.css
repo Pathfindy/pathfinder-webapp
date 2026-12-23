@@ -597,7 +597,15 @@ nav #btnAdmin { order: 10; }
 #fertigkeitsdetail .fertigkeit-eigen label { display: block; margin-block: .35rem; }
 
 #umgangVerwaltung { margin-block: .6rem; }
-#umgangVerwaltung summary { cursor: pointer; font-weight: 700; }
+#umgangVerwaltung > summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: .5rem;
+  background: var(--pf-field-surface);
+  border: 1px solid var(--pf-panel-edge);
+  border-radius: 8px;
+}
+#umgangVerwaltung [hidden] { display: none; }
 #umgangVerwaltung form { display: flex; flex-wrap: wrap; align-items: end; gap: .45rem; margin-block: .55rem; }
 #umgangVerwaltung form label { display: grid; gap: .2rem; min-width: 0; max-width: 100%; }
 #umgangVerwaltung :is(select,input:not([type=checkbox])) { width: 100%; min-width: 0; }
