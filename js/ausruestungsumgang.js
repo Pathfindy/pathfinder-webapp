@@ -126,7 +126,10 @@
 
   function render(){
     const c=aktiverCharakter();
-    panel.hidden=!c;
+    panel.querySelector("[data-umgang-leer]").hidden=!!c;
+    for(const element of [volksfeld.closest("label"),form,liste,panel.querySelector("[data-umgang-klassen]")]){
+      element.hidden=!c;
+    }
     if(!c)return;
     const daten=c.ausruestungsumgang||{};
     const freigaben=Array.isArray(daten.freigaben)?daten.freigaben:[];
@@ -170,5 +173,11 @@
       speichern(c,{...daten,freigaben:[...freigaben.filter(v=>v.key!==eintrag.key),eintrag]});
     };
   }
+  panel.addEventListener("toggle",()=>{if(panel.open)render();});
+  const zeige=zeigeSeite;
+  zeigeSeite=function(name){
+    zeige(name);
+    if(name==="charaktere")render();
+  };
   window.PF_UMGANG={status,ruestungsMali,angriffsMali,render};
 })();
