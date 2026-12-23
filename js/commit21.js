@@ -407,7 +407,7 @@
 
   function initialisiereCommit21() {
     const nav = document.querySelector("nav");
-    ["btnCharaktere", "btnFaehigkeiten", "btnCharakterwerte", "btnLeben", "btnEffekte", "btnZauber", "btnZeit", "btnVermoegen", "btnAdmin"]
+    ["btnCharaktere", "btnCharakterwerte", "btnLeben", "btnEffekte", "btnZauber", "btnAusruestung", "btnFaehigkeiten", "btnZeit", "btnVermoegen", "btnAdmin"]
       .map(id => document.getElementById(id))
       .filter(Boolean)
       .forEach(button => nav?.appendChild(button));

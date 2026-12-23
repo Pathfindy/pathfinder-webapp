@@ -27,8 +27,19 @@
     Mönch: [4,"ak au be ei en ha hm kl mi re sc wa w5 w9"],
     Paladin: [2,"be di ha he mi re ti za w0 w9"],
     Schurke: [8,"ak au be bl di ei en fi ha hm kl me mg mi sa sc sp ve wa w6 w7"],
-    Waldläufer: [6,"be ei ha he hm kl re sc ti ue wa za w4 w6 w8"]
+    Waldläufer: [6,"be ei ha he hm kl re sc ti ue wa za w4 w6 w8"],
+    Alchemist: [4,"be fi fl ha he me mg sa ue wa za w1 w8"],
+    Hexe: [2,"be ei fl ha he mg za w1 w3 w5 w8"],
+    Inquisitor: [6,"be bl di ei ha he hm kl mi re sc ue ve wa za w1 w3 w6 w8 w9"],
+    Mystiker: [4,"be di ha he mi za w3 w5 w9"],
+    Paktmagier: [2,"be fl ha mg re sp ti za w*"],
+    Ritter: [4,"be bl di ei ha kl mi re sc ti"],
+    Eidolon: [null,"bl ha hm mi wa w3"],
+    Tiergefährte: [null,"ak fl hm kl sc wa"]
   };
+
+  const schluessel=name=>name.toLocaleLowerCase("de").replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").trim();
+  const klassenprofile=new Map(Object.entries(klassen).map(([name,profil])=>[schluessel(name),profil]));
 
   const volksboni = {
     Elf: {wa:2}, Halbelf: {wa:2}, Halbling: {wa:2,ak:2,kl:2}, "Halb-Ork": {ei:2},
@@ -50,18 +61,20 @@
     const daten=c.fertigkeiten;
     return {
       raenge:daten.raenge||{}, eigeneKlassenfertigkeiten:daten.eigeneKlassenfertigkeiten||{},
-      eigeneBoni:daten.eigeneBoni||{}, budget:daten.budget??null
+      eigeneBoni:daten.eigeneBoni||{}, fachgebiete:daten.fachgebiete||{}, budget:daten.budget??null
     };
   }
 
   function profil(c){
     const stufe=charakterGesamtstufe(c);
     const intMod=attributModifikatorAusWert(attributGrundwert(c,"IN")+volksAttributsbonus(c,"IN"));
-    const basis=c.klassen.filter(k=>Number(k.stufe)>0);
-    const unbekannt=basis.filter(k=>!Object.hasOwn(klassen,k.name)).map(k=>k.name);
-    const budget=basis.reduce((sum,k)=>sum+(Object.hasOwn(klassen,k.name)?Math.max(1,klassen[k.name][0]+intMod)*k.stufe:0),0)
+    const basis=normalisiereKlassen(c.klassen).filter(k=>k.stufe>0)
+      .map(k=>({...k,profil:klassenprofile.get(schluessel(k.name))}));
+    const unbekannt=basis.filter(k=>k.profil?.[0]==null).map(k=>k.name);
+    const budget=basis.reduce((sum,k)=>sum+(k.profil?.[0]!=null?Math.max(1,k.profil[0]+intMod)*k.stufe:0),0)
       +(c.volk==="Mensch"?stufe:0);
-    const klassencodes=new Set(basis.flatMap(k=>Object.hasOwn(klassen,k.name)?klassen[k.name][1].split(" "):[]));
+    const klassencodes=new Set(basis.flatMap(k=>k.profil?.[1].split(" ")||[]));
+    if(basis.some(k=>schluessel(k.name)==="eidolon") && c.bewegungsarten?.fliegen>0)klassencodes.add("fl");
     const ruestung=c.ausruestung.filter(e=>e.angelegt).reduce((sum,e)=>{
       const malus=Number(String(e.gegenstand?.ruestungswerte?.Rüstungsmalus??"").replace("−","-"));
       return sum+(Number.isFinite(malus)?Math.min(0,malus):0);
@@ -92,7 +105,8 @@
   function detail(c,skill){
     const [id,name,,,geuebt]=skill, daten=werte(c), p=profil(c);
     const result=berechne(c,daten,p,skill);
-    dialog.querySelector("h3").textContent=name+" "+vorzeichen(result.gesamt);
+    const fach=daten.fachgebiete[id];
+    dialog.querySelector("h3").textContent=name+(fach?" ("+fach+")":"")+" "+vorzeichen(result.gesamt);
     const dl=dialog.querySelector("dl");
     dl.replaceChildren();
     for(const [text,wert] of result.teile){
@@ -155,13 +169,40 @@
       if(filter.checked&&!result.rang)continue;
       const row=document.createElement("div");
       row.className="fertigkeit-zeile";
-      const label=document.createElement("label"), info=document.createElement("small");
+      const titel=document.createElement("div");
+      titel.className="fertigkeit-titel";
+      const label=document.createElement("label");
       label.htmlFor="fert-rang-"+id;
-      label.textContent=name;
-      info.textContent=[attribut,result.klasse?"Klassenfertigkeit":"",geuebt&&!result.rang?"Geübt erforderlich":""].filter(Boolean).join(" · ");
-      label.append(info);
+      const nameEl=document.createElement("strong");
+      nameEl.className="fertigkeit-name";
+      nameEl.textContent=name;
+      if(geuebt&&!result.rang)nameEl.classList.add("fertigkeit-ungeuebt");
+      label.append(nameEl," ("+attribut+")");
+      if(result.klasse){
+        const rune=document.createElement("img");
+        rune.className="fertigkeit-klassenrune";
+        rune.src="assets/runes/Faehigkeiten.png";
+        rune.alt="Klassenfertigkeit";
+        rune.title=rune.alt;
+        label.append(" ",rune);
+      }
+      titel.append(label);
+      if(id==="be" || id==="ha"){
+        const fach=document.createElement("input");
+        fach.className="fertigkeit-fachgebiet";
+        fach.value=daten.fachgebiete[id]||"";
+        fach.maxLength=80;
+        fach.placeholder=id==="be"?"Beruf eintragen":"Handwerk eintragen";
+        fach.setAttribute("aria-label",fach.placeholder);
+        fach.onchange=()=>{
+          const aktuell=werte(c);
+          aendern(c,{...aktuell,fachgebiete:{...aktuell.fachgebiete,[id]:fach.value.trim()}});
+        };
+        titel.append(fach);
+      }
       const feld=document.createElement("input");
       feld.id=label.htmlFor;feld.type="number";feld.inputMode="numeric";feld.min="0";feld.max=String(Math.max(p.stufe,result.rang));feld.step="1";
+      feld.className="fertigkeit-rang";
       feld.value=String(result.rang);
       feld.setAttribute("aria-label","Ränge "+name);
       feld.onchange=()=>{
@@ -169,10 +210,10 @@
         aendern(c,{...daten,raenge:{...daten.raenge,[id]:neueRaenge}});
       };
       const gesamt=document.createElement("button");
-      gesamt.type="button";gesamt.textContent=vorzeichen(result.gesamt);
+      gesamt.type="button";gesamt.className="fertigkeit-gesamt";gesamt.textContent=vorzeichen(result.gesamt);
       gesamt.setAttribute("aria-label",name+" Berechnung "+vorzeichen(result.gesamt));
       gesamt.onclick=()=>detail(c,skill);
-      row.append(label,feld,gesamt);liste.append(row);
+      row.append(titel,feld,gesamt);liste.append(row);
     }
   }
 

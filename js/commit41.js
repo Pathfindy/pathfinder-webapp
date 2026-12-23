@@ -5,11 +5,12 @@
   // Commit 21 ordnet die Menübuttons genau in dieser sichtbaren Reihenfolge an.
   const REIHENFOLGE = [
     { seite: "charaktere", button: "btnCharaktere" },
-    { seite: "faehigkeiten", button: "btnFaehigkeiten" },
     { seite: "charakterwerte", button: "btnCharakterwerte" },
     { seite: "leben", button: "btnLeben" },
     { seite: "effekte", button: "btnEffekte" },
     { seite: "zauber", button: "btnZauber" },
+    { seite: "ausruestung", button: "btnAusruestung" },
+    { seite: "faehigkeiten", button: "btnFaehigkeiten" },
     { seite: "zeit", button: "btnZeit" },
     { seite: "vermoegen", button: "btnVermoegen" },
     { seite: "admin", button: "btnAdmin" }
