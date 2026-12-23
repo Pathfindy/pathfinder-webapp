@@ -63,14 +63,14 @@
 <link rel="stylesheet" href="css/patch-0616.css?v=61.18">
 <link rel="stylesheet" href="css/patch-0618.css?v=61.18">
 <link rel="stylesheet" href="css/patch-06119.css?v=61.19">
-<link rel="stylesheet" href="css/oberflaechen.css?v=62.32">
+<link rel="stylesheet" href="css/oberflaechen.css?v=62.33">
 </head>
 
 <body>
 
 <header>
 
-    <h1>Das azlantische Helferlein <small class="app-version">v0.62.32</small></h1>
+    <h1>Das azlantische Helferlein <small class="app-version">v0.62.33</small></h1>
 
 </header>
 
@@ -492,6 +492,17 @@
                 </div>
             </details>
             <div id="kampagnenBaum" class="kampagnen-baum" aria-live="polite"></div>
+            <details id="umgangVerwaltung" class="karte" hidden>
+                <summary>Umgang mit Waffen, Rüstungen und Schilden</summary>
+                <div data-umgang-klassen></div>
+                <label><input type="checkbox" data-umgang-volk> Volksmerkmal Waffenvertrautheit anwenden</label>
+                <form>
+                    <label>Waffe oder Gruppe <select required></select></label>
+                    <label>Quelle, z. B. Talent <input type="text" maxlength="80" data-umgang-quelle></label>
+                    <button type="submit">Umgang freischalten</button>
+                </form>
+                <ul aria-label="Manuelle Freischaltungen"></ul>
+            </details>
         </section>
 </section>
 
@@ -556,10 +567,12 @@
 </main>
 <script>document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("btnZauberExport616");if(b)b.addEventListener("click",()=>{if(typeof window.pfZauberDatenExport616==="function")window.pfZauberDatenExport616();else alert("Zauberdatenbank wird noch geladen.")})});</script>
 
-<script src="js/app.js?v=62.32"></script>
+<script src="js/app.js?v=62.33"></script>
+<script src="js/umgang-katalog.js?v=62.33"></script>
+<script src="js/ausruestungsumgang.js?v=62.33"></script>
 <script src="js/munition.js?v=62.15"></script>
 <script src="js/bewegung.js?v=62.28"></script>
-<script src="js/charakterwerte.js?v=62.28"></script>
+<script src="js/charakterwerte.js?v=62.33"></script>
 <script src="js/leben.js?v=62.22"></script>
 <script src="js/vermoegen.js?v=42.1"></script>
 <script src="js/filter.js"></script>
@@ -571,7 +584,7 @@
 <script src="js/commit22.js?v=62.03"></script>
 <script src="js/commit23.js?v=23"></script>
 <script src="js/commit24.js?v=42.8"></script>
-<script src="js/commit25.js?v=62.08"></script>
+<script src="js/commit25.js?v=62.33"></script>
 <script src="js/commit26.js?v=62.19"></script>
 <script src="js/commit29.js?v=62.19"></script>
 <script src="js/commit41.js?v=62.31"></script>    
@@ -660,7 +673,7 @@ Stufenabhängigen Wert verwenden
 <script src="js/commit50.js?v=62.26"></script>
 <script src="js/zeit.js?v=62.29"></script>
 <script src="js/fertigkeitsregeln.js?v=62.32"></script>
-<script src="js/faehigkeiten.js?v=62.32"></script>
+<script src="js/faehigkeiten.js?v=62.33"></script>
 <script src="js/zauber.js?v=62.27"></script>
 <script src="js/rune-actions.js?v=57.1"></script>
 <script src="js/zaubergegenstaende.js?v=62.00"></script>
@@ -668,7 +681,7 @@ Stufenabhängigen Wert verwenden
 <script src="js/schriftrollen.js?v=62.00"></script>
 <script src="js/zauberstaebe.js?v=62.00"></script>
 <script src="js/zaubergegenstandinfo52.js?v=61.59"></script>
-<script src="js/ausruestung.js?v=62.20"></script>
+<script src="js/ausruestung.js?v=62.33"></script>
 </body>
 
 </html>
