@@ -1111,7 +1111,15 @@
         const zeile = document.createElement('div'); zeile.className = 'ausr-inv-zeile'+(e.angelegt?' ausr-belegt':'');
         const kombiniert=e.angelegt && e.kombinationsplatz && liste.some(v=>v.id!==e.id && v.angelegt &&
           v.kombinationsplatz===e.kombinationsplatz && v.belegtePlaetze?.includes(e.kombinationsplatz));
-        zeile.append(aktion(e.gegenstand.name+(kombiniert?' (kombiniert)':''), ()=>zeigeGegenstand(inventarDetails(e), false, e)));
+        const gegenstandTaste=aktion(e.gegenstand.name+(kombiniert?' (kombiniert)':''), ()=>zeigeGegenstand(inventarDetails(e), false, e));
+        const umgang=window.PF_UMGANG?.status(c,e);
+        if(umgang){
+          const status=text('small',umgang.text,'umgang-status');
+          status.dataset.status=umgang.text;
+          status.title=umgang.quelle;
+          gegenstandTaste.append(status);
+        }
+        zeile.append(gegenstandTaste);
         const controls = document.createElement('div'); controls.className = 'ausr-inv-controls';
         if(e.gegenstand.dynamischerZauberstab48){
           const api=window.PF_ZG48;

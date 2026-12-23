@@ -187,7 +187,10 @@
     const manuelleModi = istAngriff ? Number(angriff?.grundAngriff || 0) : 0;
     const zweiwaffen = istAngriff ? window.zweiwaffenMalus(angriff,charakter) : 0;
     const zweiwaffenText = zweiwaffen ? ` + Zweiwaffenkampf ${formatWert(zweiwaffen)}` : "";
-    const gesamt = Number(grundwert) + manuelleModi + attributWert + groesseWert + modusMalus + zweiwaffen + bonusGesamt;
+    const umgang=istAngriff?window.umgangAngriffMalusse?.(charakter,angriff)||[]:[];
+    const umgangSumme=umgang.reduce((sum,m)=>sum+m.wert,0);
+    const umgangText=umgang.length?" + Ausrüstungsumgang "+formatWert(umgangSumme):"";
+    const gesamt = Number(grundwert) + manuelleModi + attributWert + groesseWert + modusMalus + zweiwaffen + bonusGesamt + umgangSumme;
 
     dialog.querySelector("#bonusDetailTitel").textContent = titel;
     const inhalt = dialog.querySelector("#bonusDetailInhalt");
@@ -199,9 +202,19 @@
       ? `Grundwert (GAB) ${formatWert(grundwert)} + Manuelle Modi. ${formatWert(manuelleModi)}`
       : `Grundwert ${formatWert(grundwert)}`;
     summe.textContent = attributText
-      ? `${basis} + ${attributText} ${formatWert(attributWert)} + Größe ${formatWert(groesseWert)} + Modus ${formatWert(modusMalus)}${zweiwaffenText} + sonstige Boni ${formatWert(bonusGesamt)} = ${formatWert(gesamt)}`
+      ? `${basis} + ${attributText} ${formatWert(attributWert)} + Größe ${formatWert(groesseWert)} + Modus ${formatWert(modusMalus)}${zweiwaffenText}${umgangText} + sonstige Boni ${formatWert(bonusGesamt)} = ${formatWert(gesamt)}`
       : `${basis} + Boni ${formatWert(bonusGesamt)} = ${formatWert(gesamt)}`;
     inhalt.appendChild(summe);
+    for(const malus of umgang){
+      const zeile=document.createElement("div");
+      zeile.className="bonus-detail-zeile";
+      const wert=document.createElement("strong"), typ=document.createElement("span"), name=document.createElement("span");
+      wert.textContent=formatWert(malus.wert);
+      typ.textContent="Ausrüstungsumgang";
+      name.textContent=malus.name;
+      zeile.append(wert,typ,name);
+      inhalt.append(zeile);
+    }
 
     if (attributText) {
       const attributZeile = document.createElement("div");

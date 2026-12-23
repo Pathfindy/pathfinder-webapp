@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.32";
+const APP_VERSION="0.62.33";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -317,6 +317,7 @@ function normalisiereCharakter(charakter={}){
    groesse:normalisiereGroesse(charakter.groesse),
    volk:Object.hasOwn(PF_VOLKSMERKMALE,charakter.volk)?charakter.volk:"",
    volksattribute:charakter.volksattribute===true,
+   ausruestungsumgang:charakter.ausruestungsumgang && typeof charakter.ausruestungsumgang==="object" && !Array.isArray(charakter.ausruestungsumgang) ? charakter.ausruestungsumgang : {},
    fertigkeiten:charakter.fertigkeiten && typeof charakter.fertigkeiten==="object" && !Array.isArray(charakter.fertigkeiten)
      ? charakter.fertigkeiten : {},
    bewegungsarten:normalisiereBewegungsarten(charakter.bewegungsarten),
@@ -715,6 +716,7 @@ function setzeCharakterKampagne(id,name){
 }
 
 function aktualisiereAlleAnsichten(){
+ window.PF_UMGANG?.render();
  if(typeof berechneWerte==="function") berechneWerte();
  if(typeof window.aktualisiereTrefferpunkteAnsicht==="function") window.aktualisiereTrefferpunkteAnsicht();
  if(typeof window.aktualisiereAngriffeAnsicht==="function") window.aktualisiereAngriffeAnsicht();

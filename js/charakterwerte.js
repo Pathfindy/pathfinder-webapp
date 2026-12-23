@@ -496,9 +496,16 @@
     return 1;
   }
 
+  function umgangAngriffMalusse(charakter,angriff){
+    const index=charakter?.kampfwerte?.angriffe?.indexOf(angriff)??-1;
+    return window.PF_UMGANG?.angriffsMali(charakter,index<0?null:ausruestungsWaffenEintrag(charakter,index))||[];
+  }
+  window.umgangAngriffMalusse=umgangAngriffMalusse;
+
   function angriffsfolge(angriff,charakter,gesamtAngriff){
     const paar = zweiwaffenPaar(charakter);
-    const basis=gesamtAngriff+angriffsGrundMalus46(angriff)+zweiwaffenMalus(angriff,charakter,paar);
+    const umgang=umgangAngriffMalusse(charakter,angriff).reduce((sum,m)=>sum+m.wert,0);
+    const basis=gesamtAngriff+angriffsGrundMalus46(angriff)+zweiwaffenMalus(angriff,charakter,paar)+umgang;
 
     if (paar?.zweit === angriff) {
       const anzahl = Math.max(1, charakter.zweiwaffen.talent);
@@ -918,6 +925,15 @@
         handInfo.className="angriff-hand";
         handInfo.textContent=endName ? hand+" · "+endName : hand;
         titel.append(handInfo);
+      }
+      const waffenUmgang=waffenEintrag&&window.PF_UMGANG?.status(charakter,waffenEintrag);
+      if(waffenUmgang){
+        const info=document.createElement("small");
+        info.className="umgang-status";
+        info.dataset.status=waffenUmgang.text;
+        info.textContent=waffenUmgang.text;
+        info.title=waffenUmgang.quelle;
+        titel.append(info);
       }
       kopf.append(nummer,titel,umschalten);
 
