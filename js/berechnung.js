@@ -217,59 +217,48 @@ const ANGRIFFSGEBUNDENE_ZIELE = new Set([
     "Schaden Fern"
 ]);
 
+function bewerteBonusStapelung(boni = []) {
+    const gewinner = new Map();
+    const bewertet = boni.map(bonus => {
+        const wert = Number(bonus.wert);
+        const bonusart = normalisiereBerechnungsBonusart(bonus.bonusart);
+        return {...bonus, bonusart, wert:Number.isFinite(wert)?wert:0, beruecksichtigt:false};
+    });
+    for(const bonus of bewertet){
+        if(!bonus.wert)continue;
+        if(STAPELBARE_BONUSARTEN.has(bonus.bonusart)){
+            bonus.beruecksichtigt=true;
+            continue;
+        }
+        const zeichen=Math.sign(bonus.wert);
+        const key=bonus.bonusart+"|"+zeichen;
+        const vorher=gewinner.get(key);
+        if(!vorher || zeichen*bonus.wert>zeichen*vorher.wert){
+            if(vorher)vorher.beruecksichtigt=false;
+            bonus.beruecksichtigt=true;
+            gewinner.set(key,bonus);
+        }
+    }
+    return bewertet;
+}
+
+function boniFuerBerechnungsziel(boni,ziel){
+    const schaden=ziel==="Schaden Nah"||ziel==="Schaden Fern";
+    return boni.filter(b=>b.ziel===ziel||(schaden&&b.ziel==="Schaden"));
+}
+
 function berechneBonusErgebnisAusBoni(bonusListe = []) {
-    const gruppen = new Map();
-
-    bonusListe.forEach(bonus => {
-        if (!gruppen.has(bonus.ziel)) {
-            gruppen.set(bonus.ziel, {
-                stapelbar: 0,
-                nachBonusart: new Map()
-            });
+    const ziele=new Map();
+    for(const bonus of bonusListe){
+        const schaden=bonus.ziel==="Schaden"?["Schaden","Schaden Nah","Schaden Fern"]:[bonus.ziel];
+        for(const ziel of schaden){
+            if(!ziele.has(ziel))ziele.set(ziel,[]);
+            ziele.get(ziel).push(bonus);
         }
-
-        const zielGruppe = gruppen.get(bonus.ziel);
-
-        if (STAPELBARE_BONUSARTEN.has(bonus.bonusart)) {
-            zielGruppe.stapelbar += bonus.wert;
-            return;
-        }
-
-        if (!zielGruppe.nachBonusart.has(bonus.bonusart)) {
-            zielGruppe.nachBonusart.set(bonus.bonusart, {
-                hoechsterBonus: 0,
-                niedrigsterMalus: 0
-            });
-        }
-
-        const artGruppe = zielGruppe.nachBonusart.get(bonus.bonusart);
-
-        if (bonus.wert > 0) {
-            artGruppe.hoechsterBonus = Math.max(
-                artGruppe.hoechsterBonus,
-                bonus.wert
-            );
-        } else {
-            artGruppe.niedrigsterMalus = Math.min(
-                artGruppe.niedrigsterMalus,
-                bonus.wert
-            );
-        }
-    });
-
-    const ergebnis = {};
-
-    gruppen.forEach((zielGruppe, ziel) => {
-        let gesamt = zielGruppe.stapelbar;
-
-        zielGruppe.nachBonusart.forEach(artGruppe => {
-            gesamt += artGruppe.hoechsterBonus + artGruppe.niedrigsterMalus;
-        });
-
-        ergebnis[ziel] = gesamt;
-    });
-
-    return ergebnis;
+    }
+    return Object.fromEntries([...ziele].map(([ziel,boni])=>[ziel,
+        bewerteBonusStapelung(boni).reduce((sum,b)=>sum+(b.beruecksichtigt?b.wert:0),0)
+    ]));
 }
 
 function berechneBonusErgebnis(effektListe = []) {
@@ -305,7 +294,7 @@ function berechneSpezialRettungswurfBoni(effektListe = []) {
     return ergebnis;
 }
 
-function berechneBonusErgebnisFuerAngriff(effektListe = [], angriffsIndex = 0) {
+function sammleBoniFuerAngriff(effektListe = [], angriffsIndex = 0) {
     const angriffsZiel = `A${Number(angriffsIndex) + 1}`;
     const boni = sammleAktiveBoni(effektListe).filter(bonus => {
         if (!ANGRIFFSGEBUNDENE_ZIELE.has(bonus.ziel)) return true;
@@ -322,7 +311,11 @@ function berechneBonusErgebnisFuerAngriff(effektListe = [], angriffsIndex = 0) {
     if(typeof window.pfVerderbenBoni==="function") {
         boni.push(...window.pfVerderbenBoni(aktiverCharakter(),angriffsIndex));
     }
-    return berechneBonusErgebnisAusBoni(boni);
+    return boni;
+}
+
+function berechneBonusErgebnisFuerAngriff(effektListe = [], angriffsIndex = 0){
+    return berechneBonusErgebnisAusBoni(sammleBoniFuerAngriff(effektListe,angriffsIndex));
 }
 
 const DASHBOARD_ZIELE = {
@@ -369,9 +362,6 @@ function berechneWerte() {
 
     Object.assign(ergebnis, spezialRw);
 
-    const altSchaden = Number(ergebnis.Schaden ?? 0);
-    ergebnis["Schaden Nah"] = Number(ergebnis["Schaden Nah"] ?? 0) + altSchaden;
-    ergebnis["Schaden Fern"] = Number(ergebnis["Schaden Fern"] ?? 0) + altSchaden;
     aktualisiereDashboard(ergebnis);
     if (typeof window !== "undefined" &&
         typeof window.aktualisiereAttributeAnsicht44 === "function") {

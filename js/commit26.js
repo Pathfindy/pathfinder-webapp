@@ -158,23 +158,7 @@
   }
 
   function bewerteBonusListe47(boni=[]){
-    const stapelbar=typeof STAPELBARE_BONUSARTEN!=="undefined"
-      ?STAPELBARE_BONUSARTEN:new Set();
-    const gruppen=new Map();
-    boni.forEach(b=>{
-      if(!gruppen.has(b.bonusart)) gruppen.set(b.bonusart,[]);
-      gruppen.get(b.bonusart).push(b);
-    });
-    return boni.map(bonus=>{
-      if(stapelbar.has(bonus.bonusart)) return {...bonus,beruecksichtigt:true};
-      const gruppe=gruppen.get(bonus.bonusart)||[];
-      if(bonus.wert>0){
-        const max=Math.max(0,...gruppe.filter(x=>x.wert>0).map(x=>x.wert));
-        return {...bonus,beruecksichtigt:bonus.wert===max};
-      }
-      const min=Math.min(0,...gruppe.filter(x=>x.wert<0).map(x=>x.wert));
-      return {...bonus,beruecksichtigt:bonus.wert===min};
-    });
+    return bewerteBonusStapelung(boni);
   }
 
   function summeBewerteteBoni47(boni=[]){
@@ -288,12 +272,6 @@
         berechneSpezialRettungswurfBoni(effektListe)
       );
     }
-
-    const altSchaden = Number(ergebnis.Schaden || 0);
-    ergebnis["Schaden Nah"] =
-      Number(ergebnis["Schaden Nah"] || 0) + altSchaden;
-    ergebnis["Schaden Fern"] =
-      Number(ergebnis["Schaden Fern"] || 0) + altSchaden;
 
     return ergebnis;
   }
@@ -467,47 +445,7 @@
   }
 
   function bewerteteBoni(ziel) {
-    const boni = aktiveBoniFuerZiel(ziel);
-    const stapelbar =
-      typeof STAPELBARE_BONUSARTEN !== "undefined"
-        ? STAPELBARE_BONUSARTEN
-        : new Set();
-
-    const gruppen = new Map();
-    boni.forEach(bonus => {
-      if (!gruppen.has(bonus.bonusart)) gruppen.set(bonus.bonusart, []);
-      gruppen.get(bonus.bonusart).push(bonus);
-    });
-
-    return boni.map(bonus => {
-      if (stapelbar.has(bonus.bonusart)) {
-        return { ...bonus, beruecksichtigt: true };
-      }
-
-      const gruppe = gruppen.get(bonus.bonusart) || [];
-
-      if (bonus.wert > 0) {
-        const maximum = Math.max(
-          0,
-          ...gruppe.filter(eintrag => eintrag.wert > 0)
-            .map(eintrag => eintrag.wert)
-        );
-        return {
-          ...bonus,
-          beruecksichtigt: bonus.wert === maximum
-        };
-      }
-
-      const minimum = Math.min(
-        0,
-        ...gruppe.filter(eintrag => eintrag.wert < 0)
-          .map(eintrag => eintrag.wert)
-      );
-      return {
-        ...bonus,
-        beruecksichtigt: bonus.wert === minimum
-      };
-    });
+    return bewerteBonusStapelung(aktiveBoniFuerZiel(ziel));
   }
 
   function bewerteteBoniFuerSpezial(eintrag) {
@@ -528,40 +466,7 @@
         ziel: eintrag.ziel
       }));
 
-    const stapelbar =
-      typeof STAPELBARE_BONUSARTEN !== "undefined"
-        ? STAPELBARE_BONUSARTEN
-        : new Set();
-
-    const gruppen = new Map();
-    boni.forEach(bonus => {
-      if (!gruppen.has(bonus.bonusart)) gruppen.set(bonus.bonusart, []);
-      gruppen.get(bonus.bonusart).push(bonus);
-    });
-
-    return boni.map(bonus => {
-      if (stapelbar.has(bonus.bonusart)) {
-        return { ...bonus, beruecksichtigt: true };
-      }
-
-      const gruppe = gruppen.get(bonus.bonusart) || [];
-
-      if (bonus.wert > 0) {
-        const maximum = Math.max(
-          0,
-          ...gruppe.filter(eintrag => eintrag.wert > 0)
-            .map(eintrag => eintrag.wert)
-        );
-        return { ...bonus, beruecksichtigt: bonus.wert === maximum };
-      }
-
-      const minimum = Math.min(
-        0,
-        ...gruppe.filter(eintrag => eintrag.wert < 0)
-          .map(eintrag => eintrag.wert)
-      );
-      return { ...bonus, beruecksichtigt: bonus.wert === minimum };
-    });
+    return bewerteBonusStapelung(boni);
   }
 
   function erstelleBereich() {

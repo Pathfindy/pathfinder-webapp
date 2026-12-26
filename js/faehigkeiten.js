@@ -112,7 +112,8 @@
     const [id,name,,,geuebt]=skill, daten=werte(c), p=profil(c);
     const result=berechne(c,daten,p,skill);
     const fach=daten.fachgebiete[id];
-    dialog.querySelector("h3").textContent=name+(fach?" ("+fach+")":"")+" "+vorzeichen(result.gesamt);
+    const gesamt=geuebt&&!result.rang?"–":vorzeichen(result.gesamt);
+    dialog.querySelector("h3").textContent=name+(fach?" ("+fach+")":"")+" "+gesamt;
     const dl=dialog.querySelector("dl");
     dl.replaceChildren();
     for(const [text,wert] of result.teile){
@@ -262,8 +263,8 @@
         aendern(c,{...aktuell,raenge:{...aktuell.raenge,[id]:neueRaenge}});
       };
       const gesamt=document.createElement("button");
-      gesamt.type="button";gesamt.className="fertigkeit-gesamt";gesamt.textContent=vorzeichen(result.gesamt);
-      gesamt.setAttribute("aria-label",name+" Berechnung "+vorzeichen(result.gesamt));
+      gesamt.type="button";gesamt.className="fertigkeit-gesamt";gesamt.textContent=geuebt&&!result.rang?"–":vorzeichen(result.gesamt);
+      gesamt.setAttribute("aria-label",name+" Berechnung "+gesamt.textContent);
       gesamt.onclick=()=>detail(c,skill);
       row.append(titel,feld,gesamt);liste.append(row);
       if(basisId==="au" && id===(daten.auftritte.at(-1)||"au")){

@@ -316,7 +316,6 @@
   function schadenBonus(angriff, boni = aktuelleBonuswerte()) {
     const ziel = angriff.art === "Fern" ? "Schaden Fern" : "Schaden Nah";
     return Number(boni[ziel] ?? 0) +
-      Number(boni.Schaden ?? 0) +
       staerkeSchadenModifikator46(angriff);
   }
 

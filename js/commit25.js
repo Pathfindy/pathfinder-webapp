@@ -10,80 +10,12 @@
     return zahl > 0 ? `+${zahl}` : String(zahl);
   }
 
-  function aktiveBoniFuerZiel(ziel) {
-    if (typeof sammleAktiveBoni !== "function") return [];
-    const alle = sammleAktiveBoni(typeof effekte !== "undefined" ? effekte : []);
-    const ziele = ziel === "Schaden Nah" || ziel === "Schaden Fern"
-      ? new Set([ziel, "Schaden"])
-      : new Set([ziel]);
-    return alle.filter(bonus => ziele.has(bonus.ziel));
-  }
-
-  function aktiveBoniFuerAngriff(ziel, angriffsIndex) {
-    if (typeof sammleAktiveBoni !== "function") return [];
-    const angriffsZiel = `A${Number(angriffsIndex) + 1}`;
-    const ziele = ziel === "Schaden Nah" || ziel === "Schaden Fern"
-      ? new Set([ziel, "Schaden"])
-      : new Set([ziel]);
-
-    return sammleAktiveBoni(typeof effekte !== "undefined" ? effekte : [])
-      .filter(bonus => {
-        if (!ziele.has(bonus.ziel)) return false;
-        if (!bonus.angriffZuweisbar) return true;
-        if (bonus.angriffsModus === "alle") return true;
-        const ausgewaehlt = Array.isArray(bonus.angriffZiele)
-          ? bonus.angriffZiele
-          : (bonus.angriffZiel && bonus.angriffZiel !== "-" ? [bonus.angriffZiel] : []);
-        return ausgewaehlt.includes(angriffsZiel);
-      });
-  }
-
-  function bewerteBoniFuerAngriff(ziel, angriffsIndex) {
-    const boni = aktiveBoniFuerAngriff(ziel, angriffsIndex);
-    const stapelbar = typeof STAPELBARE_BONUSARTEN !== "undefined"
-      ? STAPELBARE_BONUSARTEN
-      : new Set();
-
-    const gruppen = new Map();
-    boni.forEach(bonus => {
-      if (!gruppen.has(bonus.bonusart)) gruppen.set(bonus.bonusart, []);
-      gruppen.get(bonus.bonusart).push(bonus);
-    });
-
-    return boni.map(bonus => {
-      if (stapelbar.has(bonus.bonusart)) return { ...bonus, beruecksichtigt: true };
-      const gruppe = gruppen.get(bonus.bonusart) || [];
-      if (bonus.wert > 0) {
-        const max = Math.max(0, ...gruppe.filter(e => e.wert > 0).map(e => e.wert));
-        return { ...bonus, beruecksichtigt: bonus.wert === max };
-      }
-      const min = Math.min(0, ...gruppe.filter(e => e.wert < 0).map(e => e.wert));
-      return { ...bonus, beruecksichtigt: bonus.wert === min };
-    });
+  function bewerteBoniFuerAngriff(ziel,angriffsIndex) {
+    return bewerteBonusStapelung(boniFuerBerechnungsziel(sammleBoniFuerAngriff(effekte,angriffsIndex),ziel));
   }
 
   function bewerteBoni(ziel) {
-    const boni = aktiveBoniFuerZiel(ziel);
-    const stapelbar = typeof STAPELBARE_BONUSARTEN !== "undefined"
-      ? STAPELBARE_BONUSARTEN
-      : new Set();
-
-    const gruppen = new Map();
-    boni.forEach(bonus => {
-      if (!gruppen.has(bonus.bonusart)) gruppen.set(bonus.bonusart, []);
-      gruppen.get(bonus.bonusart).push(bonus);
-    });
-
-    return boni.map(bonus => {
-      if (stapelbar.has(bonus.bonusart)) return { ...bonus, beruecksichtigt: true };
-      const gruppe = gruppen.get(bonus.bonusart) || [];
-      if (bonus.wert > 0) {
-        const max = Math.max(0, ...gruppe.filter(e => e.wert > 0).map(e => e.wert));
-        return { ...bonus, beruecksichtigt: bonus.wert === max };
-      }
-      const min = Math.min(0, ...gruppe.filter(e => e.wert < 0).map(e => e.wert));
-      return { ...bonus, beruecksichtigt: bonus.wert === min };
-    });
+    return bewerteBonusStapelung(boniFuerBerechnungsziel(sammleAktiveBoni(effekte),ziel));
   }
 
   function erstelleDetailDialog() {
@@ -117,10 +49,7 @@
         )
       : {};
 
-    let bonusGesamt = Number(ergebnis[ziel] ?? 0);
-    if (ziel === "Schaden Nah" || ziel === "Schaden Fern") {
-      bonusGesamt += Number(ergebnis.Schaden ?? 0);
-    }
+    const bonusGesamt = Number(ergebnis[ziel] ?? 0);
 
     const charakter = typeof aktiverCharakter === "function" ? aktiverCharakter() : null;
     let attributKey = "";
@@ -276,10 +205,7 @@
     const ergebnis = typeof berechneBonusErgebnis === "function"
       ? berechneBonusErgebnis(typeof effekte !== "undefined" ? effekte : [])
       : {};
-    let bonusGesamt = Number(ergebnis[ziel] ?? 0);
-    if (ziel === "Schaden Nah" || ziel === "Schaden Fern") {
-      bonusGesamt += Number(ergebnis.Schaden ?? 0);
-    }
+    const bonusGesamt = Number(ergebnis[ziel] ?? 0);
 
     dialog.querySelector("#bonusDetailTitel").textContent = titel;
     const inhalt = dialog.querySelector("#bonusDetailInhalt");
