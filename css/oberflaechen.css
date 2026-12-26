@@ -626,3 +626,9 @@ nav #btnAdmin { order: 10; }
 }
 .umgang-aktiv li button { margin-inline-start: .35rem; }
 .umgang-verwaltung select option[data-aktiv] { background: #e8d5a5; color: #352512; }
+
+.umgang-verwaltung > summary { font-size: .85rem; }
+.umgang-auswahl { margin-block: .55rem; }
+.umgang-auswahl label { display: grid; gap: .2rem; min-width: 0; }
+.umgang-auswahl details { margin: .25rem 0 0 .45rem; }
+.umgang-auswahl details > summary { cursor: pointer; font-size: .85rem; }
