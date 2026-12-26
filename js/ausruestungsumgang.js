@@ -7,7 +7,13 @@
     schild:"Schilde", turm:"Turmschilde"
   };
   const norm = wert => String(wert ?? "").normalize("NFC").trim().toLocaleLowerCase("de");
-  const waffenname = wert => norm(wert).replace(/^(?:komposit[- ]?|adamant[- ]?)/,"");
+  const namensformen = {
+    "leichte armbrust":"Armbrust, leicht", "schwere armbrust":"Armbrust, schwer",
+    "leichter streitkolben":"Streitkolben, leicht", "schwerer streitkolben":"Streitkolben, schwer",
+    "leichte repetierarmbrust":"Repetierarmbrust, leicht", "schwere repetierarmbrust":"Repetierarmbrust, schwer"
+  };
+  const anzeigename = wert => namensformen[norm(wert)]||wert;
+  const waffenname = wert => norm(anzeigename(norm(wert).replace(/^(?:komposit[- ]?|adamant[- ]?)/,""))); 
   const katalog = new Map(PF_UMGANG_KATALOG.map(([id,name])=>[id,name]));
   const alleRuestungen = "leicht mittel schwer schild";
   const kriegswaffen = "einfach krieg";
@@ -139,8 +145,8 @@
 
   function banner(id) {
     const panel=vorlage.content.firstElementChild.cloneNode(true);
-    const select=panel.querySelector("select"), form=panel.querySelector("form");
-    const quelle=form.querySelector("input"), liste=panel.querySelector("ul");
+    const auswahl=panel.querySelector("[data-umgang-auswahlen]");
+    const liste=panel.querySelector("ul");
     const volksfeld=panel.querySelector("[data-umgang-volk]");
     panel.open=offeneBanner.has(id);
     panel.addEventListener("toggle",()=>{
@@ -165,16 +171,12 @@
       volksfeld.checked=daten.volksmerkmalAus!==true;
       volksfeld.closest("label").hidden=!voelkisch[c.volk];
       const aktiv=aktiveUmgaenge(c);
-      const vorher=select.value;
-      select.replaceChildren(new Option("Waffe oder Gruppe wählen",""));
-      const bekannteNamen=new Map(PF_UMGANG_KATALOG.map(([,name])=>["w:"+waffenname(name),name]));
-      const oben=document.createElement("optgroup");
-      oben.label="Aktive Umgänge und Volksmerkmale";
+      const offen=new Set([...auswahl.querySelectorAll("details[open]")].map(e=>e.dataset.gruppe));
+      const bekannteNamen=new Map(PF_UMGANG_KATALOG.map(([,name,g])=>[(g==="schild"||g==="turm"?"s:":"w:")+waffenname(name),anzeigename(name)]));
       liste.replaceChildren();
       for(const [key,e] of aktiv){
-        const label=bekannteNamen.get(key)||e.label;
-        const text="● "+label+(e.quelle?" · "+e.quelle:"");
-        const li=document.createElement("li");li.textContent=text;
+        const label=bekannteNamen.get(key)||anzeigename(e.label);
+        const li=document.createElement("li");li.textContent="● "+label+(e.quelle?" · "+e.quelle:"");
         if(e.manuell){
           const button=document.createElement("button");
           button.type="button";button.textContent="Entfernen";
@@ -182,39 +184,55 @@
           li.append(button);
         }
         liste.append(li);
-        const opt=new Option(text,"aktiv:"+key);
-        opt.dataset.aktiv="";opt.disabled=true;oben.append(opt);
       }
-      if(oben.children.length)select.append(oben);
-      for(const [key,label] of Object.entries(gruppen)){
-        const block=document.createElement("optgroup");block.label=label;
-        function option(text,id,geuebt){
-          const opt=new Option((geuebt?"● ":"")+text,id);
-          if(geuebt)opt.dataset.aktiv="";
-          block.append(opt);
-        }
-        option("Ganze Gruppe: "+label,"g:"+key,aktiv.has("g:"+key));
-        const einzel=PF_UMGANG_KATALOG.filter(([, ,g])=>g===key).sort((a,b)=>a[1].localeCompare(b[1],"de"));
-        for(const [id,name] of einzel){
+
+      function freischalten(key,label){
+        speichern(d=>({...d,freigaben:[...(d.freigaben||[]).filter(v=>v.key!==key),
+          {key,label,quelle:"Manuelle Freischaltung"}]}));
+      }
+      function waehler(titel,optionen){
+        const label=document.createElement("label"), select=document.createElement("select");
+        label.append(titel,select);
+        select.append(new Option(optionen.length?"Bitte wählen":"Alle Umgänge gelernt",""));
+        select.disabled=!optionen.length;
+        for(const [key,name] of optionen)select.add(new Option(name,key));
+        select.onchange=()=>{
+          const option=select.selectedOptions[0];
+          if(option?.value)freischalten(option.value,option.textContent);
+        };
+        return label;
+      }
+
+      auswahl.replaceChildren();
+      for(const [titel,keys] of [
+        ["Umgang mit Waffen oder Gruppen",["einfach","krieg","exotisch","natur"]],
+        ["Umgang mit Rüstungen",["leicht","mittel","schwer"]],
+        ["Umgang mit Schilden",["schild","turm"]]
+      ]){
+        const bereich=document.createElement("section");bereich.className="umgang-auswahl";
+        bereich.append(waehler(titel,keys.filter(key=>!aktiv.has("g:"+key)).map(key=>["g:"+key,gruppen[key]])));
+        for(const key of keys){
+          if(aktiv.has("g:"+key))continue;
           const schild=key==="schild"||key==="turm";
-          const ziel=(schild?"s:":"w:")+waffenname(name);
-          const probe={gegenstand:schild?{id,name,ruestungswerte:{Art:"Schilde"}}:{id,name,waffenwerte:{Umgang:label}}};
-          option(name,ziel,status(c,probe)?.text==="Geübt");
+          const einzel=new Map();
+          for(const [id,name,g] of PF_UMGANG_KATALOG){
+            if(g!==key||norm(name)==="armbrust")continue;
+            const ziel=(schild?"s:":"w:")+waffenname(name);
+            const probe={gegenstand:schild?{id,name,ruestungswerte:{Art:"Schilde"}}:{id,name,waffenwerte:{Umgang:gruppen[key]}}};
+            if(status(c,probe)?.text!=="Geübt")einzel.set(ziel,anzeigename(name));
+          }
+          if(!einzel.size)continue;
+          const gruppe=document.createElement("details"), summary=document.createElement("summary");
+          gruppe.dataset.gruppe=key;gruppe.open=offen.has(key);
+          summary.textContent=gruppen[key]+" · einzelne "+(schild?"Schilde":"Waffen");
+          gruppe.append(summary,waehler("Einzelauswahl",[...einzel].sort((a,b)=>a[1].localeCompare(b[1],"de"))));
+          bereich.append(gruppe);
         }
-        select.append(block);
+        auswahl.append(bereich);
       }
-      if([...select.options].some(o=>!o.disabled&&o.value===vorher))select.value=vorher;
     }
 
     volksfeld.onchange=()=>speichern(d=>({...d,volksmerkmalAus:!volksfeld.checked}));
-    form.onsubmit=event=>{
-      event.preventDefault();
-      const option=select.selectedOptions[0];
-      if(!option?.value||option.disabled)return;
-      const eintrag={key:option.value,label:option.textContent.replace(/^● /,"").replace(/^Ganze Gruppe: /,""),quelle:quelle.value.trim()};
-      quelle.value="";
-      speichern(d=>({...d,freigaben:[...(d.freigaben||[]).filter(v=>v.key!==eintrag.key),eintrag]}));
-    };
     if(panel.open)render();
     return panel;
   }
