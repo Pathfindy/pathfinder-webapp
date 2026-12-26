@@ -630,5 +630,7 @@ nav #btnAdmin { order: 10; }
 .umgang-verwaltung > summary { font-size: .85rem; }
 .umgang-auswahl { margin-block: .55rem; }
 .umgang-auswahl label { display: grid; gap: .2rem; min-width: 0; }
-.umgang-auswahl details { margin: .25rem 0 0 .45rem; }
-.umgang-auswahl details > summary { cursor: pointer; font-size: .85rem; }
+.umgang-einzelbutton { display: block; margin: .25rem 0 0 .45rem; }
+.umgang-einzelwahl { width: min(460px, calc(100vw - 20px)); }
+.umgang-einzelwahl ul { display: grid; gap: .3rem; padding: 0; list-style: none; }
+.umgang-einzelwahl li button { width: 100%; min-height: 36px; text-align: start; }
