@@ -63,14 +63,14 @@
 <link rel="stylesheet" href="css/patch-0616.css?v=61.18">
 <link rel="stylesheet" href="css/patch-0618.css?v=61.18">
 <link rel="stylesheet" href="css/patch-06119.css?v=61.19">
-<link rel="stylesheet" href="css/oberflaechen.css?v=62.36">
+<link rel="stylesheet" href="css/oberflaechen.css?v=62.37">
 </head>
 
 <body>
 
 <header>
 
-    <h1>Das azlantische Helferlein <small class="app-version">v0.62.36</small></h1>
+    <h1>Das azlantische Helferlein <small class="app-version">v0.62.37</small></h1>
 
 </header>
 
@@ -556,7 +556,7 @@
 </main>
 <script>document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("btnZauberExport616");if(b)b.addEventListener("click",()=>{if(typeof window.pfZauberDatenExport616==="function")window.pfZauberDatenExport616();else alert("Zauberdatenbank wird noch geladen.")})});</script>
 
-<script src="js/app.js?v=62.36"></script>
+<script src="js/app.js?v=62.37"></script>
 <script src="js/umgang-katalog.js?v=62.35"></script>
 <template id="umgangVorlage">
   <details class="umgang-verwaltung">
@@ -564,9 +564,14 @@
     <ul class="umgang-aktiv" aria-label="Aktive Umgänge"></ul>
     <label><input type="checkbox" data-umgang-volk> Volksmerkmal Waffenvertrautheit anwenden</label>
     <div data-umgang-auswahlen></div>
+    <dialog class="umgang-einzelwahl">
+      <h3></h3>
+      <button type="button" data-umgang-schliessen>Schließen</button>
+      <ul></ul>
+    </dialog>
   </details>
 </template>
-<script src="js/ausruestungsumgang.js?v=62.36"></script>
+<script src="js/ausruestungsumgang.js?v=62.37"></script>
 <script src="js/munition.js?v=62.15"></script>
 <script src="js/bewegung.js?v=62.28"></script>
 <script src="js/charakterwerte.js?v=62.33"></script>
