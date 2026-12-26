@@ -596,8 +596,8 @@ nav #btnAdmin { order: 10; }
 #fertigkeitsregel div { margin-block-start: .6rem; }
 #fertigkeitsdetail .fertigkeit-eigen label { display: block; margin-block: .35rem; }
 
-#umgangVerwaltung { margin-block: .6rem; }
-#umgangVerwaltung > summary {
+.umgang-verwaltung { margin-block: .6rem; }
+.umgang-verwaltung > summary {
   cursor: pointer;
   font-weight: 700;
   padding: .5rem;
@@ -605,10 +605,10 @@ nav #btnAdmin { order: 10; }
   border: 1px solid var(--pf-panel-edge);
   border-radius: 8px;
 }
-#umgangVerwaltung [hidden] { display: none; }
-#umgangVerwaltung form { display: flex; flex-wrap: wrap; align-items: end; gap: .45rem; margin-block: .55rem; }
-#umgangVerwaltung form label { display: grid; gap: .2rem; min-width: 0; max-width: 100%; }
-#umgangVerwaltung :is(select,input:not([type=checkbox])) { width: 100%; min-width: 0; }
+.umgang-verwaltung [hidden] { display: none; }
+.umgang-verwaltung form { display: flex; flex-wrap: wrap; align-items: end; gap: .45rem; margin-block: .55rem; }
+.umgang-verwaltung form label { display: grid; gap: .2rem; min-width: 0; max-width: 100%; }
+.umgang-verwaltung :is(select,input:not([type=checkbox])) { width: 100%; min-width: 0; }
 .umgang-status { display: block; font-size: .75rem; margin-inline-start: .25rem; }
 .umgang-status[data-status="Ungeübt"] { color: #752c21; font-weight: 700; }
 .umgang-status[data-status="Ungeklärt"] { color: #694716; }
@@ -617,3 +617,12 @@ nav #btnAdmin { order: 10; }
   display: grid;
   gap: .5rem;
 }
+
+.umgang-verwaltung { min-width: 0; }
+.umgang-aktiv { display: flex; flex-wrap: wrap; gap: .3rem; padding: 0; list-style: none; }
+.umgang-aktiv li {
+  max-width: 100%; padding: .2rem .4rem; overflow-wrap: anywhere;
+  border: 1px solid #92682f; border-radius: 8px; background: rgb(188 143 66 / 24%);
+}
+.umgang-aktiv li button { margin-inline-start: .35rem; }
+.umgang-verwaltung select option[data-aktiv] { background: #e8d5a5; color: #352512; }
