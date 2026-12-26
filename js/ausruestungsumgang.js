@@ -146,7 +146,9 @@
   function banner(id) {
     const panel=vorlage.content.firstElementChild.cloneNode(true);
     const auswahl=panel.querySelector("[data-umgang-auswahlen]");
-    const liste=panel.querySelector("ul");
+    const liste=panel.querySelector(".umgang-aktiv");
+    const dialog=panel.querySelector("dialog");
+    dialog.querySelector("[data-umgang-schliessen]").onclick=()=>dialog.close();
     const volksfeld=panel.querySelector("[data-umgang-volk]");
     panel.open=offeneBanner.has(id);
     panel.addEventListener("toggle",()=>{
@@ -171,7 +173,6 @@
       volksfeld.checked=daten.volksmerkmalAus!==true;
       volksfeld.closest("label").hidden=!voelkisch[c.volk];
       const aktiv=aktiveUmgaenge(c);
-      const offen=new Set([...auswahl.querySelectorAll("details[open]")].map(e=>e.dataset.gruppe));
       const bekannteNamen=new Map(PF_UMGANG_KATALOG.map(([,name,g])=>[(g==="schild"||g==="turm"?"s:":"w:")+waffenname(name),anzeigename(name)]));
       liste.replaceChildren();
       for(const [key,e] of aktiv){
@@ -190,10 +191,10 @@
         speichern(d=>({...d,freigaben:[...(d.freigaben||[]).filter(v=>v.key!==key),
           {key,label,quelle:"Manuelle Freischaltung"}]}));
       }
-      function waehler(titel,optionen){
+      function waehler(titel,platzhalter,optionen){
         const label=document.createElement("label"), select=document.createElement("select");
         label.append(titel,select);
-        select.append(new Option(optionen.length?"Bitte wählen":"Alle Umgänge gelernt",""));
+        select.append(new Option(optionen.length?platzhalter:platzhalter+" · alle gelernt",""));
         select.disabled=!optionen.length;
         for(const [key,name] of optionen)select.add(new Option(name,key));
         select.onchange=()=>{
@@ -204,13 +205,13 @@
       }
 
       auswahl.replaceChildren();
-      for(const [titel,keys] of [
-        ["Umgang mit Waffen oder Gruppen",["einfach","krieg","exotisch","natur"]],
-        ["Umgang mit Rüstungen",["leicht","mittel","schwer"]],
-        ["Umgang mit Schilden",["schild","turm"]]
+      for(const [titel,platzhalter,keys] of [
+        ["Umgang mit Waffen oder Gruppen","Waffengruppen",["einfach","krieg","exotisch","natur"]],
+        ["Umgang mit Rüstungen","Rüstungen",["leicht","mittel","schwer"]],
+        ["Umgang mit Schilden","Schildgruppen",["schild","turm"]]
       ]){
         const bereich=document.createElement("section");bereich.className="umgang-auswahl";
-        bereich.append(waehler(titel,keys.filter(key=>!aktiv.has("g:"+key)).map(key=>["g:"+key,gruppen[key]])));
+        bereich.append(waehler(titel,platzhalter,keys.filter(key=>!aktiv.has("g:"+key)).map(key=>["g:"+key,gruppen[key]])));
         for(const key of keys){
           if(aktiv.has("g:"+key))continue;
           const schild=key==="schild"||key==="turm";
@@ -222,11 +223,28 @@
             if(status(c,probe)?.text!=="Geübt")einzel.set(ziel,anzeigename(name));
           }
           if(!einzel.size)continue;
-          const gruppe=document.createElement("details"), summary=document.createElement("summary");
-          gruppe.dataset.gruppe=key;gruppe.open=offen.has(key);
-          summary.textContent=gruppen[key]+" · einzelne "+(schild?"Schilde":"Waffen");
-          gruppe.append(summary,waehler("Einzelauswahl",[...einzel].sort((a,b)=>a[1].localeCompare(b[1],"de"))));
-          bereich.append(gruppe);
+          const button=document.createElement("button");
+          const titel=gruppen[key]+" · einzelne "+(schild?"Schilde":"Waffen");
+          button.type="button";
+          button.className="umgang-einzelbutton";
+          button.dataset.gruppe=key;
+          button.textContent=titel;
+          button.setAttribute("aria-haspopup","dialog");
+          button.onclick=()=>{
+            dialog.querySelector("h3").textContent=titel;
+            dialog.setAttribute("aria-label",titel);
+            const zeilen=[...einzel].sort((a,b)=>a[1].localeCompare(b[1],"de")).map(([id,name])=>{
+              const li=document.createElement("li"), waehlen=document.createElement("button");
+              waehlen.type="button";
+              waehlen.textContent=name;
+              waehlen.onclick=()=>{dialog.close();freischalten(id,name);};
+              li.append(waehlen);
+              return li;
+            });
+            dialog.querySelector("ul").replaceChildren(...zeilen);
+            dialog.showModal();
+          };
+          bereich.append(button);
         }
         auswahl.append(bereich);
       }
