@@ -1,646 +1,842 @@
 const PF_UMGANG_KATALOG = [
   [
-    "ak-0007",
-    "Adamantdolch"
-  ],
-  [
-    "ak-0008",
-    "Adamantstreitaxt"
-  ],
-  [
     "ark29-0539",
-    "Aklys"
+    "Aklys",
+    "exotisch"
   ],
   [
     "ark29-0490",
-    "armbrust"
+    "armbrust",
+    "einfach"
   ],
   [
     "ark62-waffe-atlatl",
-    "Atlatl"
+    "Atlatl",
+    "krieg"
   ],
   [
     "ark62-feuerwaffe-axtmuskete",
-    "Axtmuskete"
+    "Axtmuskete",
+    "exotisch"
   ],
   [
     "ark29-0483",
-    "Bajonett"
+    "Bajonett",
+    "einfach"
   ],
   [
     "ark29-0528",
-    "Bardiche"
+    "Bardiche",
+    "krieg"
   ],
   [
     "ark29-0554",
-    "Bastardschwert"
+    "Bastardschwert",
+    "exotisch"
   ],
   [
     "ark29-0495",
-    "Beil"
+    "Beil",
+    "krieg"
   ],
   [
     "ark29-0488",
-    "Blasrohr"
+    "Blasrohr",
+    "einfach"
   ],
   [
     "ark62-waffe-bolas",
-    "Bolas"
+    "Bolas",
+    "exotisch"
   ],
   [
     "ark29-0570",
-    "Bo-Stab"
+    "Bo-Stab",
+    "exotisch"
   ],
   [
     "ark62-feuerwaffe-bundelgewehr",
-    "Bündelgewehr"
+    "Bündelgewehr",
+    "exotisch"
   ],
   [
     "ark62-feuerwaffe-bundelrevolver",
-    "Bündelrevolver"
+    "Bündelrevolver",
+    "exotisch"
   ],
   [
     "ark29-0468",
-    "Caestus"
+    "Caestus",
+    "einfach"
   ],
   [
     "ark62-waffe-chakram",
-    "Chakram"
+    "Chakram",
+    "krieg"
   ],
   [
     "ark29-0540",
-    "Dan Bong"
+    "Dan Bong",
+    "exotisch"
   ],
   [
     "ark29-0469",
-    "Dolch"
+    "Dolch",
+    "einfach"
   ],
   [
     "ark62-feuerwaffe-dolchpistole",
-    "Dolchpistole"
+    "Dolchpistole",
+    "exotisch"
   ],
   [
     "ark62-feuerwaffe-donnerbuchse",
-    "Donnerbüchse"
+    "Donnerbüchse",
+    "exotisch"
   ],
   [
     "ark62-feuerwaffe-doppelhakenbuchse",
-    "Doppelhakenbüchse"
+    "Doppelhakenbüchse",
+    "exotisch"
   ],
   [
     "ark29-0513",
-    "Doppelhühnersäbel"
+    "Doppelhühnersäbel",
+    "krieg"
   ],
   [
     "ark62-feuerwaffe-doppellaufigeflinte",
-    "Doppelläufige Flinte"
+    "Doppelläufige Flinte",
+    "exotisch"
   ],
   [
     "ark62-feuerwaffe-doppellaufigemuskete",
-    "Doppelläufige Muskete"
+    "Doppelläufige Muskete",
+    "exotisch"
   ],
   [
     "ark62-feuerwaffe-doppellaufigepistole",
-    "Doppelläufige Pistole"
+    "Doppelläufige Pistole",
+    "exotisch"
   ],
   [
     "ark62-feuerwaffe-drachenpistole",
-    "Drachenpistole"
+    "Drachenpistole",
+    "exotisch"
   ],
   [
     "ark29-0514",
-    "Dreizack"
+    "Dreizack",
+    "krieg"
   ],
   [
     "ark29-0496",
-    "Eisenpinsel"
+    "Eisenpinsel",
+    "krieg"
   ],
   [
     "ark29-0541",
-    "Emeistachel"
+    "Emeistachel",
+    "exotisch"
   ],
   [
     "ark29-0529",
-    "Erdspalter"
+    "Erdspalter",
+    "krieg"
   ],
   [
     "ark29-0555",
-    "Falcata"
+    "Falcata",
+    "exotisch"
   ],
   [
     "ark62-feuerwaffe-feuerlanze",
-    "Feuerlanze"
+    "Feuerlanze",
+    "exotisch"
   ],
   [
     "ark29-0571",
-    "Fliegende Klinge"
+    "Fliegende Klinge",
+    "exotisch"
   ],
   [
     "ark62-feuerwaffe-flinte",
-    "Flinte"
+    "Flinte",
+    "exotisch"
   ],
   [
     "ark62-feuerwaffe-gewehr",
-    "Gewehr"
+    "Gewehr",
+    "exotisch"
   ],
   [
     "ark29-0497",
-    "Gladius"
+    "Gladius",
+    "krieg"
   ],
   [
     "ark29-0530",
-    "Glefe"
+    "Glefe",
+    "krieg"
   ],
   [
     "ark29-0531",
-    "Glefe-Guisarme"
+    "Glefe-Guisarme",
+    "krieg"
   ],
   [
     "ark29-0532",
-    "Guisarme"
+    "Guisarme",
+    "krieg"
   ],
   [
     "ark29-0533",
-    "Hacke"
+    "Hacke",
+    "krieg"
   ],
   [
     "ark29-0556",
-    "Hakenaxt"
+    "Hakenaxt",
+    "exotisch"
   ],
   [
     "ark29-0534",
-    "Hakenlanze"
+    "Hakenlanze",
+    "krieg"
   ],
   [
     "ark62-waffe-handarmbrust",
-    "Handarmbrust"
+    "Handarmbrust",
+    "exotisch"
   ],
   [
     "ark29-0535",
-    "Hellebarde"
+    "Hellebarde",
+    "krieg"
   ],
   [
     "ark29-0536",
-    "Hippe"
+    "Hippe",
+    "krieg"
   ],
   [
     "ark29-0470",
-    "Holzpflock"
+    "Holzpflock",
+    "einfach"
   ],
   [
     "ark29-0498",
-    "Hundsschnitter"
+    "Hundsschnitter",
+    "krieg"
   ],
   [
     "ark62-waffe-hungamunga",
-    "Hunga-Munga"
+    "Hunga-Munga",
+    "krieg"
   ],
   [
     "ark29-0499",
-    "Jutte"
+    "Jutte",
+    "krieg"
   ],
   [
     "ark62-feuerwaffe-kalverine",
-    "Kalverine"
+    "Kalverine",
+    "exotisch"
   ],
   [
     "ark29-0542",
-    "Kama"
+    "Kama",
+    "exotisch"
   ],
   [
     "ark29-0484",
-    "Kampfstab"
+    "Kampfstab",
+    "einfach"
   ],
   [
     "ark29-0557",
-    "Katana"
+    "Katana",
+    "exotisch"
   ],
   [
     "ark29-0500",
-    "Kerambit"
+    "Kerambit",
+    "krieg"
   ],
   [
     "ark62-waffe-kestros",
-    "Kestros"
+    "Kestros",
+    "exotisch"
   ],
   [
     "ark62-waffe-kettenspeer",
-    "Kettenspeer"
+    "Kettenspeer",
+    "exotisch"
   ],
   [
     "ark29-0478",
-    "Keule"
+    "Keule",
+    "einfach"
   ],
   [
     "ark29-0515",
-    "Klar"
+    "Klar",
+    "krieg"
+  ],
+  [
+    "ark29-0605",
+    "Klar",
+    "schild"
   ],
   [
     "ark29-0544",
-    "Klingenbrecherdolch"
+    "Klingenbrecherdolch",
+    "exotisch"
   ],
   [
     "ark29-0543",
-    "Knöchelaxt"
+    "Knöchelaxt",
+    "exotisch"
   ],
   [
     "ark29-0558",
-    "Kopesch"
+    "Kopesch",
+    "exotisch"
   ],
   [
     "ark29-0516",
-    "Krieghammer"
+    "Krieghammer",
+    "krieg"
   ],
   [
     "ark29-0545",
-    "Kriegsfächer"
+    "Kriegsfächer",
+    "exotisch"
   ],
   [
     "ark62-feuerwaffe-kriegshammermuskete",
-    "Kriegshammermuskete"
+    "Kriegshammermuskete",
+    "exotisch"
   ],
   [
     "ark29-0517",
-    "Krummsäbel"
+    "Krummsäbel",
+    "krieg"
   ],
   [
     "ark29-0537",
-    "Krummschwert"
+    "Krummschwert",
+    "krieg"
   ],
   [
     "ark29-0501",
-    "Kukri"
+    "Kukri",
+    "krieg"
   ],
   [
     "ark62-waffe-kurzbogen",
-    "Kurzbogen"
+    "Kurzbogen",
+    "krieg"
   ],
   [
     "ark29-0502",
-    "Kurzschwert"
+    "Kurzschwert",
+    "krieg"
   ],
   [
     "ark29-0479",
-    "Kurzspeer"
+    "Kurzspeer",
+    "einfach"
   ],
   [
     "ark62-waffe-kusarigama",
-    "Kusarigama"
+    "Kusarigama",
+    "exotisch"
   ],
   [
     "ark62-waffe-kyoketsuschoge",
-    "Kyoketsu Schoge"
+    "Kyoketsu Schoge",
+    "exotisch"
   ],
   [
     "ark62-waffe-langbogen",
-    "Langbogen"
+    "Langbogen",
+    "krieg"
   ],
   [
     "ark29-0519",
-    "Langschwert"
+    "Langschwert",
+    "krieg"
   ],
   [
     "ark29-0485",
-    "Langspeer"
+    "Langspeer",
+    "einfach"
   ],
   [
     "ark29-0538",
-    "Lanze"
+    "Lanze",
+    "krieg"
   ],
   [
     "ark29-0489",
-    "Leichte Armbrust"
+    "Leichte Armbrust",
+    "einfach"
   ],
   [
     "ark29-0503",
-    "Leichter Hammer"
+    "Leichter Hammer",
+    "krieg"
+  ],
+  [
+    "ark29-0606",
+    "Leichter Holzschild",
+    "schild"
   ],
   [
     "ark29-0504",
-    "Leichter Schild"
+    "Leichter Schild",
+    "krieg"
+  ],
+  [
+    "ark29-0607",
+    "Leichter Stahlschild",
+    "schild"
   ],
   [
     "ark29-0518",
-    "Leichter Streitflegel"
+    "Leichter Streitflegel",
+    "krieg"
   ],
   [
     "ark29-0505",
-    "Leichter Streithammer"
+    "Leichter Streithammer",
+    "krieg"
   ],
   [
     "ark29-0471",
-    "Leichter Streitkolben"
+    "Leichter Streitkolben",
+    "einfach"
   ],
   [
     "ark29-0506",
-    "Lungchuan Tamo"
+    "Lungchuan Tamo",
+    "krieg"
+  ],
+  [
+    "ark29-0608",
+    "Madu (Leder)",
+    "schild"
+  ],
+  [
+    "ark29-0609",
+    "Madu (Stahl)",
+    "schild"
   ],
   [
     "ark62-feuerwaffe-mantelpistole",
-    "Mantelpistole"
+    "Mantelpistole",
+    "exotisch"
   ],
   [
     "ark62-waffe-meteorhammer",
-    "Meteor-Hammer"
+    "Meteor-Hammer",
+    "exotisch"
   ],
   [
     "ark29-0480",
-    "Miri-Keule"
+    "Miri-Keule",
+    "einfach"
   ],
   [
     "ark29-0481",
-    "Morgenstern"
+    "Morgenstern",
+    "einfach"
   ],
   [
     "ark62-feuerwaffe-muskete",
-    "Muskete"
+    "Muskete",
+    "exotisch"
   ],
   [
     "ark62-waffe-naginata",
-    "Naginata"
+    "Naginata",
+    "krieg"
   ],
   [
     "ark29-0520",
-    "Neunringbreitschwert"
+    "Neunringbreitschwert",
+    "krieg"
   ],
   [
     "ark29-0559",
-    "Neunteilige Peitsche"
+    "Neunteilige Peitsche",
+    "exotisch"
   ],
   [
     "ark62-waffe-nodachi",
-    "Nodachi"
+    "Nodachi",
+    "krieg"
   ],
   [
     "ark29-0546",
-    "Nunchaku"
+    "Nunchaku",
+    "exotisch"
   ],
   [
     "ark62-waffe-ogerhaken",
-    "Ogerhaken"
+    "Ogerhaken",
+    "krieg"
   ],
   [
     "ark62-waffe-orkischedoppelaxt",
-    "Orkische Doppelaxt"
+    "Orkische Doppelaxt",
+    "exotisch"
   ],
   [
     "ark29-0472",
-    "Panzerhandschuh"
+    "Panzerhandschuh",
+    "einfach"
   ],
   [
     "ark29-0547",
-    "Pata"
+    "Pata",
+    "exotisch"
   ],
   [
     "ark29-0560",
-    "Peitsche"
+    "Peitsche",
+    "exotisch"
   ],
   [
     "ark62-waffe-pfeilrohre",
-    "Pfeilröhre"
+    "Pfeilröhre",
+    "krieg"
   ],
   [
     "ark62-waffe-pferdeschlachter",
-    "Pferdeschlächter"
+    "Pferdeschlächter",
+    "krieg"
   ],
   [
     "ark62-feuerwaffe-pistole",
-    "Pistole"
+    "Pistole",
+    "exotisch"
   ],
   [
     "ark29-0548",
-    "Quadrens"
+    "Quadrens",
+    "exotisch"
   ],
   [
     "ark62-waffe-ranseur",
-    "Ranseur"
+    "Ranseur",
+    "krieg"
   ],
   [
     "ark29-0521",
-    "Rapier"
+    "Rapier",
+    "krieg"
   ],
   [
     "ark62-waffe-repetierhandarmbrust",
-    "Repetierhandarmbrust"
+    "Repetierhandarmbrust",
+    "exotisch"
   ],
   [
     "ark62-feuerwaffe-revolver",
-    "Revolver"
+    "Revolver",
+    "exotisch"
   ],
   [
     "ark29-0561",
-    "Rhokaschwert"
+    "Rhokaschwert",
+    "exotisch"
   ],
   [
     "ark62-waffe-rhomphaia",
-    "Rhomphaia"
+    "Rhomphaia",
+    "krieg"
   ],
   [
     "ark29-0549",
-    "Sai"
+    "Sai",
+    "exotisch"
   ],
   [
     "ark62-waffe-sansetsukon",
-    "Sansetsukon"
+    "Sansetsukon",
+    "krieg"
   ],
   [
     "ark29-0486",
-    "Saufeder"
+    "Saufeder",
+    "einfach"
   ],
   [
     "ark29-0507",
-    "Schang Gou"
+    "Schang Gou",
+    "krieg"
   ],
   [
     "ark29-0473",
-    "Schlagring"
+    "Schlagring",
+    "einfach"
   ],
   [
     "ark29-0491",
-    "Schleuder"
+    "Schleuder",
+    "einfach"
   ],
   [
     "ark29-0562",
-    "Schotel"
+    "Schotel",
+    "exotisch"
   ],
   [
     "ark62-waffe-schreckensflegel",
-    "Schreckensflegel"
+    "Schreckensflegel",
+    "exotisch"
   ],
   [
     "ark29-0492",
-    "Schwere Armbrust"
+    "Schwere Armbrust",
+    "einfach"
+  ],
+  [
+    "ark29-0611",
+    "Schwerer Holzschild",
+    "schild"
+  ],
+  [
+    "ark29-0612",
+    "Schwerer Stahlschild",
+    "schild"
   ],
   [
     "ark62-waffe-schwererstreitflegel",
-    "Schwerer Streitflegel"
+    "Schwerer Streitflegel",
+    "krieg"
   ],
   [
     "ark29-0482",
-    "Schwerer Streitkolben"
+    "Schwerer Streitkolben",
+    "einfach"
   ],
   [
     "ark29-0523",
-    "Scizore"
+    "Scizore",
+    "krieg"
   ],
   [
     "ark62-waffe-seilpfeil",
-    "Seilpfeil"
+    "Seilpfeil",
+    "exotisch"
   ],
   [
     "ark62-waffe-sense",
-    "Sense"
+    "Sense",
+    "krieg"
   ],
   [
     "ark29-0550",
-    "Siangham"
+    "Siangham",
+    "exotisch"
   ],
   [
     "ark29-0524",
-    "Sibat"
+    "Sibat",
+    "krieg"
   ],
   [
     "ark29-0551",
-    "Sica"
+    "Sica",
+    "exotisch"
   ],
   [
     "ark29-0474",
-    "Sichel"
+    "Sichel",
+    "einfach"
   ],
   [
     "ark29-0563",
-    "Skorpionpeitsche"
+    "Skorpionpeitsche",
+    "exotisch"
   ],
   [
     "ark29-0487",
-    "Speer"
+    "Speer",
+    "einfach"
   ],
   [
     "ark29-0475",
-    "Stachelhandschuh"
+    "Stachelhandschuh",
+    "einfach"
   ],
   [
     "ark62-waffe-stachelkette",
-    "Stachelkette"
+    "Stachelkette",
+    "exotisch"
   ],
   [
     "ark29-0508",
-    "Sternmesser"
+    "Sternmesser",
+    "krieg"
   ],
   [
     "ark29-0525",
-    "Stockdegen"
+    "Stockdegen",
+    "krieg"
   ],
   [
     "ark62-feuerwaffe-stockdegenpistole",
-    "Stockdegenpistole"
+    "Stockdegenpistole",
+    "exotisch"
   ],
   [
     "ark29-0476",
-    "Stoßdolch"
+    "Stoßdolch",
+    "einfach"
   ],
   [
     "ark29-0526",
-    "Streitaxt"
+    "Streitaxt",
+    "krieg"
   ],
   [
     "ark29-0522",
-    "Streithammer"
+    "Streithammer",
+    "krieg"
   ],
   [
     "ark29-0477",
-    "Streitsprengel"
+    "Streitsprengel",
+    "einfach"
+  ],
+  [
+    "ark29-0610",
+    "Tartsche",
+    "schild"
   ],
   [
     "ark62-feuerwaffe-tartschenpistole",
-    "Tartschenpistole"
+    "Tartschenpistole",
+    "exotisch"
   ],
   [
     "ark29-0552",
-    "Tekko-kagi"
+    "Tekko-kagi",
+    "exotisch"
   ],
   [
     "ark29-0564",
-    "Tempelschwert"
+    "Tempelschwert",
+    "exotisch"
   ],
   [
     "ark62-waffe-tepoztopilli",
-    "Tepoztopilli"
+    "Tepoztopilli",
+    "krieg"
   ],
   [
     "ark29-0527",
-    "Terbutje"
+    "Terbutje",
+    "krieg"
   ],
   [
     "ark62-waffe-tetsubo",
-    "Tetsubo"
+    "Tetsubo",
+    "exotisch"
   ],
   [
     "ark62-waffe-tigergabel",
-    "Tigergabel"
+    "Tigergabel",
+    "krieg"
   ],
   [
     "ark29-0509",
-    "Tonfa"
+    "Tonfa",
+    "krieg"
   ],
   [
     "ark29-0510",
-    "Totschläger"
+    "Totschläger",
+    "krieg"
+  ],
+  [
+    "ark29-0613",
+    "Turmschild",
+    "turm"
   ],
   [
     "ark29-0565",
-    "Urumi"
+    "Urumi",
+    "exotisch"
   ],
   [
     "ark29-0467",
-    "Waffenloser Schlag"
+    "Waffenloser Schlag",
+    "einfach"
   ],
   [
     "ark29-0566",
-    "Wahaika"
+    "Wahaika",
+    "exotisch"
   ],
   [
     "ark29-0553",
-    "Wakizashi"
+    "Wakizashi",
+    "exotisch"
   ],
   [
     "ark29-0511",
-    "Wurfaxt"
+    "Wurfaxt",
+    "krieg"
   ],
   [
     "ark29-0493",
-    "Wurfpfeil"
+    "Wurfpfeil",
+    "einfach"
   ],
   [
     "ark29-0494",
-    "Wurfspeer"
+    "Wurfspeer",
+    "einfach"
   ],
   [
     "ark29-0512",
-    "Wuschu-Wurfpfeil"
+    "Wuschu-Wurfpfeil",
+    "krieg"
   ],
   [
     "ark29-0567",
-    "Zahnsäbel"
+    "Zahnsäbel",
+    "exotisch"
   ],
   [
     "ark62-waffe-zweihander",
-    "Zweihänder"
+    "Zweihänder",
+    "krieg"
   ],
   [
     "ark62-waffe-zweihandigeaxt",
-    "Zweihändige Axt"
+    "Zweihändige Axt",
+    "krieg"
   ],
   [
     "ark62-waffe-zweihandigekeule",
-    "Zweihändige Keule"
+    "Zweihändige Keule",
+    "krieg"
   ],
   [
     "ark29-0568",
-    "Zweihandterbutje"
+    "Zweihandterbutje",
+    "exotisch"
   ],
   [
     "ark29-0569",
-    "Zwergische Streitaxt"
+    "Zwergische Streitaxt",
+    "exotisch"
   ]
 ];

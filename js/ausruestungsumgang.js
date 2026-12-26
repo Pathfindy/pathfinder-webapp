@@ -2,13 +2,13 @@
   "use strict";
 
   const gruppen = {
-    einfach:"Einfache Waffen", krieg:"Kriegswaffen", exotisch:"Exotische Waffen",
+    einfach:"Einfache Waffen", krieg:"Kriegswaffen", exotisch:"Exotische Waffen", natur:"Natürliche Waffen und Angriffe",
     leicht:"Leichte Rüstungen", mittel:"Mittelschwere Rüstungen", schwer:"Schwere Rüstungen",
     schild:"Schilde", turm:"Turmschilde"
   };
   const norm = wert => String(wert ?? "").normalize("NFC").trim().toLocaleLowerCase("de");
-  const waffenname = wert => norm(wert).replace(/^komposit[- ]?/,"");
-  const katalog = new Map(PF_UMGANG_KATALOG);
+  const waffenname = wert => norm(wert).replace(/^(?:komposit[- ]?|adamant[- ]?)/,"");
+  const katalog = new Map(PF_UMGANG_KATALOG.map(([id,name])=>[id,name]));
   const alleRuestungen = "leicht mittel schwer schild";
   const kriegswaffen = "einfach krieg";
   const profil = (gruppen,waffen=[]) => ({gruppen:gruppen.split(" ").filter(Boolean),waffen:waffen.map(waffenname)});
@@ -73,7 +73,7 @@
     const daten=c.ausruestungsumgang||{};
     const istWaffe=!!e.gegenstand.waffenwerte;
     const freigaben=Array.isArray(daten.freigaben)?daten.freigaben:[];
-    const manuell=freigaben.find(v=>v.key==="g:"+gruppe || (istWaffe&&v.key==="w:"+name));
+    const manuell=freigaben.find(v=>v.key==="g:"+gruppe || (istWaffe&&v.key?.startsWith("w:")&&waffenname(v.key.slice(2))===name) || v.key==="s:"+name);
     if(manuell)return {text:"Geübt",quelle:manuell.quelle||"Manuelle Freischaltung"};
     const rasse=daten.volksmerkmalAus?null:voelkisch[c.volk];
     if(istWaffe&&rasse?.waffen.some(v=>waffenname(v)===name))
@@ -109,75 +109,115 @@
     return mali;
   }
 
-  const panel=document.getElementById("umgangVerwaltung");
-  const auswahl=panel.querySelector("select");
-  const quelle=panel.querySelector("[data-umgang-quelle]");
-  const liste=panel.querySelector("ul");
-  const volksfeld=panel.querySelector("[data-umgang-volk]");
-  const form=panel.querySelector("form");
+  const offeneBanner=new Set();
+  const vorlage=document.getElementById("umgangVorlage");
 
-  function speichern(c,daten){
-    if(aktiverCharakter()?.id!==c.id)return;
-    const vorher=c.ausruestungsumgang;
-    c.ausruestungsumgang=daten;
-    if(!speichereCharaktere())c.ausruestungsumgang=vorher;
-    window.aktualisiereAlleAnsichten();
-  }
-
-  function render(){
-    const c=aktiverCharakter();
-    panel.querySelector("[data-umgang-leer]").hidden=!!c;
-    for(const element of [volksfeld.closest("label"),form,liste,panel.querySelector("[data-umgang-klassen]")]){
-      element.hidden=!c;
-    }
-    if(!c)return;
-    const daten=c.ausruestungsumgang||{};
-    const freigaben=Array.isArray(daten.freigaben)?daten.freigaben:[];
-    volksfeld.checked=daten.volksmerkmalAus!==true;
-    const klassenInfo=panel.querySelector("[data-umgang-klassen]");
-    klassenInfo.replaceChildren();
+  function aktiveUmgaenge(c) {
+    const aktiv=new Map();
     for(const k of normalisiereKlassen(c.klassen).filter(e=>e.stufe>0)){
       const key=norm(k.name), p=Object.hasOwn(klassen,key)?klassen[key]:null;
-      const klassenGruppen=p?[...p.gruppen]:[];
-      if(key==="kampfmagus"&&k.stufe>=7)klassenGruppen.push("mittel");
-      if(key==="kampfmagus"&&k.stufe>=13)klassenGruppen.push("schwer");
-      const zeile=document.createElement("p");
-      const umgaenge=p?[...klassenGruppen.map(g=>gruppen[g]),...p.waffen].join(", "):"Manuelle Zuordnung erforderlich";
-      zeile.textContent=k.name+" · "+(umgaenge||"Umgang durch Freischaltungen");
-      klassenInfo.append(zeile);
+      if(!p)continue;
+      const gruppenrechte=[...p.gruppen];
+      if(key==="kampfmagus"&&k.stufe>=7)gruppenrechte.push("mittel");
+      if(key==="kampfmagus"&&k.stufe>=13)gruppenrechte.push("schwer");
+      for(const g of gruppenrechte)aktiv.set("g:"+g,{label:gruppen[g],quelle:k.name});
+      for(const name of p.waffen)aktiv.set("w:"+name,{label:name,quelle:k.name});
     }
-    const behalten=auswahl.value;
-    const waffen=new Map([...katalog.values(),...(c.ausruestung||[]).filter(e=>e.gegenstand?.waffenwerte).map(grundname)]
-      .map(name=>["w:"+waffenname(name),name]));
-    auswahl.replaceChildren(...Object.entries(gruppen).map(([key,label])=>new Option(label,"g:"+key)),
-      ...[...waffen].sort((a,b)=>a[1].localeCompare(b[1],"de")).map(([key,label])=>new Option(label,key)));
-    if([...auswahl.options].some(o=>o.value===behalten))auswahl.value=behalten;
+    const daten=c.ausruestungsumgang||{};
+    const volk=daten.volksmerkmalAus?null:voelkisch[c.volk];
+    if(volk){
+      for(const name of volk.waffen)aktiv.set("w:"+waffenname(name),{label:name,quelle:"Volksmerkmal "+c.volk});
+      if(volk.kennung)aktiv.set("volk",{label:"Volkseigene exotische Waffen gelten als Kriegswaffen",quelle:c.volk});
+    }
+    for(const freigabe of daten.freigaben||[]){
+      const key=freigabe.key.startsWith("w:")?"w:"+waffenname(freigabe.key.slice(2)):freigabe.key;
+      const original=PF_UMGANG_KATALOG.find(([,name])=>"w:"+waffenname(name)===key);
+      aktiv.set(key,{...freigabe,label:original?.[1]||freigabe.label||key,manuell:freigabe});
+    }
+    return aktiv;
+  }
 
-    liste.replaceChildren();
-    for(const eintrag of freigaben){
-      const li=document.createElement("li"), entfernen=document.createElement("button");
-      li.append((eintrag.label||eintrag.key)+(eintrag.quelle?" · "+eintrag.quelle:"")+" ");
-      entfernen.type="button";
-      entfernen.textContent="Entfernen";
-      entfernen.onclick=()=>speichern(c,{...daten,freigaben:freigaben.filter(v=>v!==eintrag)});
-      li.append(entfernen);
-      liste.append(li);
+  function banner(id) {
+    const panel=vorlage.content.firstElementChild.cloneNode(true);
+    const select=panel.querySelector("select"), form=panel.querySelector("form");
+    const quelle=form.querySelector("input"), liste=panel.querySelector("ul");
+    const volksfeld=panel.querySelector("[data-umgang-volk]");
+    panel.open=offeneBanner.has(id);
+    panel.addEventListener("toggle",()=>{
+      if(panel.open){offeneBanner.add(id);render();}
+      else offeneBanner.delete(id);
+    });
+
+    function speichern(aendern){
+      const c=findeCharakter(id);
+      if(!c)return;
+      const vorher=c.ausruestungsumgang;
+      c.ausruestungsumgang=aendern(vorher||{});
+      if(!speichereCharaktere())c.ausruestungsumgang=vorher;
+      render();
+      window.aktualisiereAlleAnsichten();
     }
-    volksfeld.onchange=()=>speichern(c,{...daten,volksmerkmalAus:!volksfeld.checked});
+
+    function render(){
+      const c=findeCharakter(id);
+      if(!c)return;
+      const daten=c.ausruestungsumgang||{};
+      volksfeld.checked=daten.volksmerkmalAus!==true;
+      volksfeld.closest("label").hidden=!voelkisch[c.volk];
+      const aktiv=aktiveUmgaenge(c);
+      const vorher=select.value;
+      select.replaceChildren(new Option("Waffe oder Gruppe wählen",""));
+      const bekannteNamen=new Map(PF_UMGANG_KATALOG.map(([,name])=>["w:"+waffenname(name),name]));
+      const oben=document.createElement("optgroup");
+      oben.label="Aktive Umgänge und Volksmerkmale";
+      liste.replaceChildren();
+      for(const [key,e] of aktiv){
+        const label=bekannteNamen.get(key)||e.label;
+        const text="● "+label+(e.quelle?" · "+e.quelle:"");
+        const li=document.createElement("li");li.textContent=text;
+        if(e.manuell){
+          const button=document.createElement("button");
+          button.type="button";button.textContent="Entfernen";
+          button.onclick=()=>speichern(d=>({...d,freigaben:(d.freigaben||[]).filter(v=>v.key!==e.manuell.key)}));
+          li.append(button);
+        }
+        liste.append(li);
+        const opt=new Option(text,"aktiv:"+key);
+        opt.dataset.aktiv="";opt.disabled=true;oben.append(opt);
+      }
+      if(oben.children.length)select.append(oben);
+      for(const [key,label] of Object.entries(gruppen)){
+        const block=document.createElement("optgroup");block.label=label;
+        function option(text,id,geuebt){
+          const opt=new Option((geuebt?"● ":"")+text,id);
+          if(geuebt)opt.dataset.aktiv="";
+          block.append(opt);
+        }
+        option("Ganze Gruppe: "+label,"g:"+key,aktiv.has("g:"+key));
+        const einzel=PF_UMGANG_KATALOG.filter(([, ,g])=>g===key).sort((a,b)=>a[1].localeCompare(b[1],"de"));
+        for(const [id,name] of einzel){
+          const schild=key==="schild"||key==="turm";
+          const ziel=(schild?"s:":"w:")+waffenname(name);
+          const probe={gegenstand:schild?{id,name,ruestungswerte:{Art:"Schilde"}}:{id,name,waffenwerte:{Umgang:label}}};
+          option(name,ziel,status(c,probe)?.text==="Geübt");
+        }
+        select.append(block);
+      }
+      if([...select.options].some(o=>!o.disabled&&o.value===vorher))select.value=vorher;
+    }
+
+    volksfeld.onchange=()=>speichern(d=>({...d,volksmerkmalAus:!volksfeld.checked}));
     form.onsubmit=event=>{
       event.preventDefault();
-      const option=auswahl.selectedOptions[0];
-      if(!option)return;
-      const eintrag={key:option.value,label:option.textContent,quelle:quelle.value.trim()};
+      const option=select.selectedOptions[0];
+      if(!option?.value||option.disabled)return;
+      const eintrag={key:option.value,label:option.textContent.replace(/^● /,"").replace(/^Ganze Gruppe: /,""),quelle:quelle.value.trim()};
       quelle.value="";
-      speichern(c,{...daten,freigaben:[...freigaben.filter(v=>v.key!==eintrag.key),eintrag]});
+      speichern(d=>({...d,freigaben:[...(d.freigaben||[]).filter(v=>v.key!==eintrag.key),eintrag]}));
     };
+    if(panel.open)render();
+    return panel;
   }
-  panel.addEventListener("toggle",()=>{if(panel.open)render();});
-  const zeige=zeigeSeite;
-  zeigeSeite=function(name){
-    zeige(name);
-    if(name==="charaktere")render();
-  };
-  window.PF_UMGANG={status,ruestungsMali,angriffsMali,render};
+
+  window.PF_UMGANG={status,ruestungsMali,angriffsMali,banner};
 })();

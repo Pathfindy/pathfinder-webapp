@@ -755,6 +755,8 @@
 
         attributeBereich.appendChild(attributeTabelle);
         klassenBereich.appendChild(attributeBereich);
+        const umgang=window.PF_UMGANG?.banner(charakter.id);
+        if(umgang)klassenBereich.append(umgang);
 
         const gabZeile = document.createElement("label");
         gabZeile.className = "charakter-gab-zeile";

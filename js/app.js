@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.34";
+const APP_VERSION="0.62.35";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -716,7 +716,6 @@ function setzeCharakterKampagne(id,name){
 }
 
 function aktualisiereAlleAnsichten(){
- window.PF_UMGANG?.render();
  if(typeof berechneWerte==="function") berechneWerte();
  if(typeof window.aktualisiereTrefferpunkteAnsicht==="function") window.aktualisiereTrefferpunkteAnsicht();
  if(typeof window.aktualisiereAngriffeAnsicht==="function") window.aktualisiereAngriffeAnsicht();
