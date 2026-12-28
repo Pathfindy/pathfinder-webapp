@@ -192,22 +192,30 @@
   function schutzgewandZiele(c) {
     return (c?.ausruestung || []).filter(e => e.id && schutzgewandRuestungsdaten(e));
   }
-  function schutzgewandBoni(effekt,c) {
+  function schutzgewandWirkung(effekt,c) {
     const id = effektOptionenFuerCharakter(effekt.id,c?.id).schutzgewandZiel;
-    const e = (c?.ausruestung || []).find(z => z.id === id);
+    if (!id) return null;
+    const treffer = (c?.ausruestung || []).filter(z => z.id === id);
+    const e = treffer.length === 1 ? treffer[0] : null;
     const daten = schutzgewandRuestungsdaten(e);
-    if (!daten) return [];
-    const zuwachs = effektStufenwert(effekt,c) - daten.verbesserung;
-    return zuwachs > 0 ? [{...daten.bonus,wert:daten.bonus.wert+zuwachs}] : [];
+    if (!daten) return null;
+    const zauberbonus = effektStufenwert(effekt,c);
+    return {e,...daten,zauberbonus,zuwachs:Math.max(0,zauberbonus-daten.verbesserung)};
   }
-  function effekteFuerCharakter(c) {
+  function effekteFuerCharakter(c,schutzgewand) {
     if(!c || !Array.isArray(c.ausruestung)) return [];
+    const wirkung = schutzgewand && schutzgewandWirkung(schutzgewand,c);
     const angelegteEffekte = c.ausruestung.filter(gueltigAngelegt).flatMap(e=>{
       const boni=boniFuerGegenstand(e.gegenstand);
+      const verzaubert=wirkung?.e===e && wirkung.zuwachs>0;
+      if (verzaubert) {
+        const bonus=boni.find(b=>b.ziel===wirkung.bonus.ziel && b.bonusart===wirkung.bonus.bonusart);
+        bonus.wert+=wirkung.zuwachs;
+      }
       if(!boni.length) return [];
       const waffe=istWaffe(e.gegenstand)||profilFuer(e.gegenstand)?.typ==='faeuste';
       const angriffZiele=waffe?[...new Set((e.angriffe||[]).filter(a=>/^A(?:[1-9]|1[0-2])$/.test(a)))]:[];
-      return [{id:'ausr:'+e.id, name:e.gegenstand.name, aktiv:true,
+      return [{id:'ausr:'+e.id, name:e.gegenstand.name+(verzaubert ? " · "+schutzgewand.name : ""), aktiv:true,
         pfAusrustung:true, angriffZuweisbar:waffe, angriffZiele, boni}];
     });
     // Nur tatsächlich ausgewählte und noch vorhandene Munition liefert einen Bonus.
@@ -232,5 +240,5 @@
     });
     return angelegteEffekte.concat(projekte);
   }
-  window.PF_AUSR=Object.freeze({profilFuer,konfiguriere,boniFuerGegenstand,effekteFuerCharakter,schutzgewandZiele,schutzgewandBoni});
+  window.PF_AUSR=Object.freeze({profilFuer,konfiguriere,boniFuerGegenstand,effekteFuerCharakter,schutzgewandZiele,schutzgewandWirkung});
 })();

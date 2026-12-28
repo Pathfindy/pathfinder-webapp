@@ -169,13 +169,12 @@ function sammleAktiveBoni(effektListe = []) {
       typeof window.PF_AUSR?.effekteFuerCharakter === 'function' &&
       typeof aktiverCharakter === 'function' &&
       (typeof charakterSpeicherBereit === 'undefined' || charakterSpeicherBereit)
-        ? window.PF_AUSR.effekteFuerCharakter(aktiverCharakter()) : [];
+        ? window.PF_AUSR.effekteFuerCharakter(aktiverCharakter(),effektListe.find(e=>e?.aktiv && window.pfIstSchutzgewand?.(e.id))) : [];
     const charakter=istGlobaleListe && typeof aktiverCharakter==="function" ? aktiverCharakter() : null;
     const rassenboni=charakter && typeof volksboni==="function" ? volksboni(charakter) : [];
     const alleEffekte = effektListe.flatMap(e => {
         if (window.pfIstSituationsZauber?.(e?.id)) return [];
-        if (!window.pfIstSchutzgewand?.(e?.id)) return [e];
-        return e.aktiv ? [{...e,boni:window.PF_AUSR?.schutzgewandBoni(e,aktiverCharakter()) || []}] : [];
+        return window.pfIstSchutzgewand?.(e?.id) ? [] : [e];
     }).concat(ausruestungsEffekte);
 
     return alleEffekte

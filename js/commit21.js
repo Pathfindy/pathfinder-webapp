@@ -352,7 +352,14 @@
       info.querySelectorAll(".effekt-boni-kurz, .effekt-meta-kurz")
         .forEach(element => element.remove());
 
-      const boni = bonusKurztext(effekt);
+      let boni;
+      if (window.pfIstSchutzgewand?.(effekt.id)) {
+        const wirkung = effekt.aktiv && window.PF_AUSR?.schutzgewandWirkung(effekt,aktiverCharakter());
+        boni = wirkung ? wirkung.e.gegenstand.name+" · Verbesserung +"+wirkung.zauberbonus+" · zusätzlich +"+wirkung.zuwachs+" "+wirkung.bonus.bonusart
+          : effekt.aktiv ? "Ziel fehlt oder ist abgelegt" : "";
+      } else {
+        boni = bonusKurztext(effekt);
+      }
       if (boni) {
         const bonusZeile = document.createElement("div");
         bonusZeile.className = "effekt-boni-kurz";

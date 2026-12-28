@@ -1736,10 +1736,14 @@
     if (schutzgewand) {
       ziel.append(new Option("Rüstung oder Schild auswählen", ""));
       const auswahl = window.PF_AUSR?.schutzgewandZiele(c) || [];
-      for (const e of auswahl) ziel.append(new Option(e.gegenstand.name,e.id));
+      for (const e of auswahl) {
+        const art = e.belegtePlaetze[0];
+        ziel.append(new Option(art+" · "+e.gegenstand.name,e.id));
+      }
       ziel.value = effektOptionenFuerCharakter(w.id,c.id).schutzgewandZiel || "";
       if (ziel.selectedIndex < 0) ziel.selectedIndex = 0;
       ziel.required = true;
+      ziel.addEventListener("change",()=>ziel.setCustomValidity(""));
       const l = document.createElement("label");
       l.append("Ziel ",ziel);
       form.append(l);
@@ -1777,6 +1781,11 @@
       const e=effekte.find(e=>e.id===w.id);
       if(!e) return;
       if(aktiv){
+        if (schutzgewand && !window.PF_AUSR?.schutzgewandZiele(c).some(e=>e.id===ziel.value)) {
+          ziel.setCustomValidity("Bitte wähle eine aktuell getragene Rüstung oder einen Schild.");
+          ziel.reportValidity();
+          return;
+        }
         setzeEffektStufeFuerCharakter(e.id,Number(feld.value),c.id);
         if (schutzgewand) {
           setzeEffektOptionenFuerCharakter(e.id,{schutzgewandZiel:ziel.value},c.id);

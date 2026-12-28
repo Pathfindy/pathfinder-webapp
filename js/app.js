@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.43";
+const APP_VERSION="0.62.44";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -2154,7 +2154,7 @@ function baueEffektliste(){
    // Commit 41.4: Sondereinstellungen direkt im Effektbanner anzeigen.
    rendereSonderoptionenFuerEffekt(effekt,info);
 
-   if(effekt.stufenlogik?.aktiv){
+   if(effekt.stufenlogik?.aktiv && !window.pfIstSchutzgewand?.(effekt.id)){
      const stufenBox=document.createElement("div");
      stufenBox.className="effekt-stufenbox";
      if(
