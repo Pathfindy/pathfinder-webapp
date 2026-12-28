@@ -19547,6 +19547,70 @@
     },
     {
       "id": "z934",
+      "wirkung": {
+        "id": "zauberwirkung-z934",
+        "name": "Mächtige Magische Waffe",
+        "kategorie": "Zauber",
+        "dauer": "1 Stunde/Stufe",
+        "angriffZuweisbar": true,
+        "stufenlogik": {
+          "aktiv": true,
+          "bezug": "zauberstufe",
+          "bereiche": [
+            {
+              "min": 4,
+              "max": 7,
+              "wert": 1
+            },
+            {
+              "min": 8,
+              "max": 11,
+              "wert": 2
+            },
+            {
+              "min": 12,
+              "max": 15,
+              "wert": 3
+            },
+            {
+              "min": 16,
+              "max": 19,
+              "wert": 4
+            },
+            {
+              "min": 20,
+              "max": 99,
+              "wert": 5
+            }
+          ]
+        },
+        "boni": [
+          {
+            "ziel": "Angriff Nah",
+            "bonusart": "Verbesserung",
+            "wert": 1,
+            "wertQuelle": "stufenwert"
+          },
+          {
+            "ziel": "Angriff Fern",
+            "bonusart": "Verbesserung",
+            "wert": 1,
+            "wertQuelle": "stufenwert"
+          },
+          {
+            "ziel": "Schaden Nah",
+            "bonusart": "Verbesserung",
+            "wert": 1,
+            "wertQuelle": "stufenwert"
+          },
+          {
+            "ziel": "Schaden Fern",
+            "bonusart": "Verbesserung",
+            "wert": 1,
+            "wertQuelle": "stufenwert"
+          }
+        ]
+      },
       "name": "Mächtige Magische Waffe",
       "quelle": "G304",
       "schule": "Vw Me",
@@ -20359,6 +20423,35 @@
     },
     {
       "id": "z976",
+      "wirkung": {
+        "id": "zauberwirkung-z976",
+        "name": "Magische Waffe",
+        "kategorie": "Zauber",
+        "dauer": "1 Min./Stufe",
+        "angriffZuweisbar": true,
+        "boni": [
+          {
+            "ziel": "Angriff Nah",
+            "bonusart": "Verbesserung",
+            "wert": 1
+          },
+          {
+            "ziel": "Angriff Fern",
+            "bonusart": "Verbesserung",
+            "wert": 1
+          },
+          {
+            "ziel": "Schaden Nah",
+            "bonusart": "Verbesserung",
+            "wert": 1
+          },
+          {
+            "ziel": "Schaden Fern",
+            "bonusart": "Verbesserung",
+            "wert": 1
+          }
+        ]
+      },
       "name": "Magische Waffe",
       "quelle": "G304",
       "schule": "Vw Me",
@@ -20814,6 +20907,19 @@
     },
     {
       "id": "z993",
+      "wirkung": {
+        "id": "zauberwirkung-z993",
+        "name": "Massen-Ausdauer des Ochsen",
+        "kategorie": "Zauber",
+        "dauer": "1 Min./Stufe",
+        "boni": [
+          {
+            "ziel": "Attribut KO",
+            "bonusart": "Verbesserung",
+            "wert": 4
+          }
+        ]
+      },
       "name": "Massen-Ausdauer des Ochsen",
       "quelle": "G247",
       "schule": "Vw",
@@ -20855,6 +20961,19 @@
     },
     {
       "id": "z994",
+      "wirkung": {
+        "id": "zauberwirkung-z994",
+        "name": "Massen-Bärenstärke",
+        "kategorie": "Zauber",
+        "dauer": "1 Min./Stufe",
+        "boni": [
+          {
+            "ziel": "Attribut ST",
+            "bonusart": "Verbesserung",
+            "wert": 4
+          }
+        ]
+      },
       "name": "Massen-Bärenstärke",
       "quelle": "G249",
       "schule": "Vw",
@@ -21303,6 +21422,19 @@
     },
     {
       "id": "z1010",
+      "wirkung": {
+        "id": "zauberwirkung-z1010",
+        "name": "Massen-Katzenhafte Anmut",
+        "kategorie": "Zauber",
+        "dauer": "1 Min./Stufe",
+        "boni": [
+          {
+            "ziel": "Attribut GE",
+            "bonusart": "Verbesserung",
+            "wert": 4
+          }
+        ]
+      },
       "name": "Massen-Katzenhafte Anmut",
       "quelle": "G292",
       "schule": "Vw Ho",
@@ -21708,6 +21840,19 @@
     },
     {
       "id": "z1026",
+      "wirkung": {
+        "id": "zauberwirkung-z1026",
+        "name": "Massen-Pracht des Adlers",
+        "kategorie": "Zauber",
+        "dauer": "1 Min./Stufe",
+        "boni": [
+          {
+            "ziel": "Attribut CH",
+            "bonusart": "Verbesserung",
+            "wert": 4
+          }
+        ]
+      },
       "name": "Massen-Pracht des Adlers",
       "quelle": "G316",
       "schule": "Vw",
@@ -21748,6 +21893,19 @@
     },
     {
       "id": "z1027",
+      "wirkung": {
+        "id": "zauberwirkung-z1027",
+        "name": "Massen-Schläue des Fuchses",
+        "kategorie": "Zauber",
+        "dauer": "1 Min./Stufe",
+        "boni": [
+          {
+            "ziel": "Attribut IN",
+            "bonusart": "Verbesserung",
+            "wert": 4
+          }
+        ]
+      },
       "name": "Massen-Schläue des Fuchses",
       "quelle": "G324",
       "schule": "Vw",
@@ -21915,6 +22073,19 @@
     },
     {
       "id": "z1034",
+      "wirkung": {
+        "id": "zauberwirkung-z1034",
+        "name": "Massen-Weisheit der Eule",
+        "kategorie": "Zauber",
+        "dauer": "1 Min./Stufe",
+        "boni": [
+          {
+            "ziel": "Attribut WE",
+            "bonusart": "Verbesserung",
+            "wert": 4
+          }
+        ]
+      },
       "name": "Massen-Weisheit der Eule",
       "quelle": "G362",
       "schule": "Vw",
@@ -24999,6 +25170,19 @@
     },
     {
       "id": "z1173",
+      "wirkung": {
+        "id": "zauberwirkung-z1173",
+        "name": "Pracht des Adlers",
+        "kategorie": "Zauber",
+        "dauer": "1 Min./Stufe",
+        "boni": [
+          {
+            "ziel": "Attribut CH",
+            "bonusart": "Verbesserung",
+            "wert": 4
+          }
+        ]
+      },
       "name": "Pracht des Adlers",
       "quelle": "G316",
       "schule": "Vw",
@@ -27509,6 +27693,34 @@
     },
     {
       "id": "z1284",
+      "wirkung": {
+        "id": "zauberwirkung-z1284",
+        "name": "Schild der Ordnung",
+        "kategorie": "Zauber",
+        "dauer": "1 Runde/Stufe",
+        "boni": [
+          {
+            "ziel": "Rüstungsklasse",
+            "bonusart": "Ablenkung",
+            "wert": 4
+          },
+          {
+            "ziel": "RW-Reflex",
+            "bonusart": "Resistenz",
+            "wert": 4
+          },
+          {
+            "ziel": "RW-Wille",
+            "bonusart": "Resistenz",
+            "wert": 4
+          },
+          {
+            "ziel": "RW-Zähigkeit",
+            "bonusart": "Resistenz",
+            "wert": 4
+          }
+        ]
+      },
       "name": "Schild der Ordnung",
       "quelle": "G322",
       "schule": "Il",
@@ -27813,6 +28025,19 @@
     },
     {
       "id": "z1298",
+      "wirkung": {
+        "id": "zauberwirkung-z1298",
+        "name": "Schläue des Fuchses",
+        "kategorie": "Zauber",
+        "dauer": "1 Min./Stufe",
+        "boni": [
+          {
+            "ziel": "Attribut IN",
+            "bonusart": "Verbesserung",
+            "wert": 4
+          }
+        ]
+      },
       "name": "Schläue des Fuchses",
       "quelle": "G323",
       "schule": "Vw",
@@ -29314,6 +29539,34 @@
     },
     {
       "id": "z1360",
+      "wirkung": {
+        "id": "zauberwirkung-z1360",
+        "name": "Schutzmantel des Chaos",
+        "kategorie": "Zauber",
+        "dauer": "1 Runde/Stufe",
+        "boni": [
+          {
+            "ziel": "Rüstungsklasse",
+            "bonusart": "Ablenkung",
+            "wert": 4
+          },
+          {
+            "ziel": "RW-Reflex",
+            "bonusart": "Resistenz",
+            "wert": 4
+          },
+          {
+            "ziel": "RW-Wille",
+            "bonusart": "Resistenz",
+            "wert": 4
+          },
+          {
+            "ziel": "RW-Zähigkeit",
+            "bonusart": "Resistenz",
+            "wert": 4
+          }
+        ]
+      },
       "name": "Schutzmantel des Chaos",
       "quelle": "G328",
       "schule": "Ba",
@@ -35557,6 +35810,34 @@
     },
     {
       "id": "z1626",
+      "wirkung": {
+        "id": "zauberwirkung-z1626",
+        "name": "Unheilige Aura",
+        "kategorie": "Zauber",
+        "dauer": "1 Runde/Stufe",
+        "boni": [
+          {
+            "ziel": "Rüstungsklasse",
+            "bonusart": "Ablenkung",
+            "wert": 4
+          },
+          {
+            "ziel": "RW-Reflex",
+            "bonusart": "Resistenz",
+            "wert": 4
+          },
+          {
+            "ziel": "RW-Wille",
+            "bonusart": "Resistenz",
+            "wert": 4
+          },
+          {
+            "ziel": "RW-Zähigkeit",
+            "bonusart": "Resistenz",
+            "wert": 4
+          }
+        ]
+      },
       "name": "Unheilige Aura",
       "quelle": "G348",
       "schule": "BA",
