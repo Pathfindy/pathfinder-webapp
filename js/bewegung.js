@@ -76,26 +76,41 @@
     const hast=hastAktiv && !langsamAktiv;
     const langsam=langsamAktiv && !hastAktiv;
     const tempoBoni=sammleAktiveBoni(effekte).filter(b=>b.ziel==="Landbewegung (m)");
-    const landBonus=bewerteBonusStapelung(tempoBoni).filter(b=>b.beruecksichtigt).reduce((sum,b)=>sum+b.wert,0)/1.5;
+    const bewertet=bewerteBonusStapelung(tempoBoni);
+    const landBonus=bewertet.filter(b=>b.beruecksichtigt).reduce((sum,b)=>sum+b.wert,0)/1.5;
     const verbesserterGrund=grund+landBonus;
     const ausgestattet=reduziert?Math.ceil(verbesserterGrund*2/3):verbesserterGrund;
     const felder=hast?Math.max(ausgestattet,tempoMitZauber(tempo,true,false)):tempoMitZauber(ausgestattet,false,langsam);
     zeigeBewegungsarten(charakter,hast,langsam);
     const rennen = Math.max(ruestungsklasse, belastung) >= 2 ? 3 : 4;
     const lastText = ["Leichte Last", "Mittlere Last", "Schwere Last", "Überlast"][belastung];
-    const hinweise = [
-      `Grundtempo ${entfernung(grund)}${charakter.volk ? " (" + charakter.volk + ")" : ""}`,
-      ["Ohne mittlere oder schwere Rüstung", "Mittelschwere Rüstung", "Schwere Rüstung"][ruestungsklasse],
-      lastText
-    ];
-    if (ruestungsklasse && !ruestungBremst) hinweise.push("Rüstungstraining "+training+" hebt die Temporeduktion durch Rüstung auf");
-    if (zwerg && Math.max(ruestungsklasse, belastung) > 0 && belastung < 3) hinweise.push("Zwergisches Grundtempo bleibt erhalten");
-    if (last?.unbekannt) hinweise.push("Traglast vorläufig, da Gewichte fehlen");
-    if (!last) hinweise.push("Traglast noch nicht verfügbar");
-    if (landBonus) hinweise.push(tempoBoni.filter(b=>b.effektName).map(b=>b.effektName).join(", "));
-    if (hast || langsam) hinweise.push(hast ? "Hast" : "Verlangsamen");
-    if (hastAktiv && langsamAktiv) hinweise.push("Hast und Verlangsamen gleichzeitig aktiv. Bitte Zaubereffekt prüfen.");
-    herkunft.textContent = hinweise.join(" · ");
+    const zeilen = ["Grundtempo"+(charakter.volk?" ("+charakter.volk+")":"")+": "+entfernung(grund)];
+    const meterMitVorzeichen = n => (n>=0?"+":"−")+format.format(Math.abs(n*1.5))+" m";
+    const hastBestimmtTempo=hast && felder>ausgestattet;
+    for(const bonus of bewertet){
+      const status=!bonus.beruecksichtigt?" · durch Stapelregel verdrängt":hastBestimmtTempo?" · durch Hast übertroffen":"";
+      zeilen.push((bonus.effektName || "Effekt")+": "+meterMitVorzeichen(bonus.wert/1.5)+" ("+bonus.bonusart+")"+status);
+    }
+    if(reduziert){
+      const grundDerReduktion=[ruestungBremst?(ruestungsklasse===2?"Schwere Rüstung":"Mittlere Rüstung"):"",belastung?lastText:""].filter(Boolean).join(" und ");
+      const basis=hastBestimmtTempo?grund:verbesserterGrund;
+      const reduziertAuf=hastBestimmtTempo?tempo:ausgestattet;
+      zeilen.push(grundDerReduktion+": "+meterMitVorzeichen(reduziertAuf-basis)+" → "+entfernung(reduziertAuf));
+    }
+    if(ruestungsklasse && !ruestungBremst)zeilen.push("Rüstungstraining "+training+": keine Temporeduktion durch Rüstung");
+    if(zwerg && (ruestungBremst || belastung>0) && belastung<3)zeilen.push("Zwergisches Grundtempo bleibt erhalten");
+    if(hast)zeilen.push("Hast: "+meterMitVorzeichen(hastBestimmtTempo?felder-tempo:0));
+    if(langsam)zeilen.push("Verlangsamen: halbiertes Tempo, auf ganze Felder abgerundet ("+meterMitVorzeichen(felder-ausgestattet)+")");
+    if(hastAktiv && langsamAktiv)zeilen.push("Hast und Verlangsamen gleichzeitig aktiv. Bitte Zaubereffekte prüfen.");
+    if(schwierig)zeilen.push("Schwieriges Gelände: je Schritt 2 Bewegungspunkte gerade oder 3 diagonal.");
+    if(last?.unbekannt)zeilen.push("Traglast vorläufig, da Gewichte fehlen.");
+    if(!last)zeilen.push("Traglast noch nicht verfügbar.");
+    zeilen.push(belastung===3?"Ergebnis: Überlast":"Aktuelles Bewegungstempo: "+entfernung(felder));
+    herkunft.replaceChildren(...zeilen.map(text=>{
+      const punkt=document.createElement("li");
+      punkt.textContent=text;
+      return punkt;
+    }));
 
     tabelle.replaceChildren();
     if (belastung === 3) {

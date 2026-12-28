@@ -100,7 +100,7 @@
     {id:"rk-koerperlos",label:"Berührung gegen Körperlose",modus:"koerperlos"}
   ];
 
-  function maxGeAusRuestung52(charakter){
+  function geGrenzeDerRuestung(charakter){
     const werte=(Array.isArray(charakter?.ausruestung)?charakter.ausruestung:[])
       .filter(e=>e?.angelegt===true&&e?.gegenstand&&
         (e.belegtePlaetze||[]).includes('Rüstung')&&
@@ -108,6 +108,10 @@
       .map(e=>String(e.gegenstand.ruestungswerte?.['Max. GE-Bonus']??'').trim())
       .filter(s=>/^[+]?\d+$/.test(s)).map(Number);
     return werte.length?Math.min(...werte):null;
+  }
+  function maxGeAusRuestung52(charakter){
+    const grenze=geGrenzeDerRuestung(charakter);
+    return grenze===null?null:grenze+ruestungstraining(charakter);
   }
   function maxGeRk47(charakter){
     if(!charakter)return null;
@@ -813,6 +817,17 @@
       ?"Auf dem falschen Fuß: positiver GE-Bonus und Ausweichen-Boni entfallen; ein GE-Malus bleibt bestehen."
       :`Max. GE-Bonus aus Rüstung, manueller Grenze und Belastung: ${max===null?"keine Begrenzung":`+${max}`}.`;
     inhalt.appendChild(geInfo);
+    const ruestungsgrenze=geGrenzeDerRuestung(charakter);
+    const training=ruestungstraining(charakter);
+    if(ruestungsgrenze!==null && training){
+      const bemerkung=document.createElement("p");
+      bemerkung.className="rk-detail-hinweis-47";
+      bemerkung.textContent="Rüstungsgrenze "+formatiereBonus(ruestungsgrenze)+" + Rüstungstraining "+formatiereBonus(training)+
+        " = "+formatiereBonus(ruestungsgrenze+training)+". GE-Modifikator des Charakters: "+formatiereBonus(attributMod26(charakter,"GE"))+".";
+      const last=window.pfTraglast?.(charakter)?.maxGe;
+      if(last!=null && last<ruestungsgrenze+training)bemerkung.append(" Die Belastung begrenzt den GE-Bonus auf "+formatiereBonus(last)+".");
+      inhalt.appendChild(bemerkung);
+    }
 
     const liste=document.createElement("div");
     liste.className="bonus-detail-liste";

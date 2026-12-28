@@ -1135,6 +1135,8 @@
             if(!ladungen.value.trim()||!Number.isInteger(wert)||wert<0||wert>maximum||!speichern(wert))ladungen.value=String(rest);
           };
           controls.append(ladungen,text("span","/ "+maximum+" Ladungen"));
+          const preis=e.gegenstand.preis_gm;
+          if(Number.isFinite(preis))controls.append(text("small",formatGm638(preis)+" GM je Edelstein · fester Preis"));
           for(const [name,kosten] of [["Strahl",1],["Lichtblitz",5]]){
             const taste=aktion(name+" (−"+kosten+")",()=>{if(rest>=kosten)speichern(rest-kosten);});
             taste.disabled=rest<kosten;controls.append(taste);
