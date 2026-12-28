@@ -188,7 +188,8 @@ function sammleAktiveBoni(effektListe = []) {
                     : []);
 
             const faenge=window.pfFaengeZiele?.(effekt,aktiverCharakter(),bisherigeZiele);
-            const angriffZiele=faenge?.ziele ?? bisherigeZiele;
+            const waffenZiele=window.pfWaffenZauberZiele?.(effekt,aktiverCharakter());
+            const angriffZiele=waffenZiele ?? faenge?.ziele ?? bisherigeZiele;
             return effekt.boni.map(bonus => {
                 const normalisiert = normalisiereBerechnungsBonus(bonus);
                 const dynamischerWert =
@@ -200,7 +201,7 @@ function sammleAktiveBoni(effektListe = []) {
                     effektId: effekt.id || null,
                     effektName: effekt.name || "",
                     angriffZuweisbar: !!effekt.angriffZuweisbar,
-                    angriffsModus: faenge ? "einer" : effektiverAngriffsModusBerechnung(effekt),
+                    angriffsModus: (faenge || waffenZiele) ? "einer" : effektiverAngriffsModusBerechnung(effekt),
                     angriffZiele,
                     angriffZiel: angriffZiele[0] || "-"
                 };

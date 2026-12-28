@@ -219,9 +219,9 @@
     },
     "boni": [
       {
-        "ziel": "RW-Zähigkeit",
+        "ziel": "Attribut KO",
         "bonusart": "Verbesserung",
-        "wert": 2,
+        "wert": 4,
         "wertQuelle": "fest",
         "attributQuelle": "CH",
         "klassenQuelle": "",
@@ -1648,6 +1648,36 @@
     return {ziele:alleAktiv?alle:auswahl.filter(z=>alle.includes(z)).slice(0,1),alle:alleAktiv};
   };
 
+  const waffenZauberIds = ["z976", "z934"];
+  function passendeWaffenZauberZiele(c) {
+    const angriffe = c?.kampfwerte?.angriffe || [];
+    const inventar = c?.ausruestung || [];
+    const istWaffe = e => e.angelegt &&
+      /^(Gewöhnliche|Magische) Waffe$/.test(e.gegenstand?.kategorie || "") &&
+      !window.PF_MUNITION?.typMunition(e.gegenstand);
+    const waffen = inventar.filter(e => e.id && istWaffe(e))
+      .map(e => ({ id: "waffe:" + e.id, name: e.gegenstand.name,
+        ziele: (e.angriffe || []).filter(z => /^A(?:[1-9]|1[0-2])$/.test(z) && angriffe[Number(z.slice(1))-1]) }))
+      .filter(e => e.ziele.length);
+    if (normalisiereKlassen(c?.klassen).some(k => k.name === "Mönch" && k.stufe > 0)) {
+      for (const [index, a] of angriffe.entries()) {
+        const ziel = "A" + (index + 1);
+        const zugeordnet = inventar.some(e => istWaffe(e) && (e.angriffe || []).includes(ziel));
+        if (a.id && a.art === "Nah" && !zugeordnet && /waffenlos|unbewaffnet/i.test(a.name || "")) {
+          waffen.push({ id: "angriff:" + a.id, name: a.name, ziele: [ziel] });
+        }
+      }
+    }
+    return waffen;
+  }
+  window.pfIstWaffenZauber = id => waffenZauberIds.some(zauberId =>
+    zauberwirkung(daten.zauber.find(z => z.id === zauberId))?.id === id);
+  window.pfWaffenZauberZiele = (effekt, c) => {
+    if (!window.pfIstWaffenZauber(effekt.id)) return null;
+    const id = effektOptionenFuerCharakter(effekt.id, c?.id).waffenZauberZiel;
+    return passendeWaffenZauberZiele(c).find(z => z.id === id)?.ziele || [];
+  };
+
   function wirkungDialog(z,zs,danach) {
     const w=zauberwirkung(z), c=ch();
     if(!c || !w) return;
@@ -1667,6 +1697,7 @@
     label.append("Zauberstufe ",feld);
     form.append(label);
     const art=faengeArt(z);
+    const waffenZauber=waffenZauberIds.includes(z.id);
     const ziel=document.createElement("select");
     if(art){
       ziel.append(new Option("Angriff auswählen",""));
@@ -1674,6 +1705,24 @@
       for(const a of passendeFaengeAngriffe(c)) ziel.append(new Option(a.ziel+" · "+a.name,a.ziel));
       ziel.required=true;
       const l=document.createElement("label");l.append("Ziel ",ziel);form.append(l);
+    }
+    if (waffenZauber) {
+      ziel.append(new Option("Waffe auswählen", ""));
+      const waffen = passendeWaffenZauberZiele(c);
+      for (const waffe of waffen) {
+        ziel.append(new Option(waffe.ziele.join(", ") + " · " + waffe.name, waffe.id));
+      }
+      ziel.value = effektOptionenFuerCharakter(w.id,c.id).waffenZauberZiel || "";
+      if (ziel.selectedIndex < 0) ziel.selectedIndex = 0;
+      ziel.required = true;
+      const l = document.createElement("label");
+      l.append("Ziel ", ziel);
+      form.append(l);
+      if (!waffen.length) {
+        const hinweis = document.createElement("p");
+        hinweis.textContent = "Lege eine Waffe an und ordne sie einem Angriff zu.";
+        form.append(hinweis);
+      }
     }
     const knopf=(name,fn)=>{const b=document.createElement("button");b.type="button";b.textContent=name;b.onclick=fn;form.append(b);return b};
     const save=knopf("Wirkung anwenden",null);save.type="submit";
@@ -1686,6 +1735,9 @@
       if(!e) return;
       if(aktiv){
         setzeEffektStufeFuerCharakter(e.id,Number(feld.value),c.id);
+        if (waffenZauber) {
+          setzeEffektOptionenFuerCharakter(e.id,{waffenZauberZiel:ziel.value},c.id);
+        }
         if(art){
           setzeEffektOptionenFuerCharakter(e.id,{faengeAlle:ziel.value==="alle",modus:ziel.value==="alle"?"alle":"einzeln",faengeAngriffId:c.kampfwerte?.angriffe?.[Number(ziel.value.slice(1))-1]?.id ?? null},c.id);
           setzeAngriffszieleFuerEffekt(e,ziel.value==="alle"?[]:[ziel.value],c.id);
@@ -1764,7 +1816,7 @@
       return wirkung ? {...z,wirkung} : z;
     })};
   }
-  async function load(){if(basisDaten)return;try{const r=await fetch("data/zauber.json?v=61.18");if(!r.ok)throw new Error();basisDaten=await r.json()}catch{basisDaten={zauber:[]}}kombiniereDaten();}
+  async function load(){if(basisDaten)return;try{const r=await fetch("data/zauber.json?v=62.39");if(!r.ok)throw new Error();basisDaten=await r.json()}catch{basisDaten={zauber:[]}}kombiniereDaten();}
   // Datenbank benutzt den historischen Klassenschlüssel „Kampfmagier“.
   // Anzeige und Charakterdaten verwenden „Kampfmagus“; keine Datenbankmutation.
   const ZAUBERKLASSEN_DATENBANK = Object.freeze({

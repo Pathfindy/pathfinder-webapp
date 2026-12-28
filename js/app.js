@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.38";
+const APP_VERSION="0.62.39";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -2227,7 +2227,7 @@ function baueEffektliste(){
    }
 
    const angriffsModus=effektAngriffsModus(effekt);
-   if(effekt.angriffZuweisbar && angriffsModus==="einer"){
+   if(effekt.angriffZuweisbar && angriffsModus==="einer" && !window.pfIstWaffenZauber?.(effekt.id)){
      const zuweisung=document.createElement("div");
      zuweisung.className="effekt-angriffsziel-30 effekt-angriffsziele-41";
 
