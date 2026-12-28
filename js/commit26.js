@@ -404,6 +404,11 @@
         zeile.append(titel, " · Gegen " + bedingung + ": zusätzlich " + ergebnis);
         return zeile;
       }));
+      if (rk && hinweise.length > 1) {
+        const regel = document.createElement("small");
+        regel.textContent = "Wenn mehrere dieser Hinweise zutreffen, gilt der höchste Zusatzbonus.";
+        banner.append(regel);
+      }
       banner.hidden = !hinweise.length;
     });
   }

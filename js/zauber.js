@@ -1607,6 +1607,15 @@
       .map(ziel=>({ziel,bonusart:"Malus",wert:-1}))
   };
 
+  for (const [id,art,wert] of [["z503","Glück",1],["z690","Moral",2],["pdf0038","Moral",4]]) {
+    bisherigeZauberwirkungen[id].boni.push({ziel:"Fertigkeitswürfe",bonusart:art,wert,wertQuelle:"fest"});
+  }
+  const goettlicheGunst = bisherigeZauberwirkungen.z633;
+  goettlicheGunst.stufenlogik.bereiche = [{min:1,max:5,wert:1},{min:6,max:8,wert:2},{min:9,max:99,wert:3}];
+  for (const b of [...goettlicheGunst.boni]) {
+    goettlicheGunst.boni.push({...b,ziel:b.ziel.replace("Angriff","Schaden")});
+  }
+
   function zauberwirkung(z) {
     return z && (Object.hasOwn(z,"wirkung") ? z.wirkung : bisherigeZauberwirkungen[z.id]);
   }
@@ -1678,7 +1687,7 @@
     return passendeWaffenZauberZiele(c).find(z => z.id === id)?.ziele || [];
   };
 
-  const situationsZauber = {"z1329":"böse Kreaturen","z1331":"chaotische Kreaturen","z1335":"gute Kreaturen","z1337":"rechtschaffene Kreaturen","z1580":"Todeszauber und magische Todeseffekte"};
+  const situationsZauber = {...{"z213":"böse Kreaturen","z238":"chaotische Kreaturen","z649":"gute Kreaturen","pdf0029":"rechtschaffene Kreaturen"},"z1329":"böse Kreaturen","z1331":"chaotische Kreaturen","z1335":"gute Kreaturen","z1337":"rechtschaffene Kreaturen","z1580":"Todeszauber und magische Todeseffekte"};
   function zauberHatEffektId(zauberId,effektId) {
     return !!effektId && zauberwirkung(daten.zauber.find(z => z.id === zauberId))?.id === effektId;
   }
@@ -1853,7 +1862,7 @@
       return wirkung ? {...z,wirkung} : z;
     })};
   }
-  async function load(){if(basisDaten)return;try{const r=await fetch("data/zauber.json?v=62.40");if(!r.ok)throw new Error();basisDaten=await r.json()}catch{basisDaten={zauber:[]}}kombiniereDaten();}
+  async function load(){if(basisDaten)return;try{const r=await fetch("data/zauber.json?v=62.42");if(!r.ok)throw new Error();basisDaten=await r.json()}catch{basisDaten={zauber:[]}}kombiniereDaten();}
   // Datenbank benutzt den historischen Klassenschlüssel „Kampfmagier“.
   // Anzeige und Charakterdaten verwenden „Kampfmagus“; keine Datenbankmutation.
   const ZAUBERKLASSEN_DATENBANK = Object.freeze({

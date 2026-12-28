@@ -85,17 +85,21 @@
     },0);
     const last=window.pfTraglast?.(c);
     const umgang=window.PF_UMGANG?.ruestungsMali(c)||[];
-    return {stufe,intMod,budget,unbekannt,klassencodes,ruestung,traglast:last?.malus??0,umgang};
+    const effektboni=sammleAktiveBoni(effekte).filter(b=>b.ziel.startsWith("Fertigkeitswürfe"));
+    return {stufe,intMod,budget,unbekannt,klassencodes,ruestung,traglast:last?.malus??0,umgang,effektboni};
   }
 
   function berechne(c,daten,p,[id,,attribut,ruestungsmalus,,basisId=id]){
     const rang=anzahl(daten.raenge[id]);
     const klasse=p.klassencodes.has(basisId) || (/^w\d+$/.test(basisId)&&p.klassencodes.has("w*")) || daten.eigeneKlassenfertigkeiten[id]===true;
     const umgang=!ruestungsmalus&&["ST","GE"].includes(attribut)?p.umgang.map(m=>[m.name,m.wert]):[];
+    const passendeBoni=p.effektboni.filter(b=>b.ziel==="Fertigkeitswürfe" || b.ziel==="Fertigkeitswürfe ("+attribut+")");
+    const effektTeile=bewerteBonusStapelung(passendeBoni).filter(b=>b.beruecksichtigt)
+      .map(b=>[b.effektName+" ("+b.bonusart+")",b.wert]);
     const teile=[
       ["Ränge",rang], [attribut+"-Modifikator",attributModifikator(c,attribut)],
       ["Klassenfertigkeit",klasse&&rang>0?3:0], ["Fertigkeitsfokus",daten.fokus[id]===true?(rang>=10?6:3):0], ["Volksmerkmal",volksboni[c.volk]?.[basisId]||0],
-      ["Rüstung oder Belastung",ruestungsmalus?Math.min(p.ruestung,p.traglast):0], ["Eigener Modifikator",kleineGanzzahl(daten.eigeneBoni[id])], ...umgang
+      ["Rüstung oder Belastung",ruestungsmalus?Math.min(p.ruestung,p.traglast):0], ["Eigener Modifikator",kleineGanzzahl(daten.eigeneBoni[id])], ...umgang, ...effektTeile
     ];
     return {rang,klasse,teile,gesamt:teile.reduce((sum,[,wert])=>sum+wert,0)};
   }

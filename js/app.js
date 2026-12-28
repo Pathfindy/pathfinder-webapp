@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.41";
+const APP_VERSION="0.62.42";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -2395,6 +2395,8 @@ const PF_BONUS_ZIELE=[
  "Attribut CH",
  "Angriff Nah",
  "Angriff Fern",
+ "Fertigkeitswürfe",
+ "Fertigkeitswürfe (ST)",
  "Konzentration",
  "ZR überwinden",
  "Zauberstufe (ZS)",
