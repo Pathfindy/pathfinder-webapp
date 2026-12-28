@@ -382,8 +382,9 @@
   function rendereZauberHinweise() {
     const bannerListe = document.querySelectorAll("[data-zauber-hinweis]");
     if (!bannerListe.length) return;
-    const aktiv = sammleAktiveBoni(effekte);
+    let aktiv;
     const differenz = (ziel,boni) => {
+      aktiv ??= sammleAktiveBoni(effekte);
       const vorhanden = aktiv.filter(b => b.ziel === ziel);
       const summe = liste => summeBewerteteBoni47(bewerteBonusStapelung(liste));
       return summe([...vorhanden,...boni]) - summe(vorhanden);

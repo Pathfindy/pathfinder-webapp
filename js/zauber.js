@@ -97,7 +97,7 @@
   function maxGrad(c,x){return Math.max(-1,Math.min(9,Math.floor(attrWert(c,x.attribut)-10)));}
   function klassenMaxGrad(k){const typ=KLASSEN_PROGRESSION[k.name],t=GRAD_START[typ]||{},st=Number(k.stufe||0);let max=-1;for(const [g,start] of Object.entries(t))if(st>=start)max=Math.max(max,Number(g));return max;}
   function autoGrade(k,x,c){const max=Math.min(klassenMaxGrad(k),maxGrad(c,x));return Array.from({length:Math.max(0,max+1)},(_,g)=>g).filter(g=>gradVorhanden(k,g)||bonusEintraege(k,x).some(e=>e.g===g));}
-  function effektiveGrade(k,x,c){if(x.gradeAuto){x.aktiveGrade=autoGrade(k,x,c)}return x.aktiveGrade.filter(g=>g<=Math.min(klassenMaxGrad(k),maxGrad(c,x)));}
+  function effektiveGrade(k,x,c){if(x.gradeAuto){x.aktiveGrade=autoGrade(k,x,c)}const max=Math.min(klassenMaxGrad(k),maxGrad(c,x));return x.aktiveGrade.filter(g=>g<=max);}
   function hoechsterGrad(k,x,c){const a=effektiveGrade(k,x,c);return a.length?Math.max(...a):-1;}
   function ids(x,g){const a=x.gelernt[g];return Array.isArray(a)?a:[]}
   function prep(x,g){const o=x.vorbereitet[g];return o&&typeof o==="object"?o:{}}
@@ -1679,8 +1679,7 @@
     }
     return waffen;
   }
-  window.pfIstWaffenZauber = id => waffenZauberIds.some(zauberId =>
-    zauberwirkung(daten.zauber.find(z => z.id === zauberId))?.id === id);
+  window.pfIstWaffenZauber = id => waffenEffektIds.has(id);
   window.pfWaffenZauberZiele = (effekt, c) => {
     if (!window.pfIstWaffenZauber(effekt.id)) return null;
     const id = effektOptionenFuerCharakter(effekt.id, c?.id).waffenZauberZiel;
@@ -1688,13 +1687,14 @@
   };
 
   const situationsZauber = {...{"z213":"böse Kreaturen","z238":"chaotische Kreaturen","z649":"gute Kreaturen","pdf0029":"rechtschaffene Kreaturen"},"z1329":"böse Kreaturen","z1331":"chaotische Kreaturen","z1335":"gute Kreaturen","z1337":"rechtschaffene Kreaturen","z1580":"Todeszauber und magische Todeseffekte"};
-  function zauberHatEffektId(zauberId,effektId) {
-    return !!effektId && zauberwirkung(daten.zauber.find(z => z.id === zauberId))?.id === effektId;
-  }
-  window.pfIstSituationsZauber = id => Object.keys(situationsZauber).some(z => zauberHatEffektId(z,id));
-  window.pfIstSchutzgewand = id => zauberHatEffektId("z982",id);
+  let zauberNachId = new Map();
+  let waffenEffektIds = new Set();
+  let situationsEffektIds = new Set();
+  let schutzgewandEffektId;
+  window.pfIstSituationsZauber = id => situationsEffektIds.has(id);
+  window.pfIstSchutzgewand = id => schutzgewandEffektId != null && id === schutzgewandEffektId;
   window.pfSituationsZauberHinweise = (liste,rk) => Object.entries(situationsZauber).flatMap(([id,bedingung]) => {
-    const w = zauberwirkung(daten.zauber.find(z => z.id === id));
+    const w = zauberwirkung(zauberNachId.get(id));
     const e = w && liste.find(e => e.id === w.id && e.aktiv);
     const boni = e?.boni?.filter(b => rk ? b.ziel === "Rüstungsklasse" : b.ziel.startsWith("RW-"))
       .map(b => {
@@ -1861,6 +1861,11 @@
       const wirkung=zauberwirkung(z);
       return wirkung ? {...z,wirkung} : z;
     })};
+    zauberNachId = new Map(daten.zauber.map(z => [z.id,z]));
+    const effektId = id => zauberwirkung(zauberNachId.get(id))?.id;
+    waffenEffektIds = new Set(waffenZauberIds.map(effektId).filter(Boolean));
+    situationsEffektIds = new Set(Object.keys(situationsZauber).map(effektId).filter(Boolean));
+    schutzgewandEffektId = effektId("z982");
   }
   async function load(){if(basisDaten)return;try{const r=await fetch("data/zauber.json?v=62.42");if(!r.ok)throw new Error();basisDaten=await r.json()}catch{basisDaten={zauber:[]}}kombiniereDaten();}
   // Datenbank benutzt den historischen Klassenschlüssel „Kampfmagier“.
@@ -2215,14 +2220,14 @@
   function komponentenText(t){const v=String(t||"").trim();if(!v)return "–";const a=[];if(/v/i.test(v))a.push("V");if(/g/.test(v))a.push("G");if(/m/i.test(v))a.push("M");if(/f/i.test(v))a.push("F");if(/[A-Z]G/.test(v)||v.includes("G"))a.push("GF");return [...new Set(a)].join(", ")||v}
   function reichweitenArt(t){const v=String(t||"").trim();if(!v)return "–";if(/berührung/i.test(v))return "Berührung";if(/^(du|persönlich)$/i.test(v))return "Persönlich";if(/∞|unbegrenzt/i.test(v))return "Unbegrenzt";if(/^7[,.]5m\+1[,.]5m\/2St$/i.test(v))return "Nah";if(/^30m\+3m\/St$/i.test(v))return "Mittel";if(/^120m\+12m\/St$/i.test(v))return "Weit";return "Fest/Sonder"}
   function reichweiteMitArt(z,x,defs){const art=reichweitenArt(z.reichweite);const wert=metaReichweiteText(z,x,defs);return art==="–"?wert:(art==="Berührung"||art==="Persönlich"||art==="Unbegrenzt")?art:`${art} (${wert})`}
-  function zrInfo(z,x){const raw=z.zauberresistenz;if(raw===true||/^(ja|j|yes)$/i.test(String(raw||"")))return `Ja · W20 ${fmt(Number(x.zs||0)+Number(effektBoni616()["Zauberstufe (ZS)"]||0)+Number(x.zrBonus||0)+Number(effektBoni616()["ZR überwinden"]||0))}`;if(raw===false||/^(nein|n|no)$/i.test(String(raw||"")))return "Nein";if(/siehe\s*text/i.test(String(raw||"")))return "siehe Text";return "–"}
-  function zauberHtml(z,k,x,g){
-    const c=ch(), erlernt=new Set(metaErlernt(c)), angewandt=metaAnwendung(c,z.id).filter(id=>erlernt.has(id)), defs=metaDefs(angewandt), effGrad=metaEffektiverGrad(g,defs), slotGrad=metaSlotGrad(g,defs), sg=10+effGrad+mod(c,x.attribut)+Number(x.sgBonus||0),source=quellenText(z),spontan=x.art==="spontan",gelernt=ids(x,g).includes(z.id),p=prepZauberAnzahl(x,z.id),maxGradVerf=hoechsterGrad(k,x,c),slotFrei=slotGrad<=maxGradVerf&&(spontan||prepSlotAnzahl(x,slotGrad)<slotMax(x,slotGrad));
+  function zrInfo(z,x,boni){const raw=z.zauberresistenz;if(raw===true||/^(ja|j|yes)$/i.test(String(raw||"")))return `Ja · W20 ${fmt(Number(x.zs||0)+Number(boni["Zauberstufe (ZS)"]||0)+Number(x.zrBonus||0)+Number(boni["ZR überwinden"]||0))}`;if(raw===false||/^(nein|n|no)$/i.test(String(raw||"")))return "Nein";if(/siehe\s*text/i.test(String(raw||"")))return "siehe Text";return "–"}
+  function zauberHtml(z,k,x,g,{c,boni,attributMod,maxGradVerf}){
+    const erlernt=new Set(metaErlernt(c)), angewandt=metaAnwendung(c,z.id).filter(id=>erlernt.has(id)), defs=metaDefs(angewandt), effGrad=metaEffektiverGrad(g,defs), slotGrad=metaSlotGrad(g,defs), sg=10+effGrad+attributMod+Number(x.sgBonus||0),source=quellenText(z),spontan=x.art==="spontan",gelernt=ids(x,g).includes(z.id),p=prepZauberAnzahl(x,z.id),slotFrei=slotGrad<=maxGradVerf&&(spontan||prepSlotAnzahl(x,slotGrad)<slotMax(x,slotGrad));
     const varianten=prepVariantenText(x,z.id);
     const control=spontan?`<div class="zauber-lerncheck-55"><input type="checkbox" data-lern="${esc(z.id)}" ${gelernt?"checked":""} aria-label="${gelernt?"Zauber deaktivieren":"Zauber aktivieren"}: ${esc(z.name)}" title="Nur über die Rune aktivieren oder deaktivieren"><span>gelernt / verfügbar</span></div>`:`<div class="zauber-prep-wrap-5510"><div class="zauber-prep-55"><button type="button" data-minus="${esc(z.id)}" ${p<=0?"disabled":""}>−</button><strong>${p}× vorbereitet</strong><button type="button" data-plus="${esc(z.id)}" ${!slotFrei?"disabled":""}>+</button></div>${varianten?`<small class="zauber-prep-varianten-5510">${esc(varianten)}</small>`:""}</div>`;
     const editierbar=!z.standard||adminAktiv(), lernbare=METAMAGIE.filter(m=>erlernt.has(m.id));
     const meta=lernbare.length?`<details class="zauber-meta-anwendung-558"><summary>Metamagie${defs.length?` · Slot Grad ${slotGrad}`:""}</summary><div class="zauber-meta-auswahl-558">${lernbare.map(m=>{const test=metaDefs([...new Set([...angewandt.filter(id=>id!==m.id),m.id])]),bedarf=metaSlotGrad(g,test),ok=bedarf<=maxGradVerf;return `<label class="${ok?"":"nicht-verfuegbar-5510"}"><input type="checkbox" data-meta-anwenden="${m.id}" data-zid="${esc(z.id)}" ${angewandt.includes(m.id)?"checked":""} ${!ok&&!angewandt.includes(m.id)?"disabled":""}><span>${esc(m.name)} <small>${m.quelle} · +${m.slot==="variabel"?"variabel":m.slot}${!ok?` · benötigt Grad ${bedarf}`:""}</small></span></label>`}).join("")}</div>${defs.length?`<div class="zauber-meta-ergebnis-558">Effektiver Zaubergrad: <strong>${effGrad}</strong> · benötigter Slot: <strong>Grad ${slotGrad}</strong>${slotGrad>maxGradVerf?` · <strong>nicht verfügbar</strong>`:spontan?` · Slotverbrauch manuell`:""}</div>`:""}</details>`:"";
-    return `<article class="zauber-eintrag-55" data-zauber-id="${esc(z.id)}"><div class="zauber-eintrag-kopf-55"><h4>${esc(z.name)}${z.name_en?` <span class="zauber-name-en-596">(${esc(z.name_en)})</span>`:""}${esc(metaNameZusatz(defs))}</h4><div class="zauber-eintrag-aktionen-554">${editierbar?`<button type="button" data-edit="${esc(z.id)}" title="Zauber bearbeiten" aria-label="Zauber bearbeiten"><img src="assets/runes/Bearbeiten.png" alt="" aria-hidden="true"></button>`:""}</div></div>${control}<details class="zauber-eintrag-details-615"><summary>Zauberdetails anzeigen</summary>${meta}<div class="zauber-meta-55 zauber-meta-werte-556">${source?`<span>Quelle: <strong class="zauber-detail-559">${esc(source)}</strong></span>`:''}<span>Zeitaufwand: <strong class="zauber-detail-559">${esc(zeitText(z.zeitaufwand))}</strong></span><span>Komponenten: <strong class="zauber-detail-559">${esc(komponentenText(z.komponenten))}</strong></span><span>Defensiv: <strong class="zauber-detail-559">W20 ${fmt(Number(x.zs||0)+Number(effektBoni616()["Zauberstufe (ZS)"]||0)+mod(c,x.attribut)+Number(x.konzBonus||0)+Number(effektBoni616()["Konzentration"]||0))} gegen SG ${15+2*effGrad}</strong></span><span>ZR: <strong class="zauber-detail-559">${esc(zrInfo(z,x))}</strong></span><span>Reichweite: <strong class="zauber-reichweite-55">${esc(reichweiteMitArt(z,x,defs))}</strong></span><span>Schule: <strong class="zauber-detail-559">${esc(z.schule||"-")}</strong></span><span>Wirkungsbereich: <strong class="zauber-detail-559">${esc(massangabenText(z.wirkungsbereich))}</strong></span><span>Ziel: <strong class="zauber-detail-559">${esc(massangabenText(z.ziel))}</strong></span><span>Dauer: <strong class="zauber-dauer-556">${esc(z.dauer?metaDauerText(z,x,defs):"-")}</strong></span><span>RW: <strong class="zauber-rw-556">${esc(z.rettungswurf?rwText(z.rettungswurf,sg):"-")}</strong></span></div>${defs.filter(m=>m.typ==="sonder"||m.typ==="komponenten"||m.typ==="zr").length?`<div class="zauber-meta-hinweise-558">${defs.filter(m=>m.typ==="sonder"||m.typ==="komponenten"||m.typ==="zr").map(m=>`<span><strong>${esc(m.name)}:</strong> ${esc(m.hinweis)}</span>`).join("")}</div>`:""}${z.beschreibung?`<div class="zauber-beschreibung-55">${esc(z.beschreibung)}</div>`:''}</details></article>`;
+    return `<article class="zauber-eintrag-55" data-zauber-id="${esc(z.id)}"><div class="zauber-eintrag-kopf-55"><h4>${esc(z.name)}${z.name_en?` <span class="zauber-name-en-596">(${esc(z.name_en)})</span>`:""}${esc(metaNameZusatz(defs))}</h4><div class="zauber-eintrag-aktionen-554">${editierbar?`<button type="button" data-edit="${esc(z.id)}" title="Zauber bearbeiten" aria-label="Zauber bearbeiten"><img src="assets/runes/Bearbeiten.png" alt="" aria-hidden="true"></button>`:""}</div></div>${control}<details class="zauber-eintrag-details-615"><summary>Zauberdetails anzeigen</summary>${meta}<div class="zauber-meta-55 zauber-meta-werte-556">${source?`<span>Quelle: <strong class="zauber-detail-559">${esc(source)}</strong></span>`:''}<span>Zeitaufwand: <strong class="zauber-detail-559">${esc(zeitText(z.zeitaufwand))}</strong></span><span>Komponenten: <strong class="zauber-detail-559">${esc(komponentenText(z.komponenten))}</strong></span><span>Defensiv: <strong class="zauber-detail-559">W20 ${fmt(Number(x.zs||0)+Number(boni["Zauberstufe (ZS)"]||0)+attributMod+Number(x.konzBonus||0)+Number(boni["Konzentration"]||0))} gegen SG ${15+2*effGrad}</strong></span><span>ZR: <strong class="zauber-detail-559">${esc(zrInfo(z,x,boni))}</strong></span><span>Reichweite: <strong class="zauber-reichweite-55">${esc(reichweiteMitArt(z,x,defs))}</strong></span><span>Schule: <strong class="zauber-detail-559">${esc(z.schule||"-")}</strong></span><span>Wirkungsbereich: <strong class="zauber-detail-559">${esc(massangabenText(z.wirkungsbereich))}</strong></span><span>Ziel: <strong class="zauber-detail-559">${esc(massangabenText(z.ziel))}</strong></span><span>Dauer: <strong class="zauber-dauer-556">${esc(z.dauer?metaDauerText(z,x,defs):"-")}</strong></span><span>RW: <strong class="zauber-rw-556">${esc(z.rettungswurf?rwText(z.rettungswurf,sg):"-")}</strong></span></div>${defs.filter(m=>m.typ==="sonder"||m.typ==="komponenten"||m.typ==="zr").length?`<div class="zauber-meta-hinweise-558">${defs.filter(m=>m.typ==="sonder"||m.typ==="komponenten"||m.typ==="zr").map(m=>`<span><strong>${esc(m.name)}:</strong> ${esc(m.hinweis)}</span>`).join("")}</div>`:""}${z.beschreibung?`<div class="zauber-beschreibung-55">${esc(z.beschreibung)}</div>`:''}</details></article>`;
   }
 
   function renderGradListen(k,x){
@@ -2248,10 +2253,10 @@
     const ziel=normal(name);
     return (daten.zauber||[]).find(z=>normal(z.name)===ziel)||null;
   }
-  function bonusKarte594(e,k,x,g){
+  function bonusKarte594(e,k,x,g,werte){
     const z=bonusDatenZauber(e.name),dom=e.art==="slots",selected=x.bonus.vorbereitet?.[g]===e.quelle;
     const card=document.createElement("div");card.className="zauber-bonus-karte-594";
-    if(z){card.innerHTML=zauberHtml(z,k,x,g);}
+    if(z){card.innerHTML=zauberHtml(z,k,x,g,werte);}
     else {card.innerHTML=`<article class="zauber-eintrag-55"><div class="zauber-eintrag-kopf-55"><h4>${esc(e.name)}</h4></div><p class="zauber-bonus-hinweis-592">Für diesen Zauber ist kein passender Datenbankeintrag vorhanden.</p></article>`;}
     const article=card.querySelector('article');article.classList.add("zauber-bonus-eintrag-594");
     const head=article.querySelector('.zauber-eintrag-kopf-55');
@@ -2269,19 +2274,21 @@
   }
   function renderGradInhalte(container,k,x){
     const q=suche.trim().toLocaleLowerCase('de');container.innerHTML='';
-    for(const g of effektiveGrade(k,x,ch()).filter(g=>gradVorhanden(k,g)||bonusEintraege(k,x).some(e=>e.g===g))){
+    const c=ch(), grade=effektiveGrade(k,x,c);
+    const werte={c,boni:effektBoni616(),attributMod:mod(c,x.attribut),maxGradVerf:grade.length?Math.max(...grade):-1};
+    for(const g of grade.filter(g=>gradVorhanden(k,g)||bonusEintraege(k,x).some(e=>e.g===g))){
       const all=(daten.zauber||[]).filter(z=>zauberGrad(z,k.name)===g).sort((a,b)=>a.name.localeCompare(b.name,'de')),known=ids(x,g),prepared=prep(x,g),only=!!x.nurGelernt[g];
       const extras=bonusEintraege(k,x).filter(e=>e.g===g&&Number(k.stufe||0)>=e.abStufe&&(!q||(e.name+' '+(bonusDatenZauber(e.name)?.name_en||'')).toLocaleLowerCase('de').includes(q))&&(!only||e.art!=="slots"||x.bonus.vorbereitet?.[g]===e.quelle));
       const bonusIds=new Set(extras.map(e=>bonusDatenZauber(e.name)?.id).filter(Boolean));
       let list=all.filter(z=>!bonusIds.has(z.id)).filter(z=>!q||(z.name+' '+(z.name_en||'')).toLocaleLowerCase('de').includes(q)).filter(z=>!only||(x.art==="spontan"?known.includes(z.id):prepZauberAnzahl(x,z.id)>0));
       const max=slotMax(x,g),used=x.art==="vorbereitet"?prepSlotAnzahl(x,g):verbraucht(x,g),frei=Math.max(0,max-used),details=document.createElement('details');details.className='zauber-gradgruppe-55';details.open=q?(list.length>0||extras.length>0):offeneGrade.has(g);
-      details.innerHTML=`<summary><span>Grad ${g}</span><span class="zauber-gradstatus-55"><label onclick="event.stopPropagation()">pro Tag <input data-slot="${g}" type="number" min="0" max="99" value="${max}"></label><strong>${frei} frei / verfügbar</strong><label onclick="event.stopPropagation()"><input data-only="${g}" type="checkbox" ${only?"checked":""}> ${x.art==="spontan"?"nur gelernte":"nur vorbereitete"}</label><span>${list.length+extras.length} Zauber</span></span></summary><div class="zauber-liste-55">${list.length?list.map(z=>zauberHtml(z,k,x,g)).join(''):'<p class="zauber-leer-55">Keine passenden Zauber gefunden.</p>'}</div>`;
+      details.innerHTML=`<summary><span>Grad ${g}</span><span class="zauber-gradstatus-55"><label onclick="event.stopPropagation()">pro Tag <input data-slot="${g}" type="number" min="0" max="99" value="${max}"></label><strong>${frei} frei / verfügbar</strong><label onclick="event.stopPropagation()"><input data-only="${g}" type="checkbox" ${only?"checked":""}> ${x.art==="spontan"?"nur gelernte":"nur vorbereitete"}</label><span>${list.length+extras.length} Zauber</span></span></summary><div class="zauber-liste-55">${list.length?list.map(z=>zauberHtml(z,k,x,g,werte)).join(''):'<p class="zauber-leer-55">Keine passenden Zauber gefunden.</p>'}</div>`;
       const extra=extras;
       if(extra.length){
         const target=details.querySelector('.zauber-liste-55');
         const empty=target.querySelector('.zauber-leer-55');if(empty)empty.remove();
         for(const e of [...extra].sort((a,b)=>a.art===b.art?a.name.localeCompare(b.name,"de"):(a.art==="slots"?-1:1))){
-          target.prepend(bonusKarte594(e,k,x,g));
+          target.prepend(bonusKarte594(e,k,x,g,werte));
         }
       }
       const dom=bonusEintraege(k,x).filter(e=>e.g===g&&e.art==="slots"&&Number(k.stufe||0)>=e.abStufe);
@@ -2298,10 +2305,10 @@
       details.querySelector('[data-slot]').onchange=e=>{x.slots[g]=Math.max(0,Math.trunc(Number(e.target.value)||0));x.verbraucht[g]=Math.min(verbraucht(x,g),x.slots[g]);offeneGrade.add(g);save();renderGradInhalte(container,k,x)};
       details.querySelector('[data-only]').onchange=e=>{x.nurGelernt[g]=e.target.checked;offeneGrade.add(g);save();renderGradInhalte(container,k,x)};
       details.querySelectorAll('[data-zauber-id]').forEach(el=>{
-      const z=daten.zauber.find(v=>String(v.id)===el.dataset.zauberId);
+      const z=zauberNachId.get(el.dataset.zauberId);
       if (!zauberwirkung(z)?.boni?.length) return;
       if (x.art==="spontan" ? !ids(x,g).includes(z.id) : !prepZauberAnzahl(x,z.id)) return;
-      const zs=Math.max(1,Number(x.zs||0)+Number(effektBoni616()["Zauberstufe (ZS)"]||0));
+      const zs=Math.max(1,Number(x.zs||0)+Number(werte.boni["Zauberstufe (ZS)"]||0));
       el.querySelector(".zauber-eintrag-aktionen-554")?.prepend(wirkungRune(z,zs,()=>renderGradInhalte(container,k,x)));
     });
       details.querySelectorAll('[data-lern]').forEach(el=>el.onchange=()=>{let a=ids(x,g).slice();a=el.checked?[...new Set([...a,el.dataset.lern])]:a.filter(id=>id!==el.dataset.lern);x.gelernt[g]=a;offeneGrade.add(g);save();renderGradInhalte(container,k,x)});
