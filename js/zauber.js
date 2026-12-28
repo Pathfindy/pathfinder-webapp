@@ -1687,9 +1687,12 @@
   window.pfSituationsZauberHinweise = (liste,rk) => Object.entries(situationsZauber).flatMap(([id,bedingung]) => {
     const w = zauberwirkung(daten.zauber.find(z => z.id === id));
     const e = w && liste.find(e => e.id === w.id && e.aktiv);
-    const boni = e?.boni?.filter(b => rk ? b.ziel === "Rüstungsklasse" : b.ziel.startsWith("RW-")) || [];
-    const b = boni[0];
-    return b ? [{name:e.name,text:"+"+b.wert+" "+b.bonusart+" gegen "+bedingung}] : [];
+    const boni = e?.boni?.filter(b => rk ? b.ziel === "Rüstungsklasse" : b.ziel.startsWith("RW-"))
+      .map(b => {
+        const bonus = normalisiereBerechnungsBonus(b);
+        return {...bonus,wert:dynamischerBonuswert(e,b,bonus)};
+      }) || [];
+    return boni.length ? [{name:e.name,bedingung,boni}] : [];
   });
 
   function wirkungDialog(z,zs,danach) {

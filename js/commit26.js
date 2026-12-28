@@ -380,13 +380,28 @@
     return banner;
   }
   function rendereZauberHinweise() {
-    document.querySelectorAll("[data-zauber-hinweis]").forEach(banner => {
-      const hinweise = window.pfSituationsZauberHinweise?.(effekte,banner.dataset.zauberHinweis === "rk") || [];
-      banner.replaceChildren(...hinweise.map(({name,text}) => {
+    const bannerListe = document.querySelectorAll("[data-zauber-hinweis]");
+    if (!bannerListe.length) return;
+    const aktiv = sammleAktiveBoni(effekte);
+    const differenz = (ziel,boni) => {
+      const vorhanden = aktiv.filter(b => b.ziel === ziel);
+      const summe = liste => summeBewerteteBoni47(bewerteBonusStapelung(liste));
+      return summe([...vorhanden,...boni]) - summe(vorhanden);
+    };
+    bannerListe.forEach(banner => {
+      const rk = banner.dataset.zauberHinweis === "rk";
+      const hinweise = window.pfSituationsZauberHinweise?.(effekte,rk) || [];
+      banner.replaceChildren(...hinweise.map(({name,bedingung,boni}) => {
+        const ziele = [...new Set(boni.map(b => b.ziel))];
+        const werte = ziele.map(ziel => differenz(ziel,boni.filter(b => b.ziel === ziel)));
+        const mitVorzeichen = n => (n >= 0 ? "+" : "") + n;
+        const ergebnis = rk || (ziele.length === 3 && werte.every(w => w === werte[0]))
+          ? mitVorzeichen(werte[0]) + (rk ? " RK" : " auf alle RW")
+          : ziele.map((ziel,i) => ziel.replace(/^RW-/,"") + " " + mitVorzeichen(werte[i])).join(", ");
         const zeile = document.createElement("div");
         const titel = document.createElement("strong");
         titel.textContent = name;
-        zeile.append(titel, " · " + text);
+        zeile.append(titel, " · Gegen " + bedingung + ": zusätzlich " + ergebnis);
         return zeile;
       }));
       banner.hidden = !hinweise.length;
