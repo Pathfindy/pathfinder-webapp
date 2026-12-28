@@ -172,7 +172,11 @@ function sammleAktiveBoni(effektListe = []) {
         ? window.PF_AUSR.effekteFuerCharakter(aktiverCharakter()) : [];
     const charakter=istGlobaleListe && typeof aktiverCharakter==="function" ? aktiverCharakter() : null;
     const rassenboni=charakter && typeof volksboni==="function" ? volksboni(charakter) : [];
-    const alleEffekte = effektListe.concat(ausruestungsEffekte);
+    const alleEffekte = effektListe.flatMap(e => {
+        if (window.pfIstSituationsZauber?.(e?.id)) return [];
+        if (!window.pfIstSchutzgewand?.(e?.id)) return [e];
+        return e.aktiv ? [{...e,boni:window.PF_AUSR?.schutzgewandBoni(e,aktiverCharakter()) || []}] : [];
+    }).concat(ausruestungsEffekte);
 
     return alleEffekte
         .filter(effekt => effekt && effekt.aktiv &&

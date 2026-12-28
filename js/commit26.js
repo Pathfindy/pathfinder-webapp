@@ -372,6 +372,27 @@
     banner.querySelector("[data-spiegeldelta='1']").disabled = anzahl >= 8;
   }
 
+  function zauberHinweisBanner(typ) {
+    const banner = document.createElement("section");
+    banner.className = "spiegelbilder-6204";
+    banner.dataset.zauberHinweis = typ;
+    banner.hidden = true;
+    return banner;
+  }
+  function rendereZauberHinweise() {
+    document.querySelectorAll("[data-zauber-hinweis]").forEach(banner => {
+      const hinweise = window.pfSituationsZauberHinweise?.(effekte,banner.dataset.zauberHinweis === "rk") || [];
+      banner.replaceChildren(...hinweise.map(({name,text}) => {
+        const zeile = document.createElement("div");
+        const titel = document.createElement("strong");
+        titel.textContent = name;
+        zeile.append(titel, " · " + text);
+        return zeile;
+      }));
+      banner.hidden = !hinweise.length;
+    });
+  }
+
   function erstelleSpiegelbilderBanner() {
     const banner = document.createElement("section");
     banner.id = "spiegelbilder6204";
@@ -529,6 +550,7 @@
           });
           gruppe.appendChild(rkRaster);
           gruppe.appendChild(erstelleSpiegelbilderBanner());
+          gruppe.appendChild(zauberHinweisBanner("rk"));
           gruppe.appendChild(maxGeZeile);
           bereich.appendChild(gruppe);
           return;
@@ -539,6 +561,7 @@
         const mittelTitel=gruppenname==="Kampfmanöver" ? "Manuelle Modi." : "Grundwert";
         kopf.innerHTML =
           `<span>Wert</span><span>${mittelTitel}</span><span>Gesamt</span>`;
+        if (gruppenname === "Rettungswürfe") gruppe.appendChild(zauberHinweisBanner("rw"));
         gruppe.appendChild(kopf);
 
         WERTE.filter(eintrag => eintrag.gruppe === gruppenname)
@@ -936,6 +959,7 @@
     });
 
     rendereSpiegelbilder(charakter);
+    rendereZauberHinweise();
     const automatischeWerte = automatischeKlassenkampfwerte(charakter);
     document.querySelectorAll(".grundwert-zeile-26")
       .forEach(zeile => {

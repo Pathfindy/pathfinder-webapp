@@ -1678,6 +1678,20 @@
     return passendeWaffenZauberZiele(c).find(z => z.id === id)?.ziele || [];
   };
 
+  const situationsZauber = {"z1329":"böse Kreaturen","z1331":"chaotische Kreaturen","z1335":"gute Kreaturen","z1337":"rechtschaffene Kreaturen","z1580":"Todeszauber und magische Todeseffekte"};
+  function zauberHatEffektId(zauberId,effektId) {
+    return !!effektId && zauberwirkung(daten.zauber.find(z => z.id === zauberId))?.id === effektId;
+  }
+  window.pfIstSituationsZauber = id => Object.keys(situationsZauber).some(z => zauberHatEffektId(z,id));
+  window.pfIstSchutzgewand = id => zauberHatEffektId("z982",id);
+  window.pfSituationsZauberHinweise = (liste,rk) => Object.entries(situationsZauber).flatMap(([id,bedingung]) => {
+    const w = zauberwirkung(daten.zauber.find(z => z.id === id));
+    const e = w && liste.find(e => e.id === w.id && e.aktiv);
+    const boni = e?.boni?.filter(b => rk ? b.ziel === "Rüstungsklasse" : b.ziel.startsWith("RW-")) || [];
+    const b = boni[0];
+    return b ? [{name:e.name,text:"+"+b.wert+" "+b.bonusart+" gegen "+bedingung}] : [];
+  });
+
   function wirkungDialog(z,zs,danach) {
     const w=zauberwirkung(z), c=ch();
     if(!c || !w) return;
@@ -1698,6 +1712,7 @@
     form.append(label);
     const art=faengeArt(z);
     const waffenZauber=waffenZauberIds.includes(z.id);
+    const schutzgewand=z.id==="z982";
     const ziel=document.createElement("select");
     if(art){
       ziel.append(new Option("Angriff auswählen",""));
@@ -1705,6 +1720,22 @@
       for(const a of passendeFaengeAngriffe(c)) ziel.append(new Option(a.ziel+" · "+a.name,a.ziel));
       ziel.required=true;
       const l=document.createElement("label");l.append("Ziel ",ziel);form.append(l);
+    }
+    if (schutzgewand) {
+      ziel.append(new Option("Rüstung oder Schild auswählen", ""));
+      const auswahl = window.PF_AUSR?.schutzgewandZiele(c) || [];
+      for (const e of auswahl) ziel.append(new Option(e.gegenstand.name,e.id));
+      ziel.value = effektOptionenFuerCharakter(w.id,c.id).schutzgewandZiel || "";
+      if (ziel.selectedIndex < 0) ziel.selectedIndex = 0;
+      ziel.required = true;
+      const l = document.createElement("label");
+      l.append("Ziel ",ziel);
+      form.append(l);
+      if (!auswahl.length) {
+        const hinweis = document.createElement("p");
+        hinweis.textContent = "Lege eine Rüstung oder einen Schild mit bekannten RK- und Verbesserungswerten an.";
+        form.append(hinweis);
+      }
     }
     if (waffenZauber) {
       ziel.append(new Option("Waffe auswählen", ""));
@@ -1735,6 +1766,9 @@
       if(!e) return;
       if(aktiv){
         setzeEffektStufeFuerCharakter(e.id,Number(feld.value),c.id);
+        if (schutzgewand) {
+          setzeEffektOptionenFuerCharakter(e.id,{schutzgewandZiel:ziel.value},c.id);
+        }
         if (waffenZauber) {
           setzeEffektOptionenFuerCharakter(e.id,{waffenZauberZiel:ziel.value},c.id);
         }
@@ -1816,7 +1850,7 @@
       return wirkung ? {...z,wirkung} : z;
     })};
   }
-  async function load(){if(basisDaten)return;try{const r=await fetch("data/zauber.json?v=62.39");if(!r.ok)throw new Error();basisDaten=await r.json()}catch{basisDaten={zauber:[]}}kombiniereDaten();}
+  async function load(){if(basisDaten)return;try{const r=await fetch("data/zauber.json?v=62.40");if(!r.ok)throw new Error();basisDaten=await r.json()}catch{basisDaten={zauber:[]}}kombiniereDaten();}
   // Datenbank benutzt den historischen Klassenschlüssel „Kampfmagier“.
   // Anzeige und Charakterdaten verwenden „Kampfmagus“; keine Datenbankmutation.
   const ZAUBERKLASSEN_DATENBANK = Object.freeze({

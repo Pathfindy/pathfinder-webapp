@@ -178,6 +178,28 @@
     const slot=x.ausruestungsplatz;
     return x.kategorie==='Wundersamer Gegenstand' && slot && plaetze.length===1 && plaetze[0]===slot;
   }
+  function schutzgewandRuestungsdaten(e) {
+    if (!gueltigAngelegt(e)) return null;
+    const g = e.gegenstand;
+    if (!istRuestung(g) && !istSchild(g)) return null;
+    const art = istSchild(g) ? "Schild" : "Rüstung";
+    const bonus = boniFuerGegenstand(g).find(b => b.ziel === "Rüstungsklasse" && b.bonusart === art);
+    const namensbonus = g.name?.match(/\+([1-5])(?:\b|$)/)?.[1];
+    const vorhanden = Number(g.verbesserungsbonus ?? namensbonus ?? (e.qualitaet ? e.verbesserungsbonus : undefined));
+    if (!bonus || (!Number.isFinite(vorhanden) && /^Magisch/.test(g.kategorie))) return null;
+    return {bonus,verbesserung:vorhanden || 0};
+  }
+  function schutzgewandZiele(c) {
+    return (c?.ausruestung || []).filter(e => e.id && schutzgewandRuestungsdaten(e));
+  }
+  function schutzgewandBoni(effekt,c) {
+    const id = effektOptionenFuerCharakter(effekt.id,c?.id).schutzgewandZiel;
+    const e = (c?.ausruestung || []).find(z => z.id === id);
+    const daten = schutzgewandRuestungsdaten(e);
+    if (!daten) return [];
+    const zuwachs = effektStufenwert(effekt,c) - daten.verbesserung;
+    return zuwachs > 0 ? [{...daten.bonus,wert:daten.bonus.wert+zuwachs}] : [];
+  }
   function effekteFuerCharakter(c) {
     if(!c || !Array.isArray(c.ausruestung)) return [];
     const angelegteEffekte = c.ausruestung.filter(gueltigAngelegt).flatMap(e=>{
@@ -210,5 +232,5 @@
     });
     return angelegteEffekte.concat(projekte);
   }
-  window.PF_AUSR=Object.freeze({profilFuer,konfiguriere,boniFuerGegenstand,effekteFuerCharakter});
+  window.PF_AUSR=Object.freeze({profilFuer,konfiguriere,boniFuerGegenstand,effekteFuerCharakter,schutzgewandZiele,schutzgewandBoni});
 })();
