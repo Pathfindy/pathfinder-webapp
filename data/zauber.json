@@ -20677,6 +20677,51 @@
     },
     {
       "id": "z982",
+      "wirkung": {
+        "id": "zauberwirkung-z982",
+        "name": "Magisches Schutzgewand",
+        "kategorie": "Zauber",
+        "dauer": "1 Stunde/Stufe",
+        "boni": [
+          {
+            "ziel": "Rüstungsklasse",
+            "bonusart": "Verbesserung",
+            "wert": 1,
+            "wertQuelle": "stufenwert"
+          }
+        ],
+        "stufenlogik": {
+          "aktiv": true,
+          "bezug": "zauberstufe",
+          "bereiche": [
+            {
+              "min": 4,
+              "max": 7,
+              "wert": 1
+            },
+            {
+              "min": 8,
+              "max": 11,
+              "wert": 2
+            },
+            {
+              "min": 12,
+              "max": 15,
+              "wert": 3
+            },
+            {
+              "min": 16,
+              "max": 19,
+              "wert": 4
+            },
+            {
+              "min": 20,
+              "max": 99,
+              "wert": 5
+            }
+          ]
+        }
+      },
       "name": "Magisches Schutzgewand",
       "quelle": "G304",
       "schule": "Vw",
@@ -28747,6 +28792,34 @@
     },
     {
       "id": "z1329",
+      "wirkung": {
+        "id": "zauberwirkung-z1329",
+        "name": "Schutz vor Bösem",
+        "kategorie": "Zauber",
+        "dauer": "1 Min./Stufe",
+        "boni": [
+          {
+            "ziel": "Rüstungsklasse",
+            "bonusart": "Ablenkung",
+            "wert": 2
+          },
+          {
+            "ziel": "RW-Reflex",
+            "bonusart": "Resistenz",
+            "wert": 2
+          },
+          {
+            "ziel": "RW-Wille",
+            "bonusart": "Resistenz",
+            "wert": 2
+          },
+          {
+            "ziel": "RW-Zähigkeit",
+            "bonusart": "Resistenz",
+            "wert": 2
+          }
+        ]
+      },
       "name": "Schutz vor Bösem",
       "quelle": "G325",
       "schule": "Ba",
@@ -28788,6 +28861,34 @@
     },
     {
       "id": "z1331",
+      "wirkung": {
+        "id": "zauberwirkung-z1331",
+        "name": "Schutz vor Chaos",
+        "kategorie": "Zauber",
+        "dauer": "1 Min./Stufe",
+        "boni": [
+          {
+            "ziel": "Rüstungsklasse",
+            "bonusart": "Ablenkung",
+            "wert": 2
+          },
+          {
+            "ziel": "RW-Reflex",
+            "bonusart": "Resistenz",
+            "wert": 2
+          },
+          {
+            "ziel": "RW-Wille",
+            "bonusart": "Resistenz",
+            "wert": 2
+          },
+          {
+            "ziel": "RW-Zähigkeit",
+            "bonusart": "Resistenz",
+            "wert": 2
+          }
+        ]
+      },
       "name": "Schutz vor Chaos",
       "quelle": "G325",
       "schule": "Ba",
@@ -28874,6 +28975,34 @@
     },
     {
       "id": "z1335",
+      "wirkung": {
+        "id": "zauberwirkung-z1335",
+        "name": "Schutz vor Gutem",
+        "kategorie": "Zauber",
+        "dauer": "1 Min./Stufe",
+        "boni": [
+          {
+            "ziel": "Rüstungsklasse",
+            "bonusart": "Ablenkung",
+            "wert": 2
+          },
+          {
+            "ziel": "RW-Reflex",
+            "bonusart": "Resistenz",
+            "wert": 2
+          },
+          {
+            "ziel": "RW-Wille",
+            "bonusart": "Resistenz",
+            "wert": 2
+          },
+          {
+            "ziel": "RW-Zähigkeit",
+            "bonusart": "Resistenz",
+            "wert": 2
+          }
+        ]
+      },
       "name": "Schutz vor Gutem",
       "quelle": "G325",
       "schule": "Ba",
@@ -28949,6 +29078,34 @@
     },
     {
       "id": "z1337",
+      "wirkung": {
+        "id": "zauberwirkung-z1337",
+        "name": "Schutz vor Ordnung",
+        "kategorie": "Zauber",
+        "dauer": "1 Min./Stufe",
+        "boni": [
+          {
+            "ziel": "Rüstungsklasse",
+            "bonusart": "Ablenkung",
+            "wert": 2
+          },
+          {
+            "ziel": "RW-Reflex",
+            "bonusart": "Resistenz",
+            "wert": 2
+          },
+          {
+            "ziel": "RW-Wille",
+            "bonusart": "Resistenz",
+            "wert": 2
+          },
+          {
+            "ziel": "RW-Zähigkeit",
+            "bonusart": "Resistenz",
+            "wert": 2
+          }
+        ]
+      },
       "name": "Schutz vor Ordnung",
       "quelle": "G326",
       "schule": "Ba",
@@ -34651,6 +34808,29 @@
     },
     {
       "id": "z1580",
+      "wirkung": {
+        "id": "zauberwirkung-z1580",
+        "name": "Todesschutz",
+        "kategorie": "Zauber",
+        "dauer": "1 Min./Stufe",
+        "boni": [
+          {
+            "ziel": "RW-Reflex",
+            "bonusart": "Moral",
+            "wert": 4
+          },
+          {
+            "ziel": "RW-Wille",
+            "bonusart": "Moral",
+            "wert": 4
+          },
+          {
+            "ziel": "RW-Zähigkeit",
+            "bonusart": "Moral",
+            "wert": 4
+          }
+        ]
+      },
       "name": "Todesschutz",
       "quelle": "G344",
       "schule": "Ne",
