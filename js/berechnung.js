@@ -312,6 +312,8 @@ function sammleBoniFuerAngriff(effektListe = [], angriffsIndex = 0) {
         // Ein zuweisbarer Effekt im Einzelmodus wirkt nur auf explizit gewählte Ziele.
         return ziele.includes(angriffsZiel);
     });
+    const silbermalus=window.pfSilberwaffenSchadensmalus?.(aktiverCharakter(),angriffsIndex);
+    if(silbermalus)boni.push(silbermalus);
     if(typeof window.pfVerderbenBoni==="function") {
         boni.push(...window.pfVerderbenBoni(aktiverCharakter(),angriffsIndex));
     }

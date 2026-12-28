@@ -135,7 +135,7 @@
   function katalogAufbauen(eintraege = migriereEigeneVorlagen()) {
     const liste = new Map(katalogBasis.gegenstaende.map(x=>[x.id,korrigiereName(x)]));
     for (const [id,x] of eintraege) liste.set(id,korrigiereName(x));
-    gegenstaende = [...liste.values()].map(sondergegenstandKatalog);
+    gegenstaende = [...liste.values()].filter(x=>x.id!=="ark29-0490").map(sondergegenstandKatalog);
     eigenschaftenAusDaten = gegenstaende.flatMap(x=>x.magischeKonfiguration62?[x.magischeKonfiguration62]:[]);
     inventarDaten = new Map([...(katalogBasis.archivierte_gegenstaende || []),...gegenstaende].map(x=>[x.id,x]));
   }
@@ -241,7 +241,7 @@
     const bonusZeile=(b={})=>{
       const row=document.createElement('div');row.className='ausr-eigen-bonus';
       const select=(label,opts,val)=>{const l=text('label',label,'ausr-eigen-feld');const i=document.createElement('select');i.append(...erzeugeOptionen(opts,val));if(val!=null&&!opts.some(v=>String(v)===String(val))){const o=text('option',String(val));o.value=String(val);i.append(o);i.value=String(val);}l.append(i);row.append(l);return i;};
-      const ziel=select('Ziel',PF_BONUS_ZIELE,b.ziel),art=select('Bonusart',window.PF_EFFEKT_BONUSARTEN||PF_BONUSARTEN,b.bonusart?normalisiereBonusart(b.bonusart):undefined);
+      const ziel=select('Ziel',bonusZiele(),b.ziel),art=select('Bonusart',window.PF_EFFEKT_BONUSARTEN||PF_BONUSARTEN,b.bonusart?normalisiereBonusart(b.bonusart):undefined);
       const quelle=select('Wertquelle',['fest','attributmod','klassenstufe'],b.wertQuelle||'fest');
       ['Fest','Attribut-Mod.','Klassenstufe'].forEach((v,i)=>quelle.options[i].textContent=v);
       const wert=select('Wert',PF_BONUSWERTE,b.wert??1);
@@ -1079,7 +1079,7 @@
     if(last.eselsgeschirr) summen.append(text('span','Eselsgeschirr: +8 ST für die Traglast'));
     if(last.stufe===1 || last.stufe===2) {
       const ruestungsmalus=(c.ausruestung||[]).filter(e=>e?.angelegt && e.gegenstand?.ruestungswerte)
-        .reduce((sum,e)=>sum+Math.min(0,zahl(e.gegenstand.ruestungswerte.Rüstungsmalus) || 0),0);
+        .reduce((sum,e)=>sum+effektiverRuestungsmalus(c,e),0);
       const malus=Math.min(last.malus,ruestungsmalus);
       summen.append(text('span',`Belastung: max. GE +${last.maxGe} auf RK · Fertigkeitsmalus ${malus}${c.volk==="Zwerg"?"":" · reduzierte Bewegung"}`));
     } else if(last.stufe===3) {
@@ -1121,7 +1121,25 @@
         }
         zeile.append(gegenstandTaste);
         const controls = document.createElement('div'); controls.className = 'ausr-inv-controls';
-        if(e.gegenstand.dynamischerZauberstab48){
+        if(e.gegenstand.id==="ak-0192"){
+          const maximum=50*Math.max(1,e.anzahl);
+          const rest=Math.min(maximum,Math.max(0,Number(e.gegenstand.hellscheinLadungen ?? maximum)||0));
+          const ladungen=document.createElement("input");
+          ladungen.type="number";ladungen.min="0";ladungen.max=String(maximum);ladungen.step="1";
+          ladungen.value=String(rest);ladungen.className="ausr-ladungen48";
+          ladungen.setAttribute("aria-label","Verbleibende Ladungen des Edelsteins");
+          const speichern=wert=>inventarAendern(c.id,l=>l.map(v=>v.id===e.id
+            ? {...v,gegenstand:{...v.gegenstand,hellscheinLadungen:wert}} : v));
+          ladungen.onchange=()=>{
+            const wert=Number(ladungen.value);
+            if(!ladungen.value.trim()||!Number.isInteger(wert)||wert<0||wert>maximum||!speichern(wert))ladungen.value=String(rest);
+          };
+          controls.append(ladungen,text("span","/ "+maximum+" Ladungen"));
+          for(const [name,kosten] of [["Strahl",1],["Lichtblitz",5]]){
+            const taste=aktion(name+" (−"+kosten+")",()=>{if(rest>=kosten)speichern(rest-kosten);});
+            taste.disabled=rest<kosten;controls.append(taste);
+          }
+        }else if(e.gegenstand.dynamischerZauberstab48){
           const api=window.PF_ZG48;
           const anzahl=Number(e.gegenstand.dynamischerZauberstab48.ladungen);
           const ladungen=document.createElement('input');ladungen.type='number';ladungen.min='0';ladungen.max='50';ladungen.step='1';
@@ -1643,11 +1661,12 @@
     let kosten=x.preis_gm+(mw?(w?(istDoppelwaffe(x)?600:300):150):0)+(w?2000:1000)*gesamtbonus*gesamtbonus+eigenschaftenAuswahl.reduce((sum,e)=>sum+(e.festpreis||0),0), malus=mw?1:0, hinweise=[];
     if(m==='Adamant'){kosten+=(w?3000:/^Leichte/.test(art)?5000:/^Mittelschwere/.test(art)?10000:15000)-(w?300:150);const sr=/^Leichte/.test(art)?1:/^Mittelschwere/.test(art)?2:3;if(!w&&!schild)r.SR=sr+'/–';hinweise.push(w?'Ignoriert Härte unter 20 beim Angriff auf Gegenstände.':'SR '+sr+'/–');}
     if(m==='Kaltes Eisen'){kosten+=x.preis_gm+(n?2000:0);hinweise.push('Kaltes Eisen zur Überwindung von SR.');}
-    if(m==='Alchemistensilber'){kosten+=/leicht/i.test(x.waffenwerte?.Art)?20:/zweihand/i.test(x.waffenwerte?.Art)?180:90;hinweise.push('Bei Hieb- oder Stichschaden −1 Schaden (mindestens 1).');}
+    if(m==='Alchemistensilber'){kosten+=/leicht/i.test(x.waffenwerte?.Art)?20:/zweihand/i.test(norm(x.waffenwerte?.Art))?180:90;hinweise.push('Gilt als Silber zur Überwindung von SR. Bei Hieb- oder Stichschaden −1 Schaden (mindestens 1).');}
     if(m==='Mithral'){kosten+=(w?500*gewicht:schild?1000:/^Leichte/.test(art)?1000:/^Mittelschwere/.test(art)?4000:9000)-(w?300:150);malus=3;hinweise.push(w?'Gilt als Silber zur Überwindung von SR.':'Rüstung gilt für Bewegung als eine Kategorie leichter; Umgang unverändert.');if(!w){if(zahl(r['Max. GE-Bonus'])!==null)r['Max. GE-Bonus']=plus(zahl(r['Max. GE-Bonus'])+2);if(zahl(r.Zauberpatzerchance)!==null)r.Zauberpatzerchance=Math.max(0,zahl(r.Zauberpatzerchance)-10)+' %';}}
     if(m==='Schwarzholz'){kosten+=10*gewicht;if(schild)malus=2;}
     const eigText=eigenschaftenAuswahl.map(e=>e.name).join(', ');
     const g={...x,name:(m==='Standardmaterial'?'':m+' – ')+x.name+(n?' +'+n:mw?' (Meisterarbeit)':'')+(eigText?', '+eigText:''),preis_gm:kosten,preis_original:format(kosten)+' GM',kategorie:n?(w?'Magische Waffe':schild?'Magischer Schild':'Magische Rüstung'):x.kategorie,magischeEigenschaften:eigenschaftenAuswahl.map(e=>({id:e.id,name:e.name,bonus:e.bonus||0,festpreis:e.festpreis||0,hinweis:e.hinweis,seite:e.seite||null})),effektiverBonus:gesamtbonus};
+    if(m==='Alchemistensilber')g.material=m;
     if(['Mithral','Schwarzholz'].includes(m)&&gewicht!==null){
       g.einzelgewicht_pfd=gewicht/2;
       g.gewicht=format(gewicht/2)+' Pfd.';
@@ -1688,7 +1707,7 @@
       row.append(select);el.append(row);return [row,select];
     };
     const [,q]=feld('Qualität:',[['Normal','Normal'],['Meisterarbeit','Meisterarbeit'],['Magisch','Magisch']]);
-    const [,mat]=feld('Material:',[['Standardmaterial','Standardmaterial'],['Kaltes Eisen','Kaltes Eisen'],['Alchemistensilber','Alchemistensilber'],['Adamant','Adamant']]);
+    const [,mat]=feld('Material:',[['Standardmaterial','Standardmaterial'],['Kaltes Eisen','Kaltes Eisen'],['Silber (alchemistisch)','Alchemistensilber'],['Adamant','Adamant']]);
     const [bonusRow,n]=feld('Verbesserungsbonus:',[1,2,3,4,5].map(v=>['+'+v,String(v)]));
     const special=document.createElement('fieldset');special.className='ausr-eigenschaften';
     special.append(text('legend','Besondere Eigenschaften'));
@@ -1807,7 +1826,7 @@
     const q=document.createElement('select'), bonus=document.createElement('select'), mat=document.createElement('select');
     for(const v of istDoppelwaffe(x)?['Normal','Meisterarbeit']:['Normal','Meisterarbeit','Magisch'])q.append(new Option(v,v));
     for(let i=1;i<=5;i++)bonus.append(new Option('+'+i,String(i)));
-    for(const v of materialien(x))mat.append(new Option(v,v));
+    for(const v of materialien(x))mat.append(new Option(v==="Alchemistensilber"?"Silber (alchemistisch)":v,v));
     if(vorlage60 && [...mat.options].some(o=>o.value===vorlage60.material)){
       mat.value=vorlage60.material;
       q.value='Meisterarbeit';

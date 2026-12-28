@@ -65,7 +65,9 @@
     const last = window.pfTraglast?.(charakter);
     const belastung = last?.stufe ?? 0;
     const zwerg = charakter.volk === "Zwerg";
-    const reduziert = Math.max(ruestungsklasse, belastung) > 0 && !zwerg;
+    const training = ruestungstraining(charakter);
+    const ruestungBremst = ruestungsklasse > Math.min(2,training);
+    const reduziert = (ruestungBremst || belastung > 0) && !zwerg;
     const tempo = reduziert ? {4: 3, 6: 4}[grund] ?? grund : grund;
     const status=ladeStatus();
     const aktiveZauber=window.pfAktiveTempozauber?.(status);
@@ -73,7 +75,11 @@
     const langsamAktiv=aktiveZauber?.langsam || !!status.Verlangsamen;
     const hast=hastAktiv && !langsamAktiv;
     const langsam=langsamAktiv && !hastAktiv;
-    const felder=tempoMitZauber(tempo,hast,langsam);
+    const tempoBoni=sammleAktiveBoni(effekte).filter(b=>b.ziel==="Landbewegung (m)");
+    const landBonus=bewerteBonusStapelung(tempoBoni).filter(b=>b.beruecksichtigt).reduce((sum,b)=>sum+b.wert,0)/1.5;
+    const verbesserterGrund=grund+landBonus;
+    const ausgestattet=reduziert?Math.ceil(verbesserterGrund*2/3):verbesserterGrund;
+    const felder=hast?Math.max(ausgestattet,tempoMitZauber(tempo,true,false)):tempoMitZauber(ausgestattet,false,langsam);
     zeigeBewegungsarten(charakter,hast,langsam);
     const rennen = Math.max(ruestungsklasse, belastung) >= 2 ? 3 : 4;
     const lastText = ["Leichte Last", "Mittlere Last", "Schwere Last", "Überlast"][belastung];
@@ -82,9 +88,11 @@
       ["Ohne mittlere oder schwere Rüstung", "Mittelschwere Rüstung", "Schwere Rüstung"][ruestungsklasse],
       lastText
     ];
+    if (ruestungsklasse && !ruestungBremst) hinweise.push("Rüstungstraining "+training+" hebt die Temporeduktion durch Rüstung auf");
     if (zwerg && Math.max(ruestungsklasse, belastung) > 0 && belastung < 3) hinweise.push("Zwergisches Grundtempo bleibt erhalten");
     if (last?.unbekannt) hinweise.push("Traglast vorläufig, da Gewichte fehlen");
     if (!last) hinweise.push("Traglast noch nicht verfügbar");
+    if (landBonus) hinweise.push(tempoBoni.filter(b=>b.effektName).map(b=>b.effektName).join(", "));
     if (hast || langsam) hinweise.push(hast ? "Hast" : "Verlangsamen");
     if (hastAktiv && langsamAktiv) hinweise.push("Hast und Verlangsamen gleichzeitig aktiv. Bitte Zaubereffekt prüfen.");
     herkunft.textContent = hinweise.join(" · ");

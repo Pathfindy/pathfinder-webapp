@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.44";
+const APP_VERSION="0.62.46";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -530,6 +530,17 @@ function charakterKlassenstufe(charakter,klasse){
  return normalisiereKlassen(charakter.klassen)
    .filter(eintrag=>eintrag.name.toLocaleLowerCase("de")===name)
    .reduce((summe,eintrag)=>summe+Number(eintrag.stufe||0),0);
+}
+
+const RUESTUNGSTRAINING_ID="klassenmerkmal-kaempfer-ruestungstraining";
+function ruestungstraining(charakter){
+ const stufe=charakterKlassenstufe(charakter,"Kämpfer");
+ return stufe<3?0:Math.min(4,1+Math.floor((stufe-3)/4));
+}
+function effektiverRuestungsmalus(charakter,eintrag){
+ const wert=Number(String(eintrag?.gegenstand?.ruestungswerte?.Rüstungsmalus??"").replace("−","-"))||0;
+ const ruestung=(eintrag?.belegtePlaetze||[]).includes("Rüstung") && /^(Gewöhnliche|Magische) Rüstung$/.test(eintrag?.gegenstand?.kategorie||"");
+ return Math.min(0,wert+(ruestung?ruestungstraining(charakter):0));
 }
 
 function setzeCharakterKlassen(id,klassen){
@@ -2063,12 +2074,14 @@ function baueEffektliste(){
  liste.innerHTML="";
  effekte.sort((a,b)=>a.name.localeCompare(b.name,"de"));
 
+ const training=ruestungstraining(aktiverCharakter());
  const gefilterteEffekte=effekte.filter(effekt=>{
+   if(effekt.id===RUESTUNGSTRAINING_ID && !training)return false;
    if(istAutomatischesAltesVolksmerkmal(effekt,aktiverCharakter()))return false;
    if(effekt.sonderlogik==="kampfmagus-waffenverstaerkung"){
      const v=kampfmagusVorratFuerEffekt();status[effekt.name]=!!v?.a?.aktiv;
    }
-   effekt.aktiv=istCharakterwerteEffekt(effekt)?true:!!status[effekt.name];
+   effekt.aktiv=effekt.id===RUESTUNGSTRAINING_ID || istCharakterwerteEffekt(effekt) || !!status[effekt.name];
    if(istCharakterwerteEffekt(effekt)) status[effekt.name]=true;
 
    const passtZurSuche=!suchtext ||
@@ -2098,11 +2111,11 @@ function baueEffektliste(){
 
    const cb=document.createElement("input");
    cb.type="checkbox";
-   const immerAktiv=istCharakterwerteEffekt(effekt);
+   const immerAktiv=istCharakterwerteEffekt(effekt) || effekt.id===RUESTUNGSTRAINING_ID;
    cb.checked=immerAktiv?true:effekt.aktiv;
    cb.disabled=immerAktiv;
    if(immerAktiv){
-     cb.title="Effekte der Kategorie Charakterwerte sind immer aktiv.";
+     cb.title=effekt.id===RUESTUNGSTRAINING_ID?"Automatisches Klassenmerkmal":"Effekte der Kategorie Charakterwerte sind immer aktiv.";
    }
    cb.addEventListener("change",()=>{
       if(immerAktiv){
@@ -2137,6 +2150,11 @@ function baueEffektliste(){
      zeile.className=klasse;
      zeile.textContent=text;
      info.append(zeile);
+   }
+   if(effekt.id===RUESTUNGSTRAINING_ID){
+     const details=document.createElement("small");
+     details.textContent="Rüstungstraining "+training+" · Rüstungsmalus um "+training+" gesenkt · Max. GE +"+training+" · Normales Tempo in "+(training>=2?"mittlerer und schwerer":"mittlerer")+" Rüstung";
+     info.append(details);
    }
    if(effekt.kategorie==="Zauber" && effekt.aktiv){
      const zs=effektStufeFuerCharakter(effekt.id);
@@ -2384,6 +2402,10 @@ function baueEffektliste(){
       baueEffektliste();
     });
  }
+}
+
+function bonusZiele(){
+ return [...PF_BONUS_ZIELE,...(window.pfFertigkeitsBonusziele?.() || [])];
 }
 
 const PF_BONUS_ZIELE=[
@@ -2695,7 +2717,7 @@ function rendereBonusEditor(){
 
    const ziel=document.createElement("select");
    ziel.setAttribute("aria-label",`Ziel der Bonuszeile ${index+1}`);
-   ziel.append(...erzeugeOptionen(PF_BONUS_ZIELE,bonus.ziel));
+   ziel.append(...erzeugeOptionen(bonusZiele(),bonus.ziel));
    ziel.addEventListener("change",event=>{
      aktualisiereBonus(index,"ziel",event.target.value);
      rendereBonusEditor();

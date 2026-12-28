@@ -567,6 +567,18 @@
       (/Waffe/i.test(e.gegenstand?.kategorie||'')||e.gegenstand?.ausruestungsplatz==='Waffenhand'));
   }
 
+  window.pfSilberwaffenSchadensmalus = (charakter,index) => {
+    const e=ausruestungsWaffenEintrag(charakter,index);
+    if(!e)return null;
+    const g=e.gegenstand;
+    const silber=[e.material,g.material].some(m=>/^(?:alchemistensilber|silber(?: \(alchemistisch\))?)$/i.test(m||"")) ||
+      /^(?:Alchemistensilber|Silber)\s*[-–]/i.test(g.name||"");
+    const art=String(g.waffenwerte?.Schadensart||"");
+    if(!silber || !/\b(?:[HS]|Hieb|Stich)\b/i.test(art) || /\b(?:W|Wucht)\b/i.test(art))return null;
+    const fern=charakter.kampfwerte?.angriffe?.[index]?.art==="Fern";
+    return {ziel:fern?"Schaden Fern":"Schaden Nah",bonusart:"Malus",wert:-1,effektName:"Alchemistensilber · "+g.name};
+  };
+
   function ausruestungsWaffeFuerAngriff(charakter,index){
     return ausruestungsWaffenEintrag(charakter,index)?.gegenstand||null;
   }

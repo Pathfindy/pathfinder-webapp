@@ -79,21 +79,22 @@
       +(c.volk==="Mensch"?stufe:0);
     const klassencodes=new Set(basis.flatMap(k=>k.profil?.[1].split(" ")||[]));
     if(basis.some(k=>schluessel(k.name)==="eidolon") && c.bewegungsarten?.fliegen>0)klassencodes.add("fl");
-    const ruestung=c.ausruestung.filter(e=>e.angelegt).reduce((sum,e)=>{
-      const malus=Number(String(e.gegenstand?.ruestungswerte?.Rüstungsmalus??"").replace("−","-"));
-      return sum+(Number.isFinite(malus)?Math.min(0,malus):0);
-    },0);
+    const ruestung=c.ausruestung.filter(e=>e.angelegt).reduce((sum,e)=>sum+effektiverRuestungsmalus(c,e),0);
     const last=window.pfTraglast?.(c);
     const umgang=window.PF_UMGANG?.ruestungsMali(c)||[];
-    const effektboni=sammleAktiveBoni(effekte).filter(b=>b.ziel.startsWith("Fertigkeitswürfe"));
+    const effektboni=sammleAktiveBoni(effekte).filter(b=>b.ziel.startsWith("Fertigkeitswürfe") || b.ziel.startsWith("Fertigkeit: "));
     return {stufe,intMod,budget,unbekannt,klassencodes,ruestung,traglast:last?.malus??0,umgang,effektboni};
   }
 
-  function berechne(c,daten,p,[id,,attribut,ruestungsmalus,,basisId=id]){
+  const fertigkeitZiel = name => "Fertigkeit: "+name;
+  const sprungziel = fertigkeitZiel("Akrobatik (Springen)");
+  window.pfFertigkeitsBonusziele = () => [...fertigkeiten.map(([,name])=>fertigkeitZiel(name)),sprungziel];
+  function berechne(c,daten,p,[id,name,attribut,ruestungsmalus,,basisId=id],springen=false){
     const rang=anzahl(daten.raenge[id]);
     const klasse=p.klassencodes.has(basisId) || (/^w\d+$/.test(basisId)&&p.klassencodes.has("w*")) || daten.eigeneKlassenfertigkeiten[id]===true;
     const umgang=!ruestungsmalus&&["ST","GE"].includes(attribut)?p.umgang.map(m=>[m.name,m.wert]):[];
-    const passendeBoni=p.effektboni.filter(b=>b.ziel==="Fertigkeitswürfe" || b.ziel==="Fertigkeitswürfe ("+attribut+")");
+    const basisname=fertigkeiten.find(f=>f[0]===basisId)?.[1] || name;
+    const passendeBoni=p.effektboni.filter(b=>b.ziel==="Fertigkeitswürfe" || b.ziel==="Fertigkeitswürfe ("+attribut+")" || b.ziel===fertigkeitZiel(basisname) || (springen && b.ziel===sprungziel));
     const effektTeile=bewerteBonusStapelung(passendeBoni).filter(b=>b.beruecksichtigt)
       .map(b=>[b.effektName+" ("+b.bonusart+")",b.wert]);
     const teile=[
@@ -112,12 +113,12 @@
     render();
   }
 
-  function detail(c,skill){
+  function detail(c,skill,springen=false){
     const [id,name,,,geuebt]=skill, daten=werte(c), p=profil(c);
-    const result=berechne(c,daten,p,skill);
+    const result=berechne(c,daten,p,skill,springen);
     const fach=daten.fachgebiete[id];
     const gesamt=geuebt&&!result.rang?"–":vorzeichen(result.gesamt);
-    dialog.querySelector("h3").textContent=name+(fach?" ("+fach+")":"")+" "+gesamt;
+    dialog.querySelector("h3").textContent=name+(springen?" (Springen)":"")+(fach?" ("+fach+")":"")+" "+gesamt;
     const dl=dialog.querySelector("dl");
     dl.replaceChildren();
     for(const [text,wert] of result.teile){
@@ -138,7 +139,7 @@
     klasselabel.append(klasse," Zusätzliche Klassenfertigkeit");
     klasse.onchange=()=>{
       aendern(c,{...daten,eigeneKlassenfertigkeiten:{...daten.eigeneKlassenfertigkeiten,[id]:klasse.checked}});
-      detail(c,skill);
+      detail(c,skill,springen);
     };
     const bonuslabel=document.createElement("label"), bonus=document.createElement("input");
     bonus.type="number";bonus.min="-99";bonus.max="99";bonus.step="1";
@@ -146,7 +147,7 @@
     bonuslabel.append("Eigener Modifikator ",bonus);
     bonus.onchange=()=>{
       aendern(c,{...daten,eigeneBoni:{...daten.eigeneBoni,[id]:kleineGanzzahl(bonus.value)}});
-      detail(c,skill);
+      detail(c,skill,springen);
     };
     const fokusLabel=document.createElement("label"), fokus=document.createElement("input");
     fokus.type="checkbox";
@@ -154,7 +155,7 @@
     fokusLabel.append(fokus," Fertigkeitsfokus");
     fokus.onchange=()=>{
       aendern(c,{...daten,fokus:{...daten.fokus,[id]:fokus.checked}});
-      detail(c,skill);
+      detail(c,skill,springen);
     };
     box.append(klasselabel,fokusLabel,bonuslabel);
     dialog.querySelector("button").before(box);
@@ -234,6 +235,13 @@
         label.append(" ",rune);
       }
       titel.append(label);
+      if(id==="ak"){
+        const sprung=document.createElement("button");
+        sprung.type="button";sprung.className="fertigkeit-name";
+        sprung.textContent="Springen "+vorzeichen(berechne(c,daten,p,skill,true).gesamt);
+        sprung.onclick=()=>detail(c,skill,true);
+        titel.append(sprung);
+      }
       const frei=id.startsWith("frei");
       if(id==="be" || id==="ha" || basisId==="au" || frei){
         const fach=document.createElement("input");

@@ -152,6 +152,10 @@
       if(p.waehle && attribute.length!==p.waehle) return [];
       return boniAusProfil(p,stufe,attribute);
     }
+    if(x.id==='ak-0521')return [
+      {ziel:'Landbewegung (m)',bonusart:'Verbesserung',wert:3},
+      {ziel:'Fertigkeit: Akrobatik (Springen)',bonusart:'Kompetenz',wert:5}
+    ];
     if(x.id==='ak-1086')return [{ziel:'Rüstungsklasse',bonusart:'Ablenkung',wert:1,wertQuelle:'fest'}];
     const boni=[];
     const add=(ziel,art,wert)=>{if(Number.isFinite(wert)&&wert!==0) boni.push({ziel,bonusart:art,wert,wertQuelle:'fest'});};
