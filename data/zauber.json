@@ -4515,6 +4515,19 @@
     },
     {
       "id": "z213",
+      "wirkung": {
+        "id": "zauberwirkung-z213",
+        "name": "Böses bannen",
+        "kategorie": "Zauber",
+        "dauer": "1 Runde/Stufe",
+        "boni": [
+          {
+            "ziel": "Rüstungsklasse",
+            "bonusart": "Ablenkung",
+            "wert": 4
+          }
+        ]
+      },
       "name": "Böses bannen",
       "quelle": "G254",
       "schule": "Ba",
@@ -5069,6 +5082,19 @@
     },
     {
       "id": "z238",
+      "wirkung": {
+        "id": "zauberwirkung-z238",
+        "name": "Chaotisches bannen",
+        "kategorie": "Zauber",
+        "dauer": "1 Runde/Stufe",
+        "boni": [
+          {
+            "ziel": "Rüstungsklasse",
+            "bonusart": "Ablenkung",
+            "wert": 4
+          }
+        ]
+      },
       "name": "Chaotisches bannen",
       "quelle": "G257",
       "schule": "Ba",
@@ -9516,6 +9542,54 @@
     },
     {
       "id": "z425",
+      "wirkung": {
+        "id": "zauberwirkung-z425",
+        "name": "Feste Hoffnung",
+        "kategorie": "Zauber",
+        "dauer": "1 Min./Stufe",
+        "boni": [
+          {
+            "ziel": "Angriff Nah",
+            "bonusart": "Moral",
+            "wert": 2
+          },
+          {
+            "ziel": "Angriff Fern",
+            "bonusart": "Moral",
+            "wert": 2
+          },
+          {
+            "ziel": "Schaden Nah",
+            "bonusart": "Moral",
+            "wert": 2
+          },
+          {
+            "ziel": "Schaden Fern",
+            "bonusart": "Moral",
+            "wert": 2
+          },
+          {
+            "ziel": "RW-Reflex",
+            "bonusart": "Moral",
+            "wert": 2
+          },
+          {
+            "ziel": "RW-Wille",
+            "bonusart": "Moral",
+            "wert": 2
+          },
+          {
+            "ziel": "RW-Zähigkeit",
+            "bonusart": "Moral",
+            "wert": 2
+          },
+          {
+            "ziel": "Fertigkeitswürfe",
+            "bonusart": "Moral",
+            "wert": 2
+          }
+        ]
+      },
       "name": "Feste Hoffnung",
       "quelle": "G271",
       "schule": "Vz",
@@ -11321,6 +11395,19 @@
     },
     {
       "id": "z494",
+      "wirkung": {
+        "id": "zauberwirkung-z494",
+        "name": "Furcht bannen",
+        "kategorie": "Zauber",
+        "dauer": "10 Min.",
+        "boni": [
+          {
+            "ziel": "RW-Furcht",
+            "bonusart": "Moral",
+            "wert": 4
+          }
+        ]
+      },
       "name": "Furcht bannen",
       "quelle": "G277",
       "schule": "Ba",
@@ -13912,6 +13999,80 @@
     },
     {
       "id": "z635",
+      "wirkung": {
+        "id": "zauberwirkung-z635",
+        "name": "Göttliche Macht",
+        "kategorie": "Zauber",
+        "dauer": "1 Runde/Stufe",
+        "stufenlogik": {
+          "aktiv": true,
+          "bezug": "zauberstufe",
+          "bereiche": [
+            {
+              "min": 3,
+              "max": 5,
+              "wert": 1
+            },
+            {
+              "min": 6,
+              "max": 8,
+              "wert": 2
+            },
+            {
+              "min": 9,
+              "max": 11,
+              "wert": 3
+            },
+            {
+              "min": 12,
+              "max": 14,
+              "wert": 4
+            },
+            {
+              "min": 15,
+              "max": 17,
+              "wert": 5
+            },
+            {
+              "min": 18,
+              "max": 99,
+              "wert": 6
+            }
+          ]
+        },
+        "boni": [
+          {
+            "ziel": "Angriff Nah",
+            "bonusart": "Glück",
+            "wert": 1,
+            "wertQuelle": "stufenwert"
+          },
+          {
+            "ziel": "Angriff Fern",
+            "bonusart": "Glück",
+            "wert": 1,
+            "wertQuelle": "stufenwert"
+          },
+          {
+            "ziel": "Schaden Nah",
+            "bonusart": "Glück",
+            "wert": 1,
+            "wertQuelle": "stufenwert"
+          },
+          {
+            "ziel": "Schaden Fern",
+            "bonusart": "Glück",
+            "wert": 1,
+            "wertQuelle": "stufenwert"
+          },
+          {
+            "ziel": "Fertigkeitswürfe (ST)",
+            "bonusart": "Glück",
+            "wert": 1,
+            "wertQuelle": "stufenwert"
+          }
+        ]
+      },
       "name": "Göttliche Macht",
       "quelle": "G285",
       "schule": "Hv",
@@ -14151,6 +14312,19 @@
     },
     {
       "id": "z649",
+      "wirkung": {
+        "id": "zauberwirkung-z649",
+        "name": "Gutes bannen",
+        "kategorie": "Zauber",
+        "dauer": "1 Runde/Stufe",
+        "boni": [
+          {
+            "ziel": "Rüstungsklasse",
+            "bonusart": "Ablenkung",
+            "wert": 4
+          }
+        ]
+      },
       "name": "Gutes bannen",
       "quelle": "E285",
       "schule": "Ba",
@@ -26074,6 +26248,29 @@
     },
     {
       "id": "z1210",
+      "wirkung": {
+        "id": "zauberwirkung-z1210",
+        "name": "Resistenz",
+        "kategorie": "Zauber",
+        "dauer": "1 Min.",
+        "boni": [
+          {
+            "ziel": "RW-Reflex",
+            "bonusart": "Resistenz",
+            "wert": 1
+          },
+          {
+            "ziel": "RW-Wille",
+            "bonusart": "Resistenz",
+            "wert": 1
+          },
+          {
+            "ziel": "RW-Zähigkeit",
+            "bonusart": "Resistenz",
+            "wert": 1
+          }
+        ]
+      },
       "name": "Resistenz",
       "quelle": "G318",
       "schule": "Ba",
@@ -34214,6 +34411,54 @@
     },
     {
       "id": "z1559",
+      "wirkung": {
+        "id": "zauberwirkung-z1559",
+        "name": "Tiefe Verzweiflung",
+        "kategorie": "Zauber",
+        "dauer": "1 Min./Stufe",
+        "boni": [
+          {
+            "ziel": "Angriff Nah",
+            "bonusart": "Malus",
+            "wert": -2
+          },
+          {
+            "ziel": "Angriff Fern",
+            "bonusart": "Malus",
+            "wert": -2
+          },
+          {
+            "ziel": "Schaden Nah",
+            "bonusart": "Malus",
+            "wert": -2
+          },
+          {
+            "ziel": "Schaden Fern",
+            "bonusart": "Malus",
+            "wert": -2
+          },
+          {
+            "ziel": "RW-Reflex",
+            "bonusart": "Malus",
+            "wert": -2
+          },
+          {
+            "ziel": "RW-Wille",
+            "bonusart": "Malus",
+            "wert": -2
+          },
+          {
+            "ziel": "RW-Zähigkeit",
+            "bonusart": "Malus",
+            "wert": -2
+          },
+          {
+            "ziel": "Fertigkeitswürfe",
+            "bonusart": "Malus",
+            "wert": -2
+          }
+        ]
+      },
       "name": "Tiefe Verzweiflung",
       "quelle": "G342",
       "schule": "Vz",
@@ -42695,6 +42940,19 @@
     },
     {
       "id": "pdf0029",
+      "wirkung": {
+        "id": "zauberwirkung-pdf0029",
+        "name": "Rechtschaffenes bannen",
+        "kategorie": "Zauber",
+        "dauer": "1 Runde/Stufe",
+        "boni": [
+          {
+            "ziel": "Rüstungsklasse",
+            "bonusart": "Ablenkung",
+            "wert": 4
+          }
+        ]
+      },
       "name": "Rechtschaffenes bannen",
       "quelle": "GRW316",
       "schule": "-",
