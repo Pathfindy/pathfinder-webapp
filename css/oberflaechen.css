@@ -634,3 +634,9 @@ nav #btnAdmin { order: 10; }
 .umgang-einzelwahl { width: min(460px, calc(100vw - 20px)); }
 .umgang-einzelwahl ul { display: grid; gap: .3rem; padding: 0; list-style: none; }
 .umgang-einzelwahl li button { width: 100%; min-height: 36px; text-align: start; }
+
+#effekte section.effekt-suche-filter-503 { position: static; padding: .6rem; }
+.effekt-schnellfilter { display: flex; flex-wrap: wrap; gap: .35rem; margin-block: .4rem; }
+.effekt-schnellfilter button { flex: 1 1 auto; min-height: 44px; }
+.effekt-schnellfilter button[aria-pressed="true"], #zauber .zauber-ansichtswahl button[aria-pressed="true"] { background: #e8c67a; box-shadow: inset 0 0 0 2px #8a6128; }
+#effekte .effekt-neu-zeile-614 { margin-top: .35rem; }

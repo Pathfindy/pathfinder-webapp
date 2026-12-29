@@ -107,3 +107,5 @@
   .zeit-init-54>span:not(.zeit-init-actions-54){grid-column:2;grid-row:1;min-width:0;padding-left:.1rem;overflow-wrap:anywhere}
   .zeit-init-actions-54{grid-column:2;grid-row:2;justify-self:end}
 }
+
+#zeit #btnZeitNaechsteRunde { min-height: 48px; min-width: 10rem; padding: .6rem 1rem; font-weight: 700; }
