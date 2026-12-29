@@ -636,7 +636,31 @@ nav #btnAdmin { order: 10; }
 .umgang-einzelwahl li button { width: 100%; min-height: 36px; text-align: start; }
 
 #effekte section.effekt-suche-filter-503 { position: static; padding: .6rem; }
-.effekt-schnellfilter { display: flex; flex-wrap: wrap; gap: .35rem; margin-block: .4rem; }
-.effekt-schnellfilter button { flex: 1 1 auto; min-height: 44px; }
-.effekt-schnellfilter button[aria-pressed="true"], #zauber .zauber-ansichtswahl button[aria-pressed="true"] { background: #e8c67a; box-shadow: inset 0 0 0 2px #8a6128; }
 #effekte .effekt-neu-zeile-614 { margin-top: .35rem; }
+
+#effekte .effekt-schnellfilter { display: flex; flex-wrap: wrap; gap: .3rem .7rem; margin-block: .4rem; }
+#effekte .effekt-schnellfilter button {
+  display: inline-flex; align-items: center; gap: .35rem; min-height: 44px;
+  padding: .15rem 0; border: 0; border-radius: 8px; background: transparent;
+  color: var(--pf-window-ink); font: inherit; font-weight: 700; cursor: pointer;
+}
+#effekte .effekt-schnellfilter button::before {
+  content: ""; box-sizing: border-box; flex: 0 0 var(--pf-toggle-size);
+  width: var(--pf-toggle-size); height: var(--pf-toggle-size);
+  border: 2px solid var(--pf-toggle-edge); border-radius: 50%;
+}
+#effekte .effekt-schnellfilter button[aria-pressed="true"]::before {
+  background: var(--pf-toggle-rune) center / 82% no-repeat; filter: var(--pf-toggle-glow);
+}
+#effekte .effekt-suche-filter-503 > .filter-kategorien-feld {
+  min-width: 0; max-width: 100%; margin: 0;
+}
+#effekte .effekt-suche-filter-503 .filter-kategorien-mehrfach {
+  display: grid; grid-auto-flow: row; grid-auto-columns: auto;
+  grid-template: none / repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+  max-height: none; overflow: visible; gap: .25rem .4rem;
+}
+#effekte .effekt-suche-filter-503 .filter-kategorie-option {
+  display: flex; align-items: center; min-width: 0; min-height: 40px; white-space: normal;
+}
+#effekte .effekt-suche-filter-503 > input[hidden] { display: none !important; }

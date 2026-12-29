@@ -77,9 +77,4 @@
 /* Kampagnenhinweis auf der Charakterseite */
 .kampagnen-hinweis-602{color:#443527!important;font-style:italic}
 
-#zauber .zauber-ansichtswahl { display: flex; gap: .45rem; margin-top: .5rem; }
-#zauber .zauber-ansichtswahl button { min-height: 44px; }
 #zauber .zauber-verwaltung > summary { cursor: pointer; min-height: 44px; padding: .55rem; }
-#zauber .zauber-kompaktansicht .zauber-kompakt-filter { display: none; }
-#zauber .zauber-kompaktansicht .zauber-eintrag-55 { padding: .4rem .55rem; }
-#zauber .zauber-kompaktansicht .zauber-lerncheck-55 { display: none; }
