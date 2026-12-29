@@ -649,3 +649,17 @@ nav {
 
 #charakterwerte .angriff-nummer-634, #charakterwerte .angriff-mit-schild { cursor: pointer; }
 #charakterwerte .angriff-nummer-634[aria-pressed="true"], #charakterwerte .angriff-mit-schild[aria-pressed="true"] { box-shadow: 0 0 .65rem #d8a32b; background-color: #e8c67a; }
+
+#charakterwerte .angriff-karte.angriff-aktiv {
+  outline: 1px solid #d5a333;
+  box-shadow: 0 0 .85rem #d8a32b, inset 0 0 .6rem #e8c67a;
+}
+#charakterwerte .angriff-nummer-634 { min-width: 2.65rem; min-height: 2.65rem; }
+#charakterwerte .angriff-mit-schild {
+  display: inline-flex;
+  gap: .25rem;
+  align-items: center;
+  min-height: 2.65rem;
+  padding: .2rem .55rem;
+}
+#charakterwerte .angriff-mit-schild img { width: 1.8rem; height: 1.8rem; object-fit: contain; }
