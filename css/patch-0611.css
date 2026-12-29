@@ -32,3 +32,26 @@
  #zauber .zauber-gradgruppe-55>summary{gap:6px}
  #zauber .zauber-gradstatus-55{gap:9px}
 }
+
+#zauber .zauber-gradgruppe-55 > summary, #zauber .zauber-gradgruppe-55[open] > summary {
+  background: #e6d3ac !important;
+  color: #38281b !important;
+  border-color: #9c805e !important;
+}
+#zauber .zauber-gradgruppe-55 > summary :is(label, span, strong) { color: #38281b !important; }
+#zauber .zauber-gradgruppe-55 > summary input[type="number"] {
+  background: #fff3d8 !important;
+  color: #38281b !important;
+  border: 1px solid #8a6a4b !important;
+}
+@layer einheitliche-oberflaechen {
+#zauber .zauber-gradgruppe-55 > summary .zauber-slot-554 {
+  border: 2px solid #674725 !important;
+  background: #fff2d6 !important;
+}
+#zauber .zauber-gradgruppe-55 > summary .zauber-slot-554.verbraucht {
+  border-color: #8a6a4b !important;
+  background: #c9ab7f !important;
+}
+
+}

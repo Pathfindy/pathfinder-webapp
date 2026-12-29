@@ -663,3 +663,5 @@ nav {
   padding: .2rem .55rem;
 }
 #charakterwerte .angriff-mit-schild img { width: 1.8rem; height: 1.8rem; object-fit: contain; }
+
+#charakterwerte .angriff-karte:not(.angriff-aktiv):not(.angriff-manuell-offen) > :not(.angriff-kopf) { display: none; }
