@@ -970,8 +970,17 @@
       nummer.setAttribute("aria-label",angriff.name+" aktivieren oder deaktivieren");
       nummer.setAttribute("aria-pressed",String(aktiv));
       nummer.onclick=()=>{
+        const vorherAktiv=new Set([aktivId]);
+        if(paar && [paar.haupt.id,paar.zweit.id].includes(aktivId)){
+          vorherAktiv.add(paar.haupt.id);vorherAktiv.add(paar.zweit.id);
+        }
+        const offene=angriffe.filter(a=>vorherAktiv.has(a.id) && a.detailsOffen);
+        for(const a of offene)a.detailsOffen=false;
         charakter.kampfwerte.aktiverAngriffId=aktiv?"":hauptId;
-        if(!speichereCharaktere())charakter.kampfwerte.aktiverAngriffId=aktivId;
+        if(!speichereCharaktere()){
+          charakter.kampfwerte.aktiverAngriffId=aktivId;
+          for(const a of offene)a.detailsOffen=true;
+        }
         aktualisiereAlleAnsichten();
       };
       const titel=document.createElement("div");
@@ -1592,12 +1601,14 @@
         const oeffnen = details.hidden;
         angriff.detailsOffen = oeffnen;
         details.hidden = !oeffnen;
+        karte.classList.toggle("angriff-manuell-offen",oeffnen);
         aktualisiereNotizvorschau();
         umschalten.textContent = oeffnen ? "▴" : "▾";
         umschalten.setAttribute("aria-expanded", String(oeffnen));
         speichereCharaktere();
       });
 
+      karte.classList.toggle("angriff-manuell-offen",!!angriff.detailsOffen);
       karte.append(kopf,ergebnis);
       if(kampfSchnell51.childElementCount)karte.append(kampfSchnell51);
       if(reichGrid)karte.append(reichGrid);
