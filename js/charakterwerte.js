@@ -966,6 +966,7 @@
       const aktivId=charakter.kampfwerte.aktiverAngriffId;
       const hauptId=hand==="Zweithand"?paar.haupt.id:angriff.id;
       const aktiv=aktivId===angriff.id || (!!hand && [paar.haupt.id,paar.zweit.id].includes(aktivId));
+      karte.classList.toggle("angriff-aktiv",aktiv);
       nummer.setAttribute("aria-label",angriff.name+" aktivieren oder deaktivieren");
       nummer.setAttribute("aria-pressed",String(aktiv));
       nummer.onclick=()=>{
@@ -1048,7 +1049,12 @@
       }
       if(schildMoeglich(angriff,zugewieseneWaffe,paar)){
         const schild=document.createElement("button");
-        schild.type="button";schild.textContent="Mit Schild";
+        schild.type="button";
+        schild.setAttribute("aria-label","Mit Schild");
+        schild.title="Mit Schild";
+        const rune=document.createElement("img");
+        rune.src="assets/runes/Schild.png";rune.alt="";
+        schild.append("+",rune);
         schild.className="angriff-mit-schild";
         schild.setAttribute("aria-pressed",String(angriff.mitSchild));
         schild.onclick=()=>{

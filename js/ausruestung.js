@@ -998,7 +998,7 @@
     try {
       const gespeichert=inventarAendern(c.id,l=>{
         if(hinein && !darfAufgeladenWerden(c,l.find(e=>e.id===id))) throw Error('Der Gegenstand ist zugeordnet oder ausgerüstet.');
-        return beutelVerschieben(l,traegerId,id,hinein);
+        return beutelVerschieben(l,traegerId,id,hinein,charakterGroesse(c));
       });
       if(gespeichert && !hinein){
         requestAnimationFrame(()=>{
@@ -1030,7 +1030,7 @@
   function ladezeilen(c,e) {
     const block=document.createElement('div');
     block.className='ausr-ladeinhalt-6211';
-    const inhalt=beutelInhalt(e), grenze=ladegrenze(e), gewicht=beutelGewicht(inhalt);
+    const inhalt=beutelInhalt(e), grenze=ladegrenze(e), gewicht=beutelGewicht(inhalt,charakterGroesse(c));
     block.append(text('small',`Inhalt: ${gewicht===null?'unbekannt':formatGm638(gewicht)} / ${grenze===null?'ohne eingetragene Grenze':formatGm638(grenze)+' Pfd.'}`));
     if(istTransport(e.gegenstand)) {
       const label=text('label','Kapazität je Exemplar (Pfd.) ','ausr-eigen-feld');
@@ -1186,7 +1186,7 @@
           const n=Number(menge.value);
           if(!Number.isInteger(n)||n<mindestmenge||n>999999){menge.value=e.anzahl;return;}
           if (istTransport(e.gegenstand) && beutelInhalt(e).length) {
-            const neu=beutelGewicht(beutelInhalt(e));
+            const neu=beutelGewicht(beutelInhalt(e),charakterGroesse(c));
             const grenze=ladegrenze({...e,anzahl:n});
             if (neu===null || grenze===null || neu>grenze+1e-8) {
               menge.value=e.anzahl;
@@ -1287,10 +1287,16 @@
       erschaffungsvoraussetzungen:variante.erschaffungsvoraussetzungen,beschreibung:variante.beschreibung,
       ausgewählteVariante62:variante.id};
   }
-  function beutelGewicht(inhalt) {
+  function ausruestungsgewicht(gegenstand,groesse){
+    const gewicht=gewichtAlsPfund(gegenstand);
+    const skalierbar=/^(Gewöhnliche|Magische) (Waffe|Rüstung)$|^(Gewöhnlicher|Magischer) Schild$/.test(gegenstand?.kategorie||"") && !istMunition(gegenstand);
+    if(!Number.isFinite(gewicht) || !skalierbar)return gewicht;
+    return gewicht*(groesse==="Klein"?.5:groesse==="Groß"?2:1);
+  }
+  function beutelGewicht(inhalt,groesse) {
     let gesamt=0;
     for (const e of inhalt) {
-      const masse=gewichtAlsPfund(e.gegenstand);
+      const masse=ausruestungsgewicht(e.gegenstand,groesse);
       const anzahl=Number(e.anzahl);
       if (!Number.isFinite(masse) || masse<0 || !Number.isInteger(anzahl) || anzahl<0) return null;
       gesamt+=masse*anzahl;
@@ -1348,7 +1354,7 @@
     for(const e of charakter?.ausruestung||[]) {
       const anzahl=Number(e?.anzahl)||0;
       if(!e?.gegenstand || anzahl<=0 || tierOderFahrzeug(e.gegenstand)) continue;
-      const einzel=gewichtAlsPfund(e.gegenstand);
+      const einzel=ausruestungsgewicht(e.gegenstand,charakterGroesse(charakter));
       if(!Number.isFinite(einzel) || einzel<0) unbekannt++;
       else gewicht+=einzel*anzahl;
     }
@@ -1378,7 +1384,7 @@
   }
   window.pfTraglast=traglast;
 
-  function beutelVerschieben(liste,beutelId,eintragId,hinein) {
+  function beutelVerschieben(liste,beutelId,eintragId,hinein,groesse) {
     const beutel=liste.find(e=>e.id===beutelId);
     if (!istLadetraeger(beutel)) throw Error('Ladeträger nicht verfügbar.');
     const inhalt=beutelInhalt(beutel);
@@ -1393,7 +1399,7 @@
       throw Error('Gegenstand zuerst ablegen bzw. seine Zuordnungen lösen.');
     }
     const neu=[...inhalt,fund];
-    const gewicht=beutelGewicht(neu);
+    const gewicht=beutelGewicht(neu,groesse);
     if (gewicht===null) throw Error('Das Gewicht des Gegenstands oder Beutelinhalts ist unbekannt.');
     const grenze=ladegrenze(beutel);
     if (grenze===null) throw Error('Bitte zuerst die Ladekapazität eintragen.');
