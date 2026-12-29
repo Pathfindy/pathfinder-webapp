@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="css/leben.css?v=53">
     <link rel="stylesheet" href="css/vermoegen.css?v=42">
     <link rel="stylesheet" href="css/zeit.css?v=62.52">
-    <link rel="stylesheet" href="css/zauber.css?v=62.52">
+    <link rel="stylesheet" href="css/zauber.css?v=62.53">
     <link rel="stylesheet" href="css/ausruestung.css?v=62.11">
     
     <meta name="theme-color" content="#1e3a5f">
@@ -63,14 +63,14 @@
 <link rel="stylesheet" href="css/patch-0616.css?v=61.18">
 <link rel="stylesheet" href="css/patch-0618.css?v=61.18">
 <link rel="stylesheet" href="css/patch-06119.css?v=61.19">
-<link rel="stylesheet" href="css/oberflaechen.css?v=62.52">
+<link rel="stylesheet" href="css/oberflaechen.css?v=62.53">
 </head>
 
 <body>
 
 <header>
 
-    <h1>Das azlantische Helferlein <small class="app-version">v0.62.52</small></h1>
+    <h1>Das azlantische Helferlein <small class="app-version">v0.62.53</small></h1>
 
 </header>
 
@@ -195,19 +195,16 @@
                     aria-label="Effektsuche leeren" title="Suche leeren">×</button>
             </div>
             <div class="effekt-schnellfilter" role="group" aria-label="Effektansicht">
-                <button type="button" data-effektansicht="aktiv">Aktiv</button>
+                <button type="button" data-effektansicht="aktiv">Aktive</button>
                 <button type="button" data-effektansicht="favoriten">Favoriten</button>
                 <button type="button" data-effektansicht="alle">Alle</button>
             </div>
-            <input id="filterNurAktiv" type="checkbox" hidden>
-            <input id="filterNurFavoriten" type="checkbox" hidden>
-            <details class="effekt-kategorien-details">
-                <summary>Filter nach Kategorie</summary>
-                <fieldset class="filter-kategorien-feld">
+            <div hidden><input id="filterNurAktiv" type="checkbox">
+            <input id="filterNurFavoriten" type="checkbox"></div>
+            <fieldset class="filter-kategorien-feld">
                     <legend>Kategorien</legend>
                     <div id="filterKategorie" class="filter-kategorien-mehrfach" aria-label="Kategorien filtern"></div>
                 </fieldset>
-            </details>
             <p id="filterErgebnis" class="filter-ergebnis" aria-live="polite"></p>
             <div class="effekt-neu-zeile-614"><button id="btnNeuerEffekt" type="button">+ Neuer Effekt</button></div>
         </section>
@@ -557,7 +554,7 @@
 </main>
 <script>document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("btnZauberExport616");if(b)b.addEventListener("click",()=>{if(typeof window.pfZauberDatenExport616==="function")window.pfZauberDatenExport616();else alert("Zauberdatenbank wird noch geladen.")})});</script>
 
-<script src="js/app.js?v=62.52"></script>
+<script src="js/app.js?v=62.53"></script>
 <script src="js/umgang-katalog.js?v=62.35"></script>
 <template id="umgangVorlage">
   <details class="umgang-verwaltung">
@@ -677,7 +674,7 @@ Stufenabhängigen Wert verwenden
 <script src="js/zeit.js?v=62.29"></script>
 <script src="js/fertigkeitsregeln.js?v=62.32"></script>
 <script src="js/faehigkeiten.js?v=62.46"></script>
-<script src="js/zauber.js?v=62.52"></script>
+<script src="js/zauber.js?v=62.53"></script>
 <script src="js/rune-actions.js?v=57.1"></script>
 <script src="js/zaubergegenstaende.js?v=62.00"></script>
 <script src="js/zauberpreise59.js?v=62.00"></script>
