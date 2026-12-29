@@ -992,11 +992,24 @@
   }
 
   function ladeAktion(c,traegerId,id,hinein) {
+    const traegerZeile=()=>root.querySelector("[data-inventar-id="+CSS.escape(String(traegerId))+"]");
+    const vorher=window.scrollY;
+    const traegerOben=hinein?null:traegerZeile()?.getBoundingClientRect().top;
     try {
-      return inventarAendern(c.id,l=>{
+      const gespeichert=inventarAendern(c.id,l=>{
         if(hinein && !darfAufgeladenWerden(c,l.find(e=>e.id===id))) throw Error('Der Gegenstand ist zugeordnet oder ausgerüstet.');
         return beutelVerschieben(l,traegerId,id,hinein);
       });
+      if(gespeichert && !hinein){
+        requestAnimationFrame(()=>{
+          const box=root.querySelector("#ausrInventar630");
+          if(!box?.getClientRects().length || aktiverCharakter()?.id!==c.id)return;
+          const jetzt=traegerZeile()?.getBoundingClientRect().top;
+          const top=traegerOben!=null && jetzt!=null ? window.scrollY+jetzt-traegerOben : vorher;
+          window.scrollTo({top,behavior:"instant"});
+        });
+      }
+      return gespeichert;
     } catch (fehler) {
       alert(fehler.message);
       return false;
@@ -1109,6 +1122,7 @@
       gruppe.append(text('summary', `${k} (${eintraege.length})`));
       for (const e of eintraege.sort((a,b)=>String(a.gegenstand.name).localeCompare(String(b.gegenstand.name),'de'))) {
         const zeile = document.createElement('div'); zeile.className = 'ausr-inv-zeile'+(e.angelegt?' ausr-belegt':'');
+        zeile.dataset.inventarId=e.id;
         const kombiniert=e.angelegt && e.kombinationsplatz && liste.some(v=>v.id!==e.id && v.angelegt &&
           v.kombinationsplatz===e.kombinationsplatz && v.belegtePlaetze?.includes(e.kombinationsplatz));
         const gegenstandTaste=aktion(e.gegenstand.name+(kombiniert?' (kombiniert)':''), ()=>zeigeGegenstand(inventarDetails(e), false, e));

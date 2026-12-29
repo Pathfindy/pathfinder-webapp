@@ -142,7 +142,7 @@
 
       const ziel = document.createElement("select");
       ziel.setAttribute("aria-label", `Ziel der Bonuszeile ${index + 1}`);
-      ziel.append(...erzeugeOptionen(PF_BONUS_ZIELE, bonus.ziel));
+      ziel.append(...erzeugeOptionen(bonusZiele(), bonus.ziel));
       ziel.addEventListener("change", event => {
         aktualisiereBonus(index, "ziel", event.target.value);
         rendereBonusEditor();
