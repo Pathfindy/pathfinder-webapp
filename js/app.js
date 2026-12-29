@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.51";
+const APP_VERSION="0.62.52";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -1818,6 +1818,15 @@ function synchronisiereEffektFilterUI(){
  if(suche && document.activeElement!==suche) suche.value=filter.suche||"";
  if(nurAktiv) nurAktiv.checked=!!filter.nurAktiv;
  if(nurFavoriten) nurFavoriten.checked=!!filter.nurFavoriten;
+ const ansicht=filter.nurAktiv?"aktiv":filter.nurFavoriten?"favoriten":"alle";
+ document.querySelectorAll("[data-effektansicht]").forEach(button=>{
+   const modus=button.dataset.effektansicht;
+   button.setAttribute("aria-pressed",String(modus===ansicht));
+   button.onclick=()=>{
+     speichereEffektFilterFuerCharakter({...effektFilterFuerCharakter(),nurAktiv:modus==="aktiv",nurFavoriten:modus==="favoriten"});
+     baueEffektliste();
+   };
+ });
 
  const container=document.getElementById("filterKategorie");
  if(container){

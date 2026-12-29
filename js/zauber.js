@@ -33,6 +33,7 @@
   };
   const KLASSEN_PROGRESSION={Alchemist:"sechs",Antipaladin:"vier",Arkanist:"voll",Barde:"sechs",Blutwüter:"vier",Druide:"voll",Ermittler:"sechs",Hexe:"voll",Hexenmeister:"spontan9",Inquisitor:"sechs",Jäger:"sechs",Kampfmagus:"sechs",Kleriker:"voll",Kriegspriester:"sechs",Magier:"voll",Mystiker:"spontan9",Paladin:"vier",Paktmagier:"sechs",Schamane:"voll",Skalde:"sechs",Waldläufer:"vier"};
 
+  let kompakteZauberliste=false,zauberVerwaltungOffen=false;
   let basisDaten=null,daten={zauber:[]},klasseAktiv="",suche="",offeneGrade=new Set(),editorId=null,editorStandard=false,metamagieOffen=false,fokusOffen=false,faehigkeitenOffen=false,offeneKlassen=new Set();
 
   const METAMAGIE=[
@@ -2242,7 +2243,24 @@
   function renderGradListen(k,x){
     const box=document.createElement("section");box.className="zauber-karte-55";const aktive=effektiveGrade(k,x,ch()).filter(g=>gradVorhanden(k,g)||bonusEintraege(k,x).some(e=>e.g===g));
     const filter=document.createElement("div");filter.className="zauber-filter-55 zauber-filter-mit-loeschen-554";filter.innerHTML=`<input id="zauberSuche55" placeholder="Zauber suchen … in den verfügbaren Zaubergraden" value="${esc(suche)}"><button type="button" id="btnZauberSucheLeeren554" aria-label="Zaubersuche leeren" title="Suche leeren"><img src="assets/runes/delete.png" alt="" aria-hidden="true"></button><button type="button" id="btnNeuerZauber554">+ Zauber</button>`;box.append(filter);
-    const lexikon=zauberLexikon(box);
+    const werkzeuge=document.createElement("section");
+    werkzeuge.className="zauber-karte-55 zauber-werkzeuge";
+    werkzeuge.append(filter);
+    zauberLexikon(werkzeuge);
+    const auswahl=document.createElement("div");
+    auswahl.className="zauber-ansichtswahl";
+    auswahl.setAttribute("role","group");
+    auswahl.setAttribute("aria-label","Zauberansicht");
+    for(const [kompakt,name] of [[false,"Zauberbuch"],[true,"Kompakt"]]){
+      const button=document.createElement("button");
+      button.type="button";button.textContent=name;
+      button.setAttribute("aria-pressed",String(kompakteZauberliste===kompakt));
+      button.onclick=()=>{kompakteZauberliste=kompakt;render();};
+      auswahl.append(button);
+    }
+    werkzeuge.append(auswahl);
+    root.prepend(werkzeuge);
+    box.classList.toggle("zauber-kompaktansicht",kompakteZauberliste);
     const listen=document.createElement("div");listen.className="zauber-gradlisten-55";box.append(listen);root.append(box);
     const sucheEl=filter.querySelector('#zauberSuche55'),clear=filter.querySelector('#btnZauberSucheLeeren554');
     const updateClear=()=>clear.classList.toggle('sichtbar',!!sucheEl.value);
@@ -2286,12 +2304,12 @@
     const c=ch(), grade=effektiveGrade(k,x,c);
     const werte={c,boni:effektBoni616(),attributMod:mod(c,x.attribut),maxGradVerf:grade.length?Math.max(...grade):-1};
     for(const g of grade.filter(g=>gradVorhanden(k,g)||bonusEintraege(k,x).some(e=>e.g===g))){
-      const all=(daten.zauber||[]).filter(z=>zauberGrad(z,k.name)===g).sort((a,b)=>a.name.localeCompare(b.name,'de')),known=ids(x,g),prepared=prep(x,g),only=!!x.nurGelernt[g];
+      const all=(daten.zauber||[]).filter(z=>zauberGrad(z,k.name)===g).sort((a,b)=>a.name.localeCompare(b.name,'de')),known=ids(x,g),prepared=prep(x,g),only=kompakteZauberliste||!!x.nurGelernt[g];
       const extras=bonusEintraege(k,x).filter(e=>e.g===g&&Number(k.stufe||0)>=e.abStufe&&(!q||(e.name+' '+(bonusDatenZauber(e.name)?.name_en||'')).toLocaleLowerCase('de').includes(q))&&(!only||e.art!=="slots"||x.bonus.vorbereitet?.[g]===e.quelle));
       const bonusIds=new Set(extras.map(e=>bonusDatenZauber(e.name)?.id).filter(Boolean));
       let list=all.filter(z=>!bonusIds.has(z.id)).filter(z=>!q||(z.name+' '+(z.name_en||'')).toLocaleLowerCase('de').includes(q)).filter(z=>!only||(x.art==="spontan"?known.includes(z.id):prepZauberAnzahl(x,z.id)>0));
-      const max=slotMax(x,g),used=x.art==="vorbereitet"?prepSlotAnzahl(x,g):verbraucht(x,g),frei=Math.max(0,max-used),details=document.createElement('details');details.className='zauber-gradgruppe-55';details.open=q?(list.length>0||extras.length>0):offeneGrade.has(g);
-      details.innerHTML=`<summary><span>Grad ${g}</span><span class="zauber-gradstatus-55"><label onclick="event.stopPropagation()">pro Tag <input data-slot="${g}" type="number" min="0" max="99" value="${max}"></label><strong>${frei} frei / verfügbar</strong><label onclick="event.stopPropagation()"><input data-only="${g}" type="checkbox" ${only?"checked":""}> ${x.art==="spontan"?"nur gelernte":"nur vorbereitete"}</label><span>${list.length+extras.length} Zauber</span></span></summary><div class="zauber-liste-55">${list.length?list.map(z=>zauberHtml(z,k,x,g,werte)).join(''):'<p class="zauber-leer-55">Keine passenden Zauber gefunden.</p>'}</div>`;
+      const max=slotMax(x,g),used=x.art==="vorbereitet"?prepSlotAnzahl(x,g):verbraucht(x,g),frei=Math.max(0,max-used),details=document.createElement('details');details.className='zauber-gradgruppe-55';details.open=(q||kompakteZauberliste)?(list.length>0||extras.length>0):offeneGrade.has(g);
+      details.innerHTML=`<summary><span>Grad ${g}</span><span class="zauber-gradstatus-55"><label onclick="event.stopPropagation()">pro Tag <input data-slot="${g}" type="number" min="0" max="99" value="${max}"></label><strong>${frei} frei / verfügbar</strong><label ${kompakteZauberliste?'class="zauber-kompakt-filter"':""} onclick="event.stopPropagation()"><input data-only="${g}" type="checkbox" ${only?"checked":""}> ${x.art==="spontan"?"nur gelernte":"nur vorbereitete"}</label><span>${list.length+extras.length} Zauber</span></span></summary><div class="zauber-liste-55">${list.length?list.map(z=>zauberHtml(z,k,x,g,werte)).join(''):'<p class="zauber-leer-55">Keine passenden Zauber gefunden.</p>'}</div>`;
       const extra=extras;
       if(extra.length){
         const target=details.querySelector('.zauber-liste-55');
@@ -2406,7 +2424,15 @@
   }
 
   window.pfZauberDatenExport616=async function(){await load();exportiereZauberJson()};
-  async function render(){await load();root.innerHTML='';const c=ch();if(!c){zauberLexikon();return}const klassen=zauberKlassen(c);if(!klassen.length){renderKlassenFaehigkeiten(c);zauberLexikon();save();return}if(!klassen.some(k=>k.name===klasseAktiv))klasseAktiv=klassen[0].name;renderKlassen(c,klassen);const k=klassen.find(k=>k.name===klasseAktiv),x=config(c,k.name);renderFokus(k,x);renderArkanerVorrat(k,x);renderKlassenFaehigkeiten(c);renderMetamagie(c);renderWerte(c,k,x);renderBonus(k,x);renderGradListen(k,x);save();}
+  async function render(){await load();root.innerHTML='';const c=ch();if(!c){zauberLexikon();return}const klassen=zauberKlassen(c);if(!klassen.length){renderKlassenFaehigkeiten(c);zauberLexikon();save();return}if(!klassen.some(k=>k.name===klasseAktiv))klasseAktiv=klassen[0].name;renderKlassen(c,klassen);const k=klassen.find(k=>k.name===klasseAktiv),x=config(c,k.name);const beginn=root.lastElementChild;
+renderWerte(c,k,x);renderFokus(k,x);renderArkanerVorrat(k,x);renderKlassenFaehigkeiten(c);renderMetamagie(c);renderBonus(k,x);
+const verwaltung=document.createElement("details");
+verwaltung.className="zauber-karte-55 zauber-verwaltung";
+verwaltung.open=zauberVerwaltungOffen;verwaltung.ontoggle=()=>{zauberVerwaltungOffen=verwaltung.open;};
+const titel=document.createElement("summary");titel.textContent="Zauberwerte & Klassenoptionen";verwaltung.append(titel);
+while(beginn.nextElementSibling)verwaltung.append(beginn.nextElementSibling);
+root.append(verwaltung);
+renderGradListen(k,x);save();}
 
   // Zauberdaten sind Teil des Charakterobjekts und müssen Import/Export-Normalisierung überleben.
   if(typeof normalisiereCharakter==="function"&&!normalisiereCharakter.__zauber5510){const altNormalisiere=normalisiereCharakter;const neu=function(charakter={}){const basis=altNormalisiere(charakter);return {...basis,volksFaehigkeiten:charakter.volksFaehigkeiten && typeof charakter.volksFaehigkeiten==="object" && !Array.isArray(charakter.volksFaehigkeiten)?charakter.volksFaehigkeiten:{},zauberklassen:charakter.zauberklassen&&typeof charakter.zauberklassen==="object"?charakter.zauberklassen:(basis.zauberklassen||{}),metamagieErlernt:Array.isArray(charakter.metamagieErlernt)?charakter.metamagieErlernt:(basis.metamagieErlernt||[]),zauberMetamagie:charakter.zauberMetamagie&&typeof charakter.zauberMetamagie==="object"?charakter.zauberMetamagie:(basis.zauberMetamagie||{})}};neu.__zauber5510=true;normalisiereCharakter=neu;}
