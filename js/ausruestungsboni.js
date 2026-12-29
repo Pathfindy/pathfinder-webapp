@@ -209,7 +209,9 @@
   function effekteFuerCharakter(c,schutzgewand) {
     if(!c || !Array.isArray(c.ausruestung)) return [];
     const wirkung = schutzgewand && schutzgewandWirkung(schutzgewand,c);
+    const verteidigung=window.pfAngriffsverteidigung?.(c);
     const angelegteEffekte = c.ausruestung.filter(gueltigAngelegt).flatMap(e=>{
+      if(istSchild(e.gegenstand) && !verteidigung?.schild)return [];
       const boni=boniFuerGegenstand(e.gegenstand);
       const verzaubert=wirkung?.e===e && wirkung.zuwachs>0;
       if (verzaubert) {
@@ -221,6 +223,10 @@
       const angriffZiele=waffe?[...new Set((e.angriffe||[]).filter(a=>/^A(?:[1-9]|1[0-2])$/.test(a)))]:[];
       return [{id:'ausr:'+e.id, name:e.gegenstand.name+(verzaubert ? " · "+schutzgewand.name : ""), aktiv:true,
         pfAusrustung:true, angriffZuweisbar:waffe, angriffZiele, boni}];
+    });
+    if(verteidigung?.zweiwaffen)angelegteEffekte.push({
+      id:"verteidigung-mit-zwei-waffen",name:"Verteidigung mit zwei Waffen",aktiv:true,
+      pfAusrustung:true,angriffZiele:[],boni:[{ziel:"Rüstungsklasse",bonusart:"Schild",wert:1}]
     });
     // Nur tatsächlich ausgewählte und noch vorhandene Munition liefert einen Bonus.
     // Die vorhandene Effekt-Engine wählt den HÖCHSTEN Verbesserungsbonus

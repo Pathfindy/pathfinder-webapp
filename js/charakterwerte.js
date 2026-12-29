@@ -53,6 +53,7 @@
           : ganzeZahl(angriff.grundAngriff, -999, 999),
       waffenfinesse: !!angriff.waffenfinesse,
       waffeZweihand: !!angriff.waffeZweihand,
+      mitSchild: !!angriff.mitSchild,
       doppelschnitt: !!angriff.doppelschnitt,
       verbesserterZweiwaffenkampf: !!angriff.verbesserterZweiwaffenkampf,
       mehrfachangriff: !!angriff.mehrfachangriff,
@@ -93,6 +94,7 @@
 
     return {
       angriffe,
+      aktiverAngriffId: angriffe.some(a=>a.id===kampfwerte?.aktiverAngriffId) ? kampfwerte.aktiverAngriffId : "",
       kmb: Number.isFinite(Number(kampfwerte?.kmb)) ? Number(kampfwerte.kmb) : 0,
       kmv: Number.isFinite(Number(kampfwerte?.kmv)) ? Number(kampfwerte.kmv) : 0,
       rk: Number.isFinite(Number(kampfwerte?.rk)) ? Number(kampfwerte.rk) : 0,
@@ -112,6 +114,7 @@
       zweitId: typeof cfg?.zweitId === "string" ? cfg.zweitId : "",
       talent: cfg ? Math.max(0, Math.min(3, Math.trunc(Number(cfg.talent) || 0)))
         : angriffe.some(a => a?.verbesserterZweiwaffenkampf) ? 2 : 0,
+      verteidigung: cfg?.verteidigung === true,
       doppelschnitt: cfg ? cfg.doppelschnitt === true : angriffe.some(a => a?.doppelschnitt)
     };
   }
@@ -673,6 +676,29 @@
     return paar?.leicht != null ? paar : null;
   }
 
+  function schildMoeglich(angriff,waffe,paar){
+    return angriff?.art==="Nah" && ["haupthand","haupthand_zusatz"].includes(angriff.modus) &&
+      !angriff.waffeZweihand && /Einhandwaffe|Leichte (?:Nahkampf)?waffen/i.test(waffe?.waffenwerte?.Art||"") &&
+      !doppelwaffenProfil(waffe) && paar?.haupt!==angriff && paar?.zweit!==angriff;
+  }
+  window.pfAngriffsverteidigung = charakter => {
+    const angriffe=charakter?.kampfwerte?.angriffe || [];
+    const index=angriffe.findIndex(a=>a.id===charakter.kampfwerte.aktiverAngriffId);
+    if(index<0)return {schild:false,zweiwaffen:false};
+    const angriff=angriffe[index], paar=zweiwaffenPaar(charakter);
+    const waffe=ausruestungsWaffenEintrag(charakter,index);
+    const aktivesPaar=paar && (paar.haupt===angriff || paar.zweit===angriff);
+    const fuehrtWaffe = a => {
+      const e=ausruestungsWaffenEintrag(charakter,angriffe.indexOf(a));
+      return a.art==="Nah" && e?.angelegt && !/waffenlos|unbewaffnet/i.test(e.gegenstand.name||"");
+    };
+    return {
+      schild:!!(angriff.mitSchild && waffe?.angelegt && schildMoeglich(angriff,waffe.gegenstand,paar)),
+      zweiwaffen:!!(aktivesPaar && charakter.zweiwaffen.verteidigung && charakter.zweiwaffen.talent>0 &&
+        fuehrtWaffe(paar.haupt) && fuehrtWaffe(paar.zweit))
+    };
+  };
+
   function zweiwaffenDoppelschnitt(charakter) {
     return charakter.zweiwaffen.talent > 0 && charakter.zweiwaffen.doppelschnitt;
   }
@@ -721,7 +747,7 @@
       Object.assign(objekt,daten);
       if (!speichereCharaktere()) Object.assign(objekt,vorher);
       angriff.zweiwaffenOptionenOffen=true;
-      aktualisiereAngriffeAnsicht();
+      aktualisiereAlleAnsichten();
     }
     const zweitId = cfg.hauptId === angriff.id ? cfg.zweitId : "";
     const kandidaten = auswahl.map(a=>{
@@ -785,6 +811,14 @@
     check.addEventListener("change",()=>speichern(cfg,{doppelschnitt:check.checked}));
     doppelschnitt.append(check," Doppelschnitt");
     gruppe.append(doppelschnitt);
+    const verteidigung=document.createElement("label");
+    const verteidigungCheck=document.createElement("input");
+    verteidigungCheck.type="checkbox";
+    verteidigungCheck.checked=cfg.talent>0 && cfg.verteidigung;
+    verteidigungCheck.disabled=cfg.talent===0;
+    verteidigungCheck.onchange=()=>speichern(cfg,{verteidigung:verteidigungCheck.checked});
+    verteidigung.append(verteidigungCheck," Verteidigung mit zwei Waffen");
+    gruppe.append(verteidigung);
     const zweit = auswahl.find(a=>a.id===zweitId);
     if (zweit) {
       const konfig = zweiwaffenKombination(charakter,angriff,zweit);
@@ -925,9 +959,20 @@
       umschalten.setAttribute("aria-label", `${angriff.name} Details anzeigen`);
       umschalten.setAttribute("aria-expanded", "false");
 
-      const nummer=document.createElement('span');
-      nummer.className='angriff-nummer-634';nummer.textContent=`A${index+1}`;
-      nummer.setAttribute('aria-label',`Angriff ${index+1}`);
+      const nummer=document.createElement("button");
+      nummer.type="button";
+      nummer.className="angriff-nummer-634";
+      nummer.textContent="A"+(index+1);
+      const aktivId=charakter.kampfwerte.aktiverAngriffId;
+      const hauptId=hand==="Zweithand"?paar.haupt.id:angriff.id;
+      const aktiv=aktivId===angriff.id || (!!hand && [paar.haupt.id,paar.zweit.id].includes(aktivId));
+      nummer.setAttribute("aria-label",angriff.name+" aktivieren oder deaktivieren");
+      nummer.setAttribute("aria-pressed",String(aktiv));
+      nummer.onclick=()=>{
+        charakter.kampfwerte.aktiverAngriffId=aktiv?"":hauptId;
+        if(!speichereCharaktere())charakter.kampfwerte.aktiverAngriffId=aktivId;
+        aktualisiereAlleAnsichten();
+      };
       const titel=document.createElement("div");
       titel.className="angriff-titel";
       titel.append(name);
@@ -1000,6 +1045,19 @@
           hinweis.textContent=`Todespfeil: Zähigkeit SG ${pfeil.sg} · ${pfeil.schaden} Schaden bei Fehlschlag.`;
           kampfSchnell51.append(hinweis);
         }
+      }
+      if(schildMoeglich(angriff,zugewieseneWaffe,paar)){
+        const schild=document.createElement("button");
+        schild.type="button";schild.textContent="Mit Schild";
+        schild.className="angriff-mit-schild";
+        schild.setAttribute("aria-pressed",String(angriff.mitSchild));
+        schild.onclick=()=>{
+          const vorher=angriff.mitSchild;
+          angriff.mitSchild=!vorher;
+          if(!speichereCharaktere())angriff.mitSchild=vorher;
+          aktualisiereAlleAnsichten();
+        };
+        kampfSchnell51.append(schild);
       }
       if (istHaupthand(angriff)) {
         const optionen = zweiwaffenOptionen(charakter,angriff);
@@ -1253,7 +1311,7 @@
       modus.addEventListener("change",()=>{
         angriff.modus=modus.value;
         speichereCharaktere();
-        aktualisiereAngriffeAnsicht();
+        aktualisiereAlleAnsichten();
       });
       modusLabel.appendChild(modus);
 
@@ -1270,7 +1328,7 @@
       art.addEventListener("change", () => {
         angriff.art = art.value === "Fern" ? "Fern" : "Nah";
         speichereCharaktere();
-        aktualisiereAngriffeAnsicht();
+        aktualisiereAlleAnsichten();
       });
       artLabel.appendChild(art);
 
@@ -1350,7 +1408,7 @@
         input.addEventListener("change",()=>{
           angriff[feld]=input.checked;
           speichereCharaktere();
-          aktualisiereAngriffeAnsicht();
+          aktualisiereAlleAnsichten();
         });
         return label;
       }
@@ -1519,7 +1577,7 @@
         charakter.kampfwerte.angriffe.splice(index, 1);
         speichereCharaktere();
         zeigeAngriffeMeldung("Angriff gelöscht.");
-        aktualisiereAngriffeAnsicht();
+        aktualisiereAlleAnsichten();
       });
 
       details.append(einstellungen, felder, notiz, loeschen);
