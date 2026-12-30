@@ -9,7 +9,7 @@
 
     <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="css/style.css?v=50.4">
-    <link rel="stylesheet" href="css/charakterwerte.css?v=62.55">
+    <link rel="stylesheet" href="css/charakterwerte.css?v=62.58">
     <link rel="stylesheet" href="css/commit21.css?v=21">
     <link rel="stylesheet" href="css/commit22.css?v=22">
     <link rel="stylesheet" href="css/commit24.css?v=24">
@@ -70,7 +70,7 @@
 
 <header>
 
-    <h1>Das azlantische Helferlein <small class="app-version">v0.62.57</small></h1>
+    <h1>Das azlantische Helferlein <small class="app-version">v0.62.58</small></h1>
 
 </header>
 
@@ -316,11 +316,11 @@
             </div>
 
             <details class="tp-berechnung">
-                <summary>Maximale TP berechnen</summary>
+                <summary>Maximale TP berechnen <span id="tpBerechnungStatus">Manuell</span></summary>
                 <label><input id="tpAutomatisch" type="checkbox"> Nach Klassenstufe berechnen</label>
                 <div id="tpAutoOptionen" hidden>
                     <label><input id="tpAbhaertung" type="checkbox"> Abhärtung</label>
-                    <label>Zusätzliche TP (z. B. durch bevorzugte Klasse) <input id="tpZusatz" type="number" min="-9999" max="9999" step="1" inputmode="numeric"></label>
+                    <label class="tp-zusatz-zeile"><span>Zusätzliche TP <small>(z. B. durch bevorzugte Klasse)</small></span> <input id="tpZusatz" type="number" min="-9999" max="9999" step="1" inputmode="numeric"></label>
                     <p><em>Auf Stufe 1 zählt der volle Trefferwürfel der obersten Klasse. Jede weitere Stufe bringt den aufgerundeten Würfeldurchschnitt ihrer Klasse. Der KO-Modifikator zählt pro Trefferwürfel.</em></p>
                     <p id="tpTrefferwuerfel"></p>
                 </div>
@@ -569,7 +569,7 @@
 </main>
 <script>document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("btnZauberExport616");if(b)b.addEventListener("click",()=>{if(typeof window.pfZauberDatenExport616==="function")window.pfZauberDatenExport616();else alert("Zauberdatenbank wird noch geladen.")})});</script>
 
-<script src="js/app.js?v=62.57"></script>
+<script src="js/app.js?v=62.58"></script>
 <script src="js/umgang-katalog.js?v=62.35"></script>
 <template id="umgangVorlage">
   <details class="umgang-verwaltung">
@@ -587,7 +587,7 @@
 <script src="js/ausruestungsumgang.js?v=62.45"></script>
 <script src="js/munition.js?v=62.15"></script>
 <script src="js/bewegung.js?v=62.47"></script>
-<script src="js/charakterwerte.js?v=62.57"></script>
+<script src="js/charakterwerte.js?v=62.58"></script>
 <script src="js/leben.js?v=62.22"></script>
 <script src="js/vermoegen.js?v=42.1"></script>
 <script src="js/filter.js"></script>
