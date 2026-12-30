@@ -667,7 +667,29 @@ nav {
 #charakterwerte .angriff-karte:not(.angriff-aktiv):not(.angriff-manuell-offen) > :not(.angriff-kopf) { display: none; }
 
 #charakterwerte .tp-berechnung { margin-block: .45rem; }
-#charakterwerte .tp-berechnung summary { min-height: 36px; cursor: pointer; }
+#charakterwerte .tp-berechnung > summary {
+  min-height: 44px;
+  padding: .5rem .65rem;
+  border: 1px solid #8a6a4b;
+  border-radius: 9px;
+  background: #e6d3ac;
+  color: #38281b;
+  font-weight: 700;
+  cursor: pointer;
+}
+#charakterwerte .tp-berechnung.tp-automatik-aktiv > summary {
+  border-color: #b38332;
+  box-shadow: 0 0 .55rem #d8a32b;
+}
+#charakterwerte #tpBerechnungStatus { display: inline-block; margin-inline-start: .35rem; font-size: .85em; }
 #charakterwerte .tp-berechnung label { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; margin-block: .35rem; }
 #charakterwerte .tp-berechnung label[hidden], #charakterwerte #tpAutoOptionen[hidden] { display: none; }
 #charakterwerte #tpZusatz { max-width: 6rem; }
+
+#charakterwerte #tpAutoOptionen:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); }
+#charakterwerte #tpAutoOptionen .tp-zusatz-zeile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(3.75rem, 6rem);
+}
+#charakterwerte .tp-zusatz-zeile small { display: block; }
+#charakterwerte .tp-zusatz-zeile input { width: 100%; min-width: 0; }
