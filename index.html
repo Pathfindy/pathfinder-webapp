@@ -23,7 +23,7 @@
     <link rel="stylesheet" href="css/vermoegen.css?v=42">
     <link rel="stylesheet" href="css/zeit.css?v=62.52">
     <link rel="stylesheet" href="css/zauber.css?v=62.53">
-    <link rel="stylesheet" href="css/ausruestung.css?v=62.11">
+    <link rel="stylesheet" href="css/ausruestung.css?v=62.54">
     
     <meta name="theme-color" content="#1e3a5f">
     <link rel="stylesheet" href="css/commit50.css?v=50.4">
@@ -63,14 +63,14 @@
 <link rel="stylesheet" href="css/patch-0616.css?v=61.18">
 <link rel="stylesheet" href="css/patch-0618.css?v=61.18">
 <link rel="stylesheet" href="css/patch-06119.css?v=61.19">
-<link rel="stylesheet" href="css/oberflaechen.css?v=62.53">
+<link rel="stylesheet" href="css/oberflaechen.css?v=62.54">
 </head>
 
 <body>
 
 <header>
 
-    <h1>Das azlantische Helferlein <small class="app-version">v0.62.53</small></h1>
+    <h1>Das azlantische Helferlein <small class="app-version">v0.62.54</small></h1>
 
 </header>
 
@@ -188,7 +188,9 @@
 
         <h2>Effekte</h2>
 
-        <section class="effekt-suche-filter-503" aria-label="Effekte finden">
+        <details class="effekt-suche-filter-503" open>
+            <summary>Suche &amp; Filter</summary>
+            <div class="effekt-filter-inhalt">
             <div class="effekt-suche-zeile-503">
                 <input type="text" id="suche" placeholder="Effekt suchen...">
                 <button type="button" id="btnSucheLeeren502" class="effekt-suche-loeschen-502"
@@ -207,7 +209,8 @@
                 </fieldset>
             <p id="filterErgebnis" class="filter-ergebnis" aria-live="polite"></p>
             <div class="effekt-neu-zeile-614"><button id="btnNeuerEffekt" type="button">+ Neuer Effekt</button></div>
-        </section>
+            </div>
+        </details>
         <div id="boniListe">
 
             <p>Noch keine Effekte geladen.</p>
@@ -554,7 +557,7 @@
 </main>
 <script>document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("btnZauberExport616");if(b)b.addEventListener("click",()=>{if(typeof window.pfZauberDatenExport616==="function")window.pfZauberDatenExport616();else alert("Zauberdatenbank wird noch geladen.")})});</script>
 
-<script src="js/app.js?v=62.53"></script>
+<script src="js/app.js?v=62.54"></script>
 <script src="js/umgang-katalog.js?v=62.35"></script>
 <template id="umgangVorlage">
   <details class="umgang-verwaltung">
@@ -681,7 +684,7 @@ Stufenabhängigen Wert verwenden
 <script src="js/schriftrollen.js?v=62.00"></script>
 <script src="js/zauberstaebe.js?v=62.00"></script>
 <script src="js/zaubergegenstandinfo52.js?v=61.59"></script>
-<script src="js/ausruestung.js?v=62.50"></script>
+<script src="js/ausruestung.js?v=62.54"></script>
 </body>
 
 </html>
