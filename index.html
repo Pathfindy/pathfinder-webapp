@@ -70,7 +70,7 @@
 
 <header>
 
-    <h1>Das azlantische Helferlein <small class="app-version">v0.62.55</small></h1>
+    <h1>Das azlantische Helferlein <small class="app-version">v0.62.56</small></h1>
 
 </header>
 
@@ -319,9 +319,10 @@
                 <summary>Maximale TP berechnen</summary>
                 <label><input id="tpAutomatisch" type="checkbox"> Nach Klassenstufe berechnen</label>
                 <div id="tpAutoOptionen" hidden>
-                    <label id="tpErstklasseLabel" hidden>Klasse auf Stufe 1 <select id="tpErstklasse"></select></label>
                     <label><input id="tpAbhaertung" type="checkbox"> Abhärtung</label>
-                    <label>Zusätzliche TP <input id="tpZusatz" type="number" min="-9999" max="9999" step="1" inputmode="numeric"></label>
+                    <label>Zusätzliche TP (z. B. durch bevorzugte Klasse) <input id="tpZusatz" type="number" min="-9999" max="9999" step="1" inputmode="numeric"></label>
+                    <p><em>Auf Stufe 1 zählt der volle Trefferwürfel der obersten Klasse. Jede weitere Stufe bringt den aufgerundeten Würfeldurchschnitt ihrer Klasse. Der KO-Modifikator zählt pro Trefferwürfel.</em></p>
+                    <p id="tpTrefferwuerfel"></p>
                 </div>
                 <p id="tpBerechnungHinweis" aria-live="polite"></p>
             </details>
@@ -568,7 +569,7 @@
 </main>
 <script>document.addEventListener("DOMContentLoaded",()=>{const b=document.getElementById("btnZauberExport616");if(b)b.addEventListener("click",()=>{if(typeof window.pfZauberDatenExport616==="function")window.pfZauberDatenExport616();else alert("Zauberdatenbank wird noch geladen.")})});</script>
 
-<script src="js/app.js?v=62.55"></script>
+<script src="js/app.js?v=62.56"></script>
 <script src="js/umgang-katalog.js?v=62.35"></script>
 <template id="umgangVorlage">
   <details class="umgang-verwaltung">
@@ -586,7 +587,7 @@
 <script src="js/ausruestungsumgang.js?v=62.45"></script>
 <script src="js/munition.js?v=62.15"></script>
 <script src="js/bewegung.js?v=62.47"></script>
-<script src="js/charakterwerte.js?v=62.55"></script>
+<script src="js/charakterwerte.js?v=62.56"></script>
 <script src="js/leben.js?v=62.22"></script>
 <script src="js/vermoegen.js?v=42.1"></script>
 <script src="js/filter.js"></script>
