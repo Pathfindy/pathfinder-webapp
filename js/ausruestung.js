@@ -1136,6 +1136,7 @@
         zeile.append(gegenstandTaste);
         const controls = document.createElement('div'); controls.className = 'ausr-inv-controls';
         if(e.gegenstand.id==="ak-0192"){
+          zeile.classList.add("ausr-hellschein");
           const maximum=50*Math.max(1,e.anzahl);
           const rest=Math.min(maximum,Math.max(0,Number(e.gegenstand.hellscheinLadungen ?? maximum)||0));
           const ladungen=document.createElement("input");
@@ -1148,11 +1149,15 @@
             const wert=Number(ladungen.value);
             if(!ladungen.value.trim()||!Number.isInteger(wert)||wert<0||wert>maximum||!speichern(wert))ladungen.value=String(rest);
           };
-          controls.append(ladungen,text("span","/ "+maximum+" Ladungen"));
+          const zaehler=document.createElement("label");
+          zaehler.className="ausr-hellschein-ladungen";
+          zaehler.append(ladungen,text("span","/ "+maximum+" Ladungen"));
+          controls.append(zaehler);
           const preis=e.gegenstand.preis_gm;
-          if(Number.isFinite(preis))controls.append(text("small",formatGm638(preis)+" GM je Edelstein · fester Preis"));
+          if(Number.isFinite(preis))controls.append(text("small",formatGm638(preis)+" GM je Edelstein · fester Preis","ausr-hellschein-preis"));
           for(const [name,kosten] of [["Strahl",1],["Lichtblitz",5]]){
             const taste=aktion(name+" (−"+kosten+")",()=>{if(rest>=kosten)speichern(rest-kosten);});
+            taste.classList.add("ausr-hellschein-aktion");
             taste.disabled=rest<kosten;controls.append(taste);
           }
         }else if(e.gegenstand.dynamischerZauberstab48){
