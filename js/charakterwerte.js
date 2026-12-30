@@ -133,7 +133,7 @@
       tpAutomatisch: charakter.tpAutomatisch === true,
       tpAbhaertung: charakter.tpAbhaertung === true,
       tpZusatz: optionaleGanzeZahl(charakter.tpZusatz,-TP_MAX,TP_MAX) ?? 0,
-      tpErstklasse: typeof charakter.tpErstklasse === "string" ? charakter.tpErstklasse : "",
+      tpBezugsmaximum: optionaleGanzeZahl(charakter.tpBezugsmaximum,0,TP_MAX),
       temporaereTp: ganzeZahl(charakter.temporaereTp),
       kampfwerte: normalisiereKampfwerte(charakter.kampfwerte),
       zweiwaffen: normalisiereZweiwaffen(charakter)
@@ -145,12 +145,12 @@
   const maxTpFeld = document.getElementById("maxTp");
   const tpAutomatik = document.getElementById("tpAutomatisch");
   const tpOptionen = document.getElementById("tpAutoOptionen");
-  const tpErstklasse = document.getElementById("tpErstklasse");
+  const tpTrefferwuerfel = document.getElementById("tpTrefferwuerfel");
   const tpAbhaertung = document.getElementById("tpAbhaertung");
   const tpZusatz = document.getElementById("tpZusatz");
   const tpHinweis = document.getElementById("tpBerechnungHinweis");
   const trefferwuerfel = new Map(Object.entries({
-    Barbar:12, Blutwüter:10, Kämpfer:10, Ritter:10, Paladin:10, Antipaladin:10,
+    Eidolon:10, Barbar:12, Blutwüter:10, Kämpfer:10, Ritter:10, Paladin:10, Antipaladin:10,
     Waldläufer:10, Schütze:10, Draufgänger:10, Gestaltwandler:10,
     Alchemist:8, Attentäter:8, Barde:8, Druide:8, Ermittler:8, Inquisitor:8,
     Jäger:8, Kampfmagus:8, Kinetiker:8, Kleriker:8, Kriegspriester:8, Medium:8,
@@ -382,10 +382,13 @@
   function tpAusKlassen(charakter) {
     const stufen=new Map();
     for(const {name,stufe} of normalisiereKlassen(charakter.klassen)){
-      if(stufe>0)stufen.set(name,(stufen.get(name)||0)+stufe);
+      if(stufe>0){
+        const anzahl=name==="Eidolon"?PF_EIDOLON_KAMPFWERTE.gab[stufe-1]:stufe;
+        stufen.set(name,(stufen.get(name)||0)+anzahl);
+      }
     }
-    const erstklasse=stufen.has(charakter.tpErstklasse)?charakter.tpErstklasse:stufen.keys().next().value;
-    if(!erstklasse || [...stufen.keys()].some(name=>!trefferwuerfel.has(name)))return {stufen,erstklasse};
+    const erstklasse=stufen.keys().next().value;
+    if(!erstklasse || [...stufen].some(([name,anzahl])=>!trefferwuerfel.has(name) || !Number.isFinite(anzahl)))return {stufen,erstklasse};
     const ko=attributModifikator(charakter,"KO");
     let gesamtstufe=0, wuerfel=0, minimum=0;
     for(const [name,stufe] of stufen){
@@ -406,8 +409,9 @@
     const auto=charakter.tpAutomatisch?tpAusKlassen(charakter):null;
     const basis=auto?.maximum ?? charakter.maxTp;
     const maximum=Math.max(0,Number(basis||0)+maxBonus);
-    const aktuell=Math.min(maximum,Number(charakter.aktuelleTp||0)+aktBonus);
-    return {maximum,aktuell,maxBonus,aktBonus,basis,auto};
+    const offset=auto?.maximum!=null && charakter.tpBezugsmaximum!=null ? basis-charakter.tpBezugsmaximum : 0;
+    const aktuell=Math.min(maximum,Number(charakter.aktuelleTp||0)+offset+aktBonus);
+    return {maximum,aktuell,maxBonus,aktBonus,basis,auto,offset};
   }
 
   function aktualisiereTrefferpunkteAnsicht() {
@@ -441,9 +445,14 @@
     tpAbhaertung.checked=charakter.tpAbhaertung;
     tpZusatz.value=String(charakter.tpZusatz||0);
     const auto=effTp.auto;
-    tpErstklasse.parentElement.hidden=!auto || auto.stufen.size<2;
-    tpErstklasse.replaceChildren(...[...(auto?.stufen.keys()||[])].map(name=>new Option(name,name)));
-    tpErstklasse.value=auto?.erstklasse||"";
+    if(auto?.maximum!=null && charakter.tpBezugsmaximum==null && charakterSpeicherBereit){
+      charakter.tpBezugsmaximum=auto.maximum;
+      if(!speichereCharaktere())charakter.tpBezugsmaximum=null;
+    }
+    tpTrefferwuerfel.textContent=[...(auto?.stufen||[])].map(([name,anzahl])=>{
+      const tw=trefferwuerfel.get(name);
+      return name+": "+(tw && Number.isFinite(anzahl)?anzahl+" × 1W"+tw:"Trefferwürfel nicht verfügbar")+(name===auto.erstklasse?" (Startklasse)":"");
+    }).join(" · ");
     tpHinweis.textContent=auto?.maximum!=null
       ? auto.wuerfel+" aus Trefferwürfeln · KO "+vorzeichen(auto.koTp)+(auto.minimum?" · Mindest-TP +"+auto.minimum:"")+
         " · Abhärtung "+vorzeichen(auto.abhaertung)+" · Zusatz "+vorzeichen(auto.zusatz)+" = "+effTp.basis+" TP"
@@ -518,7 +527,7 @@
     if (!charakter || heilung === null) return;
 
     const effTp=effektiveTp617(charakter);
-    charakter.aktuelleTp = Math.min(effTp.maximum-effTp.aktBonus, charakter.aktuelleTp + heilung);
+    charakter.aktuelleTp = Math.min(effTp.maximum-effTp.aktBonus-effTp.offset, charakter.aktuelleTp + heilung);
     heilungFeld.value = "";
     zeigeMeldung(`${heilung} Heilung angewendet.`);
     speichereTpAenderung();
@@ -1692,23 +1701,26 @@
 
   btnSeite.addEventListener("click", () => {
     zeigeSeite("charakterwerte");
+    aktualisiereTrefferpunkteAnsicht();
     aktualisiereAngriffeAnsicht();
   });
 
   for(const [feld,key,lesen] of [
     [tpAutomatik,"tpAutomatisch",()=>tpAutomatik.checked],
-    [tpErstklasse,"tpErstklasse",()=>tpErstklasse.value],
     [tpAbhaertung,"tpAbhaertung",()=>tpAbhaertung.checked],
     [tpZusatz,"tpZusatz",()=>optionaleGanzeZahl(tpZusatz.value,-TP_MAX,TP_MAX) ?? 0]
   ])feld.addEventListener("change",()=>{
     const c=aktiverCharakter();
     if(!c)return;
-    const vorher=c[key], alteTp=c.aktuelleTp;
+    const vorher=c[key], alteTp=c.aktuelleTp, alterBezug=c.tpBezugsmaximum;
+    const alteWerte=effektiveTp617(c);
     c[key]=lesen();
-    if(key==="tpAutomatisch" && c.tpAutomatisch && !c.maxTp && !c.aktuelleTp){
-      c.aktuelleTp=tpAusKlassen(c).maximum||0;
+    if(key==="tpAutomatisch" && c.tpAutomatisch!==vorher){
+      const neueBasis=effektiveTp617(c).basis;
+      c.aktuelleTp+=alteWerte.offset+neueBasis-alteWerte.basis;
+      c.tpBezugsmaximum=c.tpAutomatisch?neueBasis:null;
     }
-    if(!speichereCharaktere()){c[key]=vorher;c.aktuelleTp=alteTp;}
+    if(!speichereCharaktere()){c[key]=vorher;c.aktuelleTp=alteTp;c.tpBezugsmaximum=alterBezug;}
     aktualisiereTrefferpunkteAnsicht();
   });
 
@@ -1721,11 +1733,8 @@
     const neuesMaximum = ganzeZahl(maxTpFeld.value);
     charakter.maxTp = neuesMaximum;
 
-    if (bisherigesMaximum === 0 && charakter.aktuelleTp === 0 && neuesMaximum > 0) {
-      charakter.aktuelleTp = neuesMaximum;
-    } else if (charakter.aktuelleTp > neuesMaximum) {
-      charakter.aktuelleTp = neuesMaximum;
-    }
+    charakter.aktuelleTp += neuesMaximum - bisherigesMaximum;
+    if(charakter.tpAutomatisch)charakter.tpBezugsmaximum=neuesMaximum;
 
     maxTpFeld.value = neuesMaximum;
     zeigeMeldung();

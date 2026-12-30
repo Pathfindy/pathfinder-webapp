@@ -1,7 +1,7 @@
 // Das azlantische Helferlein der Boni
 // app.js
 // Version 0.32
-const APP_VERSION="0.62.55";
+const APP_VERSION="0.62.56";
 
 const seiten={
  dashboard:document.getElementById("dashboard"),
@@ -284,6 +284,7 @@ function setzeCharakterAttribut(id,key,wert){
  charakter.attribute[key]=Math.max(1,Math.min(40,Math.trunc(Number(wert)||10)));
  speichereCharaktere();
  if(typeof berechneWerte==="function") berechneWerte();
+ if(key==="KO" && id===aktiverCharakterId)window.aktualisiereTrefferpunkteAnsicht?.();
  if(typeof window.aktualisiereAttributeAnsicht44==="function"){
    window.aktualisiereAttributeAnsicht44(id);
  }
@@ -2146,6 +2147,7 @@ function baueEffektliste(){
       speichereStatus(status);
       effekt.aktiv=cb.checked;
       if(typeof berechneWerte==="function") berechneWerte();
+      window.aktualisiereTrefferpunkteAnsicht?.();
    });
 
    const label=document.createElement("label");
