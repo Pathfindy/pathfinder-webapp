@@ -144,6 +144,8 @@
   const btnSeite = document.getElementById("btnCharakterwerte");
   const maxTpFeld = document.getElementById("maxTp");
   const tpAutomatik = document.getElementById("tpAutomatisch");
+  const tpStatus = document.getElementById("tpBerechnungStatus");
+  const tpBereich = tpStatus.closest("details");
   const tpOptionen = document.getElementById("tpAutoOptionen");
   const tpTrefferwuerfel = document.getElementById("tpTrefferwuerfel");
   const tpAbhaertung = document.getElementById("tpAbhaertung");
@@ -422,7 +424,7 @@
     maxTpFeld.disabled = deaktiviert;
     tpAutomatik.disabled = deaktiviert;
     tpOptionen.hidden = !charakter?.tpAutomatisch;
-    if(!charakter){tpAutomatik.checked=false;tpHinweis.textContent="";}
+    if(!charakter){tpAutomatik.checked=false;tpHinweis.textContent="";tpStatus.textContent="Manuell";tpBereich.classList.remove("tp-automatik-aktiv");}
     temporaereTpFeld.disabled = deaktiviert;
     schadenFeld.disabled = deaktiviert;
     heilungFeld.disabled = deaktiviert;
@@ -446,6 +448,9 @@
     tpAbhaertung.checked=charakter.tpAbhaertung;
     tpZusatz.value=String(charakter.tpZusatz||0);
     const auto=effTp.auto;
+    const automatisch=auto?.maximum!=null;
+    tpStatus.textContent=automatisch?"Automatik aktiv":"Manuell";
+    tpBereich.classList.toggle("tp-automatik-aktiv",automatisch);
     if(auto?.maximum!=null && charakter.tpBezugsmaximum==null && charakterSpeicherBereit){
       charakter.tpBezugsmaximum=auto.maximum;
       if(!speichereCharaktere())charakter.tpBezugsmaximum=null;
