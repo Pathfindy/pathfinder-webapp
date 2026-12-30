@@ -225,3 +225,11 @@ nav #btnCharaktere{order:1}nav #btnCharakterwerte{order:2}nav #btnLeben{order:3}
 .ausr-ladezeile-6211 { display: flex; gap: .45rem; align-items: center; flex-wrap: wrap; }
 .ausr-ladeinhalt-6211 .ausr-inv-aktion { padding: .1rem; }
 .ausr-ladeinhalt-6211 input { max-width: 7rem; }
+
+#ausrInventar630 .ausr-inv-zeile.ausr-hellschein { display: grid; grid-template-columns: minmax(0, 1fr); gap: .35rem; }
+#ausrInventar630 .ausr-hellschein .ausr-inv-controls { flex-wrap: wrap; gap: .3rem .45rem; min-width: 0; }
+#ausrInventar630 .ausr-hellschein-ladungen { display: inline-flex; align-items: center; gap: .35rem; }
+#ausrInventar630 .ausr-hellschein-preis { flex-basis: 100%; }
+#ausrInventar630 .ausr-hellschein .ausr-inv-controls .ausr-hellschein-aktion {
+  width: auto !important; max-width: 100%; white-space: normal; padding-inline: .5rem !important;
+}

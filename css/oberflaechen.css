@@ -635,7 +635,7 @@ nav #btnAdmin { order: 10; }
 .umgang-einzelwahl ul { display: grid; gap: .3rem; padding: 0; list-style: none; }
 .umgang-einzelwahl li button { width: 100%; min-height: 36px; text-align: start; }
 
-#effekte section.effekt-suche-filter-503 { position: static; padding: .6rem; }
+#effekte details.effekt-suche-filter-503 { position: static; padding: .6rem; }
 #effekte .effekt-neu-zeile-614 { margin-top: .35rem; }
 
 #effekte .effekt-schnellfilter { display: flex; flex-wrap: wrap; gap: .3rem .7rem; margin-block: .4rem; }
@@ -652,7 +652,7 @@ nav #btnAdmin { order: 10; }
 #effekte .effekt-schnellfilter button[aria-pressed="true"]::before {
   background: var(--pf-toggle-rune) center / 82% no-repeat; filter: var(--pf-toggle-glow);
 }
-#effekte .effekt-suche-filter-503 > .filter-kategorien-feld {
+#effekte .effekt-suche-filter-503 .filter-kategorien-feld {
   min-width: 0; max-width: 100%; margin: 0;
 }
 #effekte .effekt-suche-filter-503 .filter-kategorien-mehrfach {
@@ -664,3 +664,5 @@ nav #btnAdmin { order: 10; }
   display: flex; align-items: center; min-width: 0; min-height: 40px; white-space: normal;
 }
 #effekte .effekt-suche-filter-503 > input[hidden] { display: none !important; }
+
+#effekte details.effekt-suche-filter-503:not([open]) > .effekt-filter-inhalt { display: none; }
