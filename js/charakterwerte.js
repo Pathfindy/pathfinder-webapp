@@ -150,7 +150,7 @@
   const tpZusatz = document.getElementById("tpZusatz");
   const tpHinweis = document.getElementById("tpBerechnungHinweis");
   const trefferwuerfel = new Map(Object.entries({
-    Eidolon:10, Barbar:12, Blutwüter:10, Kämpfer:10, Ritter:10, Paladin:10, Antipaladin:10,
+    Tiergefährte:8, Eidolon:10, Barbar:12, Blutwüter:10, Kämpfer:10, Ritter:10, Paladin:10, Antipaladin:10,
     Waldläufer:10, Schütze:10, Draufgänger:10, Gestaltwandler:10,
     Alchemist:8, Attentäter:8, Barde:8, Druide:8, Ermittler:8, Inquisitor:8,
     Jäger:8, Kampfmagus:8, Kinetiker:8, Kleriker:8, Kriegspriester:8, Medium:8,
@@ -383,7 +383,8 @@
     const stufen=new Map();
     for(const {name,stufe} of normalisiereKlassen(charakter.klassen)){
       if(stufe>0){
-        const anzahl=name==="Eidolon"?PF_EIDOLON_KAMPFWERTE.gab[stufe-1]:stufe;
+        const anzahl=name==="Eidolon"?PF_EIDOLON_KAMPFWERTE.gab[stufe-1]
+          :name==="Tiergefährte"?PF_TIERGEFAEHRTE_KAMPFWERTE.tw[stufe-1]:stufe;
         stufen.set(name,(stufen.get(name)||0)+anzahl);
       }
     }
