@@ -129,7 +129,11 @@
     return {
       ...basis,
       maxTp,
-      aktuelleTp: Math.min(aktuelleTp, maxTp),
+      aktuelleTp: charakter.tpAutomatisch === true ? aktuelleTp : Math.min(aktuelleTp, maxTp),
+      tpAutomatisch: charakter.tpAutomatisch === true,
+      tpAbhaertung: charakter.tpAbhaertung === true,
+      tpZusatz: optionaleGanzeZahl(charakter.tpZusatz,-TP_MAX,TP_MAX) ?? 0,
+      tpErstklasse: typeof charakter.tpErstklasse === "string" ? charakter.tpErstklasse : "",
       temporaereTp: ganzeZahl(charakter.temporaereTp),
       kampfwerte: normalisiereKampfwerte(charakter.kampfwerte),
       zweiwaffen: normalisiereZweiwaffen(charakter)
@@ -139,6 +143,20 @@
   const seite = document.getElementById("charakterwerte");
   const btnSeite = document.getElementById("btnCharakterwerte");
   const maxTpFeld = document.getElementById("maxTp");
+  const tpAutomatik = document.getElementById("tpAutomatisch");
+  const tpOptionen = document.getElementById("tpAutoOptionen");
+  const tpErstklasse = document.getElementById("tpErstklasse");
+  const tpAbhaertung = document.getElementById("tpAbhaertung");
+  const tpZusatz = document.getElementById("tpZusatz");
+  const tpHinweis = document.getElementById("tpBerechnungHinweis");
+  const trefferwuerfel = new Map(Object.entries({
+    Barbar:12, Blutwüter:10, Kämpfer:10, Ritter:10, Paladin:10, Antipaladin:10,
+    Waldläufer:10, Schütze:10, Draufgänger:10, Gestaltwandler:10,
+    Alchemist:8, Attentäter:8, Barde:8, Druide:8, Ermittler:8, Inquisitor:8,
+    Jäger:8, Kampfmagus:8, Kinetiker:8, Kleriker:8, Kriegspriester:8, Medium:8,
+    Mönch:8, Mystiker:8, Ninja:8, Okkultist:8, Paktmagier:8, Raufbold:8,
+    Schamane:8, Schurke:8, Skalde:8, Arkanist:6, Hexe:6, Hexenmeister:6, Magier:6
+  }));
   const aktuelleTpAusgabe = document.getElementById("aktuelleTp");
   const erlittenerSchadenAusgabe = document.getElementById("erlittenerSchaden");
   const temporaereTpFeld = document.getElementById("temporaereTp");
@@ -361,12 +379,35 @@
 
   // Effektmodifikatoren sind reine Anzeige-/Rechenwerte; die gespeicherten TP
   // bleiben unverändert, sodass Deaktivieren keine echte Heilung auslöst.
+  function tpAusKlassen(charakter) {
+    const stufen=new Map();
+    for(const {name,stufe} of normalisiereKlassen(charakter.klassen)){
+      if(stufe>0)stufen.set(name,(stufen.get(name)||0)+stufe);
+    }
+    const erstklasse=stufen.has(charakter.tpErstklasse)?charakter.tpErstklasse:stufen.keys().next().value;
+    if(!erstklasse || [...stufen.keys()].some(name=>!trefferwuerfel.has(name)))return {stufen,erstklasse};
+    const ko=attributModifikator(charakter,"KO");
+    let gesamtstufe=0, wuerfel=0, minimum=0;
+    for(const [name,stufe] of stufen){
+      const tw=trefferwuerfel.get(name), schnitt=tw/2+1, erste=name===erstklasse?1:0;
+      gesamtstufe+=stufe;
+      wuerfel+=erste*tw+(stufe-erste)*schnitt;
+      minimum+=erste*Math.max(0,1-tw-ko)+(stufe-erste)*Math.max(0,1-schnitt-ko);
+    }
+    const abhaertung=charakter.tpAbhaertung?Math.max(3,gesamtstufe):0;
+    const zusatz=charakter.tpZusatz||0;
+    const koTp=gesamtstufe*ko;
+    return {stufen,erstklasse,wuerfel,koTp,minimum,abhaertung,zusatz,maximum:ganzeZahl(wuerfel+koTp+minimum+abhaertung+zusatz)};
+  }
+
   function effektiveTp617(charakter){
     const b=aktuelleBonuswerte();
     const maxBonus=Number(b["Max TP"]||0),aktBonus=Number(b["Aktuelle TP"]||0);
-    const maximum=Math.max(0,Number(charakter.maxTp||0)+maxBonus);
+    const auto=charakter.tpAutomatisch?tpAusKlassen(charakter):null;
+    const basis=auto?.maximum ?? charakter.maxTp;
+    const maximum=Math.max(0,Number(basis||0)+maxBonus);
     const aktuell=Math.min(maximum,Number(charakter.aktuelleTp||0)+aktBonus);
-    return {maximum,aktuell,maxBonus,aktBonus};
+    return {maximum,aktuell,maxBonus,aktBonus,basis,auto};
   }
 
   function aktualisiereTrefferpunkteAnsicht() {
@@ -374,6 +415,9 @@
     const deaktiviert = !charakter;
 
     maxTpFeld.disabled = deaktiviert;
+    tpAutomatik.disabled = deaktiviert;
+    tpOptionen.hidden = !charakter?.tpAutomatisch;
+    if(!charakter){tpAutomatik.checked=false;tpHinweis.textContent="";}
     temporaereTpFeld.disabled = deaktiviert;
     schadenFeld.disabled = deaktiviert;
     heilungFeld.disabled = deaktiviert;
@@ -393,8 +437,20 @@
     }
 
     const effTp=effektiveTp617(charakter);
-    maxTpFeld.value = charakter.maxTp;
-    maxTpFeld.title=`Basismaximum ${charakter.maxTp}; aktiver Effekt ${effTp.maxBonus}; effektiv ${effTp.maximum}`;
+    tpAutomatik.checked=charakter.tpAutomatisch;
+    tpAbhaertung.checked=charakter.tpAbhaertung;
+    tpZusatz.value=String(charakter.tpZusatz||0);
+    const auto=effTp.auto;
+    tpErstklasse.parentElement.hidden=!auto || auto.stufen.size<2;
+    tpErstklasse.replaceChildren(...[...(auto?.stufen.keys()||[])].map(name=>new Option(name,name)));
+    tpErstklasse.value=auto?.erstklasse||"";
+    tpHinweis.textContent=auto?.maximum!=null
+      ? auto.wuerfel+" aus Trefferwürfeln · KO "+vorzeichen(auto.koTp)+(auto.minimum?" · Mindest-TP +"+auto.minimum:"")+
+        " · Abhärtung "+vorzeichen(auto.abhaertung)+" · Zusatz "+vorzeichen(auto.zusatz)+" = "+effTp.basis+" TP"
+      : auto?"Für diese Klassen ist die TP-Automatik nicht verfügbar. Max TP können manuell eingetragen werden.":"";
+    maxTpFeld.readOnly=auto?.maximum!=null;
+    maxTpFeld.value = effTp.basis;
+    maxTpFeld.title=`Basismaximum ${effTp.basis}; aktiver Effekt ${effTp.maxBonus}; effektiv ${effTp.maximum}`;
     let maxHint=document.getElementById("tpMaxEffektHinweis612");
     if(!maxHint){maxHint=document.createElement("small");maxHint.id="tpMaxEffektHinweis612";maxTpFeld.insertAdjacentElement("afterend",maxHint)}
     maxHint.textContent=effTp.maxBonus ? `Effektives Maximum: ${effTp.maximum} (${vorzeichen(effTp.maxBonus)} durch Effekte)` : "";
@@ -1639,7 +1695,25 @@
     aktualisiereAngriffeAnsicht();
   });
 
+  for(const [feld,key,lesen] of [
+    [tpAutomatik,"tpAutomatisch",()=>tpAutomatik.checked],
+    [tpErstklasse,"tpErstklasse",()=>tpErstklasse.value],
+    [tpAbhaertung,"tpAbhaertung",()=>tpAbhaertung.checked],
+    [tpZusatz,"tpZusatz",()=>optionaleGanzeZahl(tpZusatz.value,-TP_MAX,TP_MAX) ?? 0]
+  ])feld.addEventListener("change",()=>{
+    const c=aktiverCharakter();
+    if(!c)return;
+    const vorher=c[key], alteTp=c.aktuelleTp;
+    c[key]=lesen();
+    if(key==="tpAutomatisch" && c.tpAutomatisch && !c.maxTp && !c.aktuelleTp){
+      c.aktuelleTp=tpAusKlassen(c).maximum||0;
+    }
+    if(!speichereCharaktere()){c[key]=vorher;c.aktuelleTp=alteTp;}
+    aktualisiereTrefferpunkteAnsicht();
+  });
+
   maxTpFeld.addEventListener("change", () => {
+    if(maxTpFeld.readOnly)return;
     const charakter = aktiverCharakter();
     if (!charakter) return;
 
